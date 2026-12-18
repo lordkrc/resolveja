@@ -1,3 +1,5 @@
+import {historico} from './historico.mjs'
+import {importarEquipe,relatorio} from './planilha-escala.mjs'
 import {montarIndisponibilidade} from './indisponibilidade.mjs'
 import {preparar,seguinte,trabalho,conta} from './planejador.mjs'
 const dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado']
@@ -59,7 +61,10 @@ export function escala(form,out){
  <label>Preenchimento<select name="manual"><option value="">Gerar pelos nomes</option><option value="sim">Escala corrida · preencher ou colar</option></select></label>
  <p class="nota52" id="codigos52" hidden>Nome | códigos desde o dia 1. D = Dia, N = Noite, F = Folga, H = Feriado, V = Férias, A = Afastamento, I = Indisponível, ? = pendente. Só o nome cria uma linha pendente.</p>
  <label>Colaboradores · um por linha<textarea name="nomes" placeholder="Até 100 pessoas"></textarea></label>
- <p class="nota52">Deixe vazio para o calendário individual. Use nomes distintos. Os dados ficam nesta aba até recarregar a página.</p>
+ <p class="nota52">Deixe vazio para o calendário individual. Use nomes distintos. O histórico fica em Minhas escalas.</p>
+ <details id="imp49"><summary>Importar colaboradores do Excel</summary>
+ <label>Primeira coluna da primeira aba · até 100 nomes<input id="excel49" type="file" accept=".xls,.xlsx"></label>
+ <p class="nota52" id="msg49" role="status">Um nome por linha, com ou sem cabeçalho Nome. Os nomes serão adicionados à lista.</p></details>
  <label>Distribuição<select name="modo"><option value="rodizio">Rodízio com cobertura mínima</option><option value="fixo">Mesmo ciclo semanal para todos</option></select></label>
  <label>Primeiro dia do ciclo fixo<select name="inicio">${dias.map((s,i)=>'<option value="'+i+'" '+(i===1?'selected':'')+'>'+s+'</option>').join('')}</select></label>
  <details id="cfg52"><summary>Turnos fixos, férias e afastamentos</summary><div id="lista52"></div></details>
@@ -117,7 +122,8 @@ export function escala(form,out){
   f.semana.value=f.semana.max
  }
  ajustar()
- const atualizarFeriados=calendarioLocal(form,ajustar)
+ const locais=new Set()
+ const atualizarFeriados=calendarioLocal(form,ajustar,locais)
  const previa=()=>{
   const valores=Object.fromEntries(new FormData(form))
   for(const i of [0,1]){
@@ -129,10 +135,71 @@ export function escala(form,out){
   }
  }
  form.addEventListener('change',previa)
- const limpar=form.oninput=()=>{previa();form.closest(".columns").hidden=false;out.replaceChildren();equipe.replaceChildren()}
+ importarEquipe(form)
+ let atual=null,salvar,recuperando=false
+ function gravar(){
+  if(recuperando||!salvar)return
+  const campos=Object.fromEntries(new FormData(form))
+  const ativos=new Set(campos.nomes.split(/\r?\n/).map(n=>n.split('|')[0].trim()))
+  const equipeSalva=[...perfis].filter(([nome])=>ativos.has(nome)).map(([n,p])=>[n,{...p,indisponiveis:[...p.indisponiveis]}])
+  salvar({campos,perfis:equipeSalva,locais:[...locais],anterior,modelo:atual})
+ }
+ const limpar=form.oninput=()=>{
+  atual=null
+  previa()
+  form.closest(".columns").hidden=false
+  out.replaceChildren()
+  equipe.replaceChildren()
+  gravar()
+ }
+ form.addEventListener('change',e=>{if(e.target.matches('[name],#lista52 select,#lista52 input'))gravar()})
+ form.addEventListener('salvar',gravar)
+ function restaurar(dados){
+  recuperando=true
+  try{
+   limpar()
+   anterior=dados.anterior
+   perfis.clear()
+   for(const [n,p] of dados.perfis)perfis.set(n,{...p,indisponiveis:new Set(p.indisponiveis)})
+   locais.clear()
+   for(const d of dados.locais)locais.add(d)
+   for(const el of form.elements){
+    if(!el.name)continue
+    if(el.type==='checkbox')el.checked=!!dados.campos[el.name]
+    else el.value=dados.campos[el.name]??''
+   }
+   for(const i of [0,1])f["almoco"+i].closest("details").open=!!(f["almoco"+i].value||f["volta"+i].value)
+   form.querySelector("#msg49").textContent="Um nome por linha, com ou sem cabeçalho Nome."
+   f.semana.max=limite(f.mes.value)
+   atualizarFeriados()
+   f.manual.onchange()
+   previa()
+   form.querySelector('#prev52').textContent=anterior?'Referência anterior · '+anterior.mes:''
+   if(dados.modelo)exibir(dados.modelo,dados.campos,dados.campos.nomes.trim()?dados.modelo.pessoas.map(p=>p.nome):[])
+  }finally{recuperando=false}
+ }
+ function exibir(modelo,v,nomes){
+   atual=modelo
+   equipe.replaceChildren()
+   editar(equipe,modelo,()=>{
+    anterior=modelo
+    f.mes.value=seguinte(v.mes)
+    atualizarFeriados()
+    f.nomes.value=nomes.join(String.fromCharCode(10))
+    f.manual.value=''
+    f.manual.onchange()
+    ajustar()
+    f.semana.value=Math.min(+v.semana,+f.semana.max)
+    limpar()
+    form.querySelector('#prev52').textContent='Configurações copiadas de '+modelo.mes+'. Confira a equipe, as ausências e os feriados do novo mês.'
+    f.anoEscala.scrollIntoView({block:'center'})
+   },gravar)
+   form.closest('.columns').hidden=true
+ }
+ salvar=historico(form,restaurar)
  form.onsubmit=e=>{
   e.preventDefault()
-  const v=Object.fromEntries(new FormData(form)),inicio=+v.inicio
+  const v=Object.fromEntries(new FormData(form))
   try{
    for(const i of [0,1]){
     try{horario(v,i)}catch(e){throw Error(tipos[i]+' · '+e.message)}
@@ -149,21 +216,8 @@ export function escala(form,out){
    preparar(modelo,v,perfis,anterior)
    const mov=moveis(+v.mes.slice(0,4))
    modelo.lista.forEach((d,i)=>{if(d.feriado&&!d.evento)d.evento=mov[v.mes.slice(5)+'-'+pad(i+1)]||'Feriado local'})
-   equipe.replaceChildren()
-   editar(equipe,modelo,()=>{
-    anterior=modelo
-    f.mes.value=seguinte(v.mes)
-    atualizarFeriados()
-    f.nomes.value=nomes.join(String.fromCharCode(10))
-    f.manual.value=''
-    f.manual.onchange()
-    ajustar()
-    f.semana.value=Math.min(+v.semana,+f.semana.max)
-    limpar()
-    form.querySelector('#prev52').textContent='Referência anterior · '+modelo.mes+'. Mantenha os nomes para considerar a semana em andamento e os descansos. Confira os feriados do novo mês.'
-    f.anoEscala.scrollIntoView({block:'center'})
-   })
-   form.closest('.columns').hidden=true
+   exibir(modelo,v,nomes)
+   gravar()
    window.dispatchEvent(new Event('resolveja:uso'))
    equipe.scrollIntoView()
    return
@@ -228,7 +282,7 @@ export function montar(v,nomes){
  const mes=new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})
  return {mes,arquivo:v.mes,setor:v.setor.trim()||'Equipe',semanas,pessoas,turnos,dia,lista}
 }
-function editar(el,model,avancar){
+function editar(el,model,avancar,gravar){
  const {mes,setor,semanas,pessoas,turnos,dia,lista}=model
  const add=(parent,tag,text='')=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
  const barra=add(el,'header')
@@ -323,7 +377,7 @@ function editar(el,model,avancar){
     horas.textContent=(row.includes(4)?'—':total(row,dia))+' na semana · '+(p.dias.includes(4)?'—':total(p.dias,dia))+' no mês'
    }
    atualizar()
-   sel.onchange=()=>{p.dias[atual]=+sel.value;atualizar();verificar()}
+   sel.onchange=()=>{p.dias[atual]=+sel.value;atualizar();verificar();gravar()}
   }
   listaDia.scrollTop=0
   pintar()
@@ -386,13 +440,15 @@ function editar(el,model,avancar){
   proximo.disabled=!!erros.size||model.arquivo==='2100-12'
   sinal.textContent=(erros.size?'Ajustes obrigatórios · ':'')+(lacunas?lacunas+(lacunas===1?' dia para revisar · ':' dias para revisar · '):'')+'Horários e avisos'
   if(erros.size)alertas.open=true
-  baixar.disabled=!!erros.size
+  excel.atualizar()
+  excel.botao.disabled=baixar.disabled=!!erros.size
  }
+ const excel=relatorio(el,model,tipos,total)
  const aviso=add(el,'p')
  baixar.className='action'
  baixar.textContent='Baixar escala em PDF'
  const acoes=add(el,'footer')
- acoes.append(copiar,proximo,baixar)
+ acoes.append(copiar,proximo,excel.botao,baixar)
  verificar()
  baixar.onclick=async()=>{
   baixar.disabled=true

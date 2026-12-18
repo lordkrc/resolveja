@@ -13,9 +13,8 @@ export function moveis(y){
  const pascoa=Date.UTC(y,Math.floor(n/31)-1,n%31+1)
  return Object.fromEntries([[-48,'Carnaval · seg'],[-47,'Carnaval · ter'],[-2,'Sexta-feira Santa'],[0,'Páscoa'],[60,'Corpus Christi']].map(([delta,nome])=>[new Date(pascoa+delta*86400000).toISOString().slice(5,10),nome]))
 }
-export function calendarioLocal(form,ajustar){
+export function calendarioLocal(form,ajustar,locais=new Set()){
  const f=form.elements,root=form.querySelector('#fer46')
- const locais=new Set()
  const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
  for(let y=2024;y<=2100;y++)f.anoEscala.add(new Option(y,y))
  for(let i=0;i<12;i++)f.mesEscala.add(new Option(new Date(2024,i,1).toLocaleString('pt-BR',{month:'long'}),pad(i+1)))

@@ -101,3 +101,16 @@ body[data-tool="calculadora-de-escala-5x2"] form h3{margin:22px 0 8px;color:var(
 #ind48 section button{min-height:38px;padding:0}
 #ind48 button[aria-pressed=true],#equipe52 .tipo45-7,#equipe52 .turno7{background:#6525cd;color:white;opacity:1}
 #ind48 select{max-width:100%}
+#hist49,#imp49{display:block;padding:14px 0}
+#hist49{margin:0 auto 18px;border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+#hist49 summary span{font-size:13px;color:var(--p);font-weight:400;margin-left:8px;display:inline-block}
+#hist49 label{display:flex;align-items:center;gap:8px;margin-top:14px}
+#hist49 input{width:18px;height:18px;margin:0}
+#hist49 p,#res49 p{font-size:14px;line-height:1.5}
+#hist49 select{max-width:100%;width:100%;margin:0 0 8px}
+#hist49 button{padding:9px 14px;border:1px solid var(--line);border-radius:20px;margin:3px 6px 3px 0;font-size:14px}
+#imp49 input{max-width:100%;font-size:14px}
+#equipe52 #res49[open]{max-height:310px;overflow:auto}
+#res49 table{border-collapse:collapse;width:100%;font-size:14px}
+#res49 td,#res49 th{text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);padding:9px}
+#res49 td:first-child,#res49 th:first-child{text-align:left}
