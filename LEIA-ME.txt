@@ -16,9 +16,9 @@ Com Node.js 22 ou superior, execute na pasta deste guia
 node servidor.mjs
 Abra http://127.0.0.1:4182/ e teste a busca, a importação de uma lista e o sorteio numérico. Abrir o HTML diretamente pode bloquear módulos.
 Para atualizar o site, envie uma nova implantação com o conteúdo de dist. Não inclua node_modules.
-A versão entregue não inclui anúncios ou credenciais.
+A versão 2.1 inclui o código público do Google AdSense e ads.txt.
 
 ## Versão 2.0
 Edite os títulos e campos em catalogo.mjs e os textos em guias.txt. Cada linha do guia contém identificador, instruções, exemplo, pergunta e resposta separados por |. Mantenha a ordem do catálogo para preservar as operações e favoritos. Para inserir uma ferramenta, acrescente ao final e implemente a operação em app.js.
 Execute npm run build para atualizar as páginas individuais, os links, o sitemap e o JavaScript. A geração usa os endereços canônicos dos arquivos HTML em dist e deixa o arquivo de verificação do Google fora do sitemap. Ao aposentar uma página, retire seu HTML de dist antes de gerar o mapa novamente.
-O espaço após os guias está oculto e não carrega publicidade. Antes de integrar anúncios, revise as exigências de privacidade e consentimento.
+O espaço manual após os guias segue oculto. Confira o consentimento e a configuração dos anúncios automáticos no painel do AdSense.

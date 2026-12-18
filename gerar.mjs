@@ -41,3 +41,13 @@ const urls=readdirSync('dist').filter(f=>f.endsWith('.html')).map(f=>read('dist/
 if(new Set(urls).size!==urls.length||urls.length<6+data.length||!urls.every(u=>u.startsWith(host+'/')))throw Error('Verifique os endereços canônicos')
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.sort().map(u=>'<url><loc>'+u+'</loc></url>').join('\n')+'\n</urlset>\n')
 console.log(urls.length,'URLs no sitemap')
+
+// Apenas páginas do sitemap. O arquivo de propriedade do Search Console permanece intacto.
+const publisher='7847850829955790'
+const tag='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-'+publisher+'" crossorigin="anonymous"></script>'
+for(const url of urls){
+ const name=(new URL(url).pathname.slice(1)||'index')+'.html'
+ const html=read('dist/'+name).replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-\d+" crossorigin="anonymous"><\/script>\s*/g,'')
+ write(name,html.replace('</head>',tag+'\n</head>'))
+}
+write('ads.txt','google.com, pub-'+publisher+', DIRECT, f08c47fec0942fa0\n')
