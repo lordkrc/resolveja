@@ -1,3 +1,4 @@
+import {nova} from './novas.mjs'
 import {createIcons, ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type} from 'lucide'
 import {setupQR} from './qr.mjs'
 const icons={ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type}
@@ -46,6 +47,7 @@ function openTool(){
  let [,,n,d,fields]=data[i]
  $('#name').textContent=n;$('#desc').textContent=d
  let generateQR
+ if(i>=38)return nova(i,form,out,reset)
  if(i===1)generateQR=setupQR(form,reset)
  else form.innerHTML=fields.split(';').map(f=>{
  if(f.includes("~")){const [label,time]=f.split("~");return '<label>'+label+'<input required type=time value="'+time+'"></label>'}

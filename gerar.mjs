@@ -17,7 +17,7 @@ data.forEach(([cat,icon,title,desc],i)=>{
  const key=slug(i),url=host+'/'+key
  const [how,example,question,answer]=guides.get(key)
  if(!answer)throw Error(key)
- const related=({34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[31,29,26],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[22,26,24]})[i]||data.map((_,j)=>j).filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
+ const related=({38:[1,43,0],39:[40,10,3],40:[3,12,2],41:[42,24,26],42:[22,33,41],43:[38,39,10],34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[31,29,26],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[22,26,24]})[i]||data.map((_,j)=>j).filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
  const description=desc+' '+how
  write(key+'.html',`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} online grátis | ResolveJá</title><meta name="description" content="${description}">
@@ -33,7 +33,7 @@ ${[20,21].includes(i)?'<a class="extra" href="/sorteio">Abrir sorteio completo �
 <small><i data-lucide="lock-keyhole"></i>Processamento no seu navegador</small></div>
 <div class="lesson"><h2>Como usar</h2><p>${how}</p><div class="example"><b>Exemplo</b><p>${example}</p></div>
 ${i===34?'<p>Tabelas oficiais de 2026 · <a href="https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal">INSS</a> e <a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026">Receita Federal</a></p>':''}<h2>Perguntas frequentes</h2><details open><summary>${question}</summary><p>${answer}</p></details>
-<details><summary>Como guardar o resultado?</summary><p>${[1,2,3,6,7,8,9,10,11,12,13].includes(i)?'Clique em Baixar abaixo da prévia ou do formulário. Abra a cópia na pasta de downloads e confira o arquivo antes de fechar a aba.':'Use Copiar resultado e cole o texto onde deseja guardá-lo. Se o navegador bloquear a cópia, selecione o resultado manualmente.'}</p></details></div></div>
+<details><summary>Como guardar o resultado?</summary><p>${[1,2,3,6,7,8,9,10,11,12,13,38,39,40,43].includes(i)?'Clique em Baixar abaixo da prévia ou do formulário. Abra a cópia na pasta de downloads e confira o arquivo antes de fechar a aba.':'Use Copiar resultado e cole o texto onde deseja guardá-lo. Se o navegador bloquear a cópia, selecione o resultado manualmente.'}</p></details></div></div>
 ${ad}<div class="more"><h2>Ferramentas relacionadas</h2><div class="row">${related.map(link).join('')}</div></div></main>
 ${footer}<script src="/app.js"></script></body></html>`)
 })

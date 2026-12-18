@@ -35,10 +35,16 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 5|calculator|Calculadora de salário líquido|Estime o salário CLT com INSS e IRRF de 2026.|Salário bruto mensal em R$#;Dependentes#0;Outros descontos em R$#0
 5|calendar-days|Calculadora de férias|Calcule as férias brutas com o adicional de um terço.|Salário mensal em R$#;Dias de férias#30
 5|files|Calculadora de rescisão CLT|Estime verbas brutas da demissão sem justa causa.|Salário mensal em R$#;Dias de saldo salarial (0 a 30)#;Meses de direito ao 13º (0 a 12)#;Meses de férias proporcionais (0 a 12)#;Dias de aviso indenizado (0 a 90)#0
-5|percent|Calculadora de décimo terceiro|Veja o 13º bruto proporcional e desconte o adiantamento.|Salário de referência em R$#;Meses com direito (0 a 12)#12;Adiantamento recebido em R$#0`.split('\n').map(x=>x.split('|'))
+5|percent|Calculadora de décimo terceiro|Veja o 13º bruto proporcional e desconte o adiantamento.|Salário de referência em R$#;Meses com direito (0 a 12)#12;Adiantamento recebido em R$#0
+4|qr-code|Gerador de QR Code Pix|Crie um Pix estático com código Copia e Cola.|pix
+4|file-output|Gerador de currículo em PDF|Monte um currículo com experiência e formação.|cv
+2|file-image|Converter PDF para JPG|Salve uma página do PDF como imagem JPEG.|jpg
+5|calculator|Calculadora de IMC|Confira o índice de massa corporal para adultos.|imc
+5|calendar-days|Calculadora de idade|Veja anos completos e dias desde o nascimento.|idade
+4|files|Gerador de recibos em PDF|Emita um recibo simples de pagamento.|recibo`.split('\n').map(x=>x.split('|'))
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),slug=i=>norm(data[i][2]).replaceAll(' ','-')
 export {data, norm, slug}
 
 // Prioridade editorial. IDs estáveis preservam os favoritos.
-const first=[34,35,36,1,37,24,0,21,3,10,27,4,20,2,26,33]
+const first=[34,35,36,38,39,40,1,37,41,42,43,24,0,21,3,10,27,4,20,2,26,33]
 export const order=[...first,...data.map((_,i)=>i).filter(i=>!first.includes(i))]

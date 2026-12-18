@@ -1,1 +1,1 @@
-export {PDFDocument, degrees} from 'pdf-lib'
+export {PDFDocument, degrees, rgb} from 'pdf-lib'
