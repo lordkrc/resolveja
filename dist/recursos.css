@@ -125,3 +125,100 @@ html:has(#tour[open]){overflow:hidden}
  .tourActions{margin-top:6px}
  .tourActions button{min-height:37px}
 }
+
+/* Identidade visual compartilhada */
+html body{
+ --bg:#fff;--canvas:#f6f8fc;--ink:#15223e;--sub:#52617a;--p:#5738cb;
+ --hero:#eeeaff;--line:#dce2ee;--brand:#593bd0;
+ --sombra:0 2px 4px #19254e06,0 6px 18px #18234604;
+ background:var(--canvas);color:var(--ink);font-variant-numeric:tabular-nums
+}
+html body.dark{--bg:#18223a;--canvas:#0f172a;--ink:#f4f6ff;--sub:#bdc9df;--line:#32415f;--p:#bcadff;--hero:#2b2c52;--brand:#6646dc;color-scheme:dark}
+body>header{background:var(--bg);border-bottom:1px solid var(--line)}
+body>header nav{height:72px;font-size:15px;font-weight:500}
+body>header a.logo{font-size:27px;letter-spacing:-1px;font-weight:750;color:var(--ink)}
+body>header .mark{background:#7760eb;box-shadow:18px 0 #9985ff,0 18px #5238c5,18px 18px #6850e4;transform:scale(.88);border-radius:4px}
+body>header nav :is(button,summary,a):hover{color:var(--p)}
+body>footer{border-color:var(--line);font-size:14px}
+body h1,body h2,body h3{letter-spacing:-.028em;font-weight:650}
+body :is(button,a,input,textarea,select,summary):focus-visible{outline:3px solid var(--p);outline-offset:2px}
+#inicio section{
+ background:radial-gradient(ellipse at 78% 54%,#43368f80,transparent 45%),linear-gradient(112deg,#101e3c,#222953 66%,#302672);
+ padding:43px 4%;border-radius:18px;margin:28px 0 18px
+}
+#inicio section img{height:100%;width:45%;max-width:none;top:0;right:0;object-fit:cover;filter:none;border-radius:0 18px 18px 0;pointer-events:none}
+#inicio section h1{color:white;font-weight:650;letter-spacing:-.04em;position:relative}
+#inicio section em{color:#baaaff}
+#inicio section p{position:relative;color:#dae1f4;line-height:1.4;max-width:56%;font-size:17px;margin:10px 0 24px}
+#inicio label{position:relative;width:57%;border-radius:10px;background:white;color:#455779;box-shadow:0 5px 20px #040b2526;gap:4px}
+#inicio #q{background:transparent;color:#172744;font-size:16px;color-scheme:light}
+#q::placeholder{color:#5d6980}
+#inicio kbd{border:1px solid #dce2ec;border-radius:5px;padding:3px 8px;background:#f6f8fc;font-size:14px}
+#inicio label:focus-within{outline:3px solid #b8adff}
+#inicio #matches{width:52.44%;top:calc(100% - 38px);border-radius:10px}
+#filters button,#more4,#grid article,.postList a,.quick :is(button,a),.more a,body .panel,#hist49,body #equipe52:not(:empty){background:var(--bg);border:1px solid var(--line);box-shadow:var(--sombra)}
+#filters button,#more4,.quick :is(button,a),.more a,.reading .goTool,body .action,#tour button,#equipe52 footer button{border-radius:9px}
+#filters button{font-size:15px}
+#filters button[aria-pressed=true],body .action,.reading .goTool,#tourNext,#equipe52 footer .action{background:var(--brand);color:white}
+#title{font-size:25px;letter-spacing:-.025em}
+#grid article,.postList a{border-radius:13px}
+#grid article a{padding-block:23px;align-content:start}
+#grid article strong{border-radius:10px;top:23px}
+#grid article h3{font-size:18px;letter-spacing:-.015em}
+#grid article button:not(.liked){color:var(--sub)}
+#grid article:hover,.postList a:hover{border-color:var(--p);box-shadow:0 5px 16px #26155e10}
+#grid article:first-child:has(a[href*="escala-5x2"]){border-color:color-mix(in srgb,var(--p) 50%,var(--line))}
+#more4{font-size:15px}
+body .panel,body #hist49,body #equipe52:not(:empty),body .tourCard{border-radius:14px}
+body .panel{border-top:3px solid var(--brand)}
+.panel h1,.reading h1{font-size:clamp(28px,3vw,38px);line-height:1.14}
+.panel .category{font-size:13px;text-transform:uppercase;letter-spacing:.075em}
+.panel label,.lesson summary{font-size:15px}
+body :is(input,select,textarea){border-radius:8px;accent-color:var(--brand)}
+.panel :is(input,select,textarea){font-size:16px}
+.lesson h2,.reading h2{font-size:22px}
+.lesson .example,.panel output:not(:empty){background:var(--hero);border-left:3px solid var(--p);border-radius:8px}
+body .reading:has(.postList){max-width:1100px}
+.reading .postList{gap:15px}
+.reading .postList strong{font-weight:600}
+.reading .postList small{font-size:14px;font-weight:500}
+.reading p{font-size:17px}
+.reading>p{max-width:74ch}
+body #equipe52:not(:empty){padding:clamp(10px,2vw,24px)}
+@media(min-width:681px) and (max-width:1000px){
+ #inicio section img{width:40%;object-fit:contain}
+ #inicio section p{font-size:16px}
+}
+@media(max-width:680px){
+ body>header nav{height:62px;font-size:14px;gap:12px}
+ body>header a.logo{font-size:22px}
+ #inicio section{padding:22px 16px 17px;margin:16px 0 12px;border-radius:14px}
+ #inicio section h1{max-width:66%;font-size:clamp(24px,6.8vw,32px)}
+ #inicio section p{font-size:14px;max-width:64%;margin:9px 0 18px}
+ #inicio section img{width:40%;height:60%;top:4%;object-fit:contain;object-position:50% center}
+ #inicio label{width:100%}
+ #inicio kbd{display:none}
+ #inicio #matches{top:calc(100% - 12px);width:calc(100% - 32px)}
+ #filters button{font-size:14px}
+ #title{font-size:21px}
+ #grid article a{padding-block:17px}
+ #grid article strong{top:16px}
+ .reading .postList a{padding:18px}
+ body .reading{padding:0 3px}
+}
+body .panels article{background:var(--bg);border-radius:14px;box-shadow:var(--sombra)}
+main:has(.panels)>section{border-radius:14px;background:linear-gradient(115deg,#101e3c,#332973);color:#fff}
+main:has(.panels)>section p{color:#e3e7ff}
+main:has(.panels)>section em{color:#c3b4ff}
+body>header nav .atalho50{font-weight:500}
+body>header nav .atalho50[aria-current]{color:var(--p)}
+@media(max-width:680px){body>header nav .atalho50{display:none}}
+@media(max-width:355px){body>header nav{gap:6px}body>header a.logo{font-size:20px}#inicio section p{max-width:100%;margin-top:14px}#inicio section img{height:41%;width:37%;top:2%}}
+@media(prefers-reduced-motion:no-preference){
+ #grid article,.postList a,#filters button{transition:border-color .16s,box-shadow .16s}
+}
+@media(max-width:480px){
+ body #equipe52:not(:empty){padding:0;border:none;background:none;box-shadow:none}
+ #equipe52 footer button{padding:8px}
+ #grid article p{margin-right:-21px}
+}

@@ -104,6 +104,7 @@ if(grid){
   if(!e.target.closest('section'))hide()
  })
  document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.target.closest('input,textarea,select,dialog,[contenteditable]')){e.preventDefault();q.focus();return}
   if(e.key==='Escape'){
    menu.open=false
    if(!$('#matches').hidden){e.preventDefault();q.focus();hide()}

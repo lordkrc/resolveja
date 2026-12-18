@@ -3,6 +3,19 @@
  const url=document.querySelector('link[rel=canonical]').href
  const path=new URL(url).pathname
  const main=document.querySelector('main')
+ const nav=document.querySelector('body>header nav')
+ if(nav&&path!=='/'){
+  const logo=nav.querySelector('.logo')
+  for(const [href,text] of [['/tutoriais','Tutoriais'],['/','Ferramentas']]){
+   if(!logo||[...nav.querySelectorAll('a')].some(a=>a.textContent===text))continue
+   const link=document.createElement('a')
+   link.className='atalho50'
+   link.href=href
+   link.textContent=text
+   if(path===href)link.setAttribute('aria-current','page')
+   logo.after(link)
+  }
+ }
  const button=(text,action)=>{
   const el=document.createElement('button')
   el.type='button';el.textContent=text;el.onclick=action

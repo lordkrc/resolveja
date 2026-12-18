@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 300" fill="none">
+<defs>
+ <linearGradient id="base" x2=".86" y2="1"><stop stop-color="#daf0ff"/><stop offset=".28" stop-color="#9987ff"/><stop offset=".65" stop-color="#6741ee"/><stop offset="1" stop-color="#3914a6"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#b0baff"/><stop offset=".06" stop-color="#6653e0"/><stop offset=".45" stop-color="#987aff"/><stop offset=".53" stop-color="#4c32c0"/><stop offset=".91" stop-color="#3c248d"/><stop offset="1" stop-color="#9772fc"/></linearGradient>
+ <linearGradient id="shine" x2=".3" y2=".9"><stop stop-color="#fff"/><stop offset=".5" stop-color="#b8a2ff"/><stop offset="1" stop-color="#eeeaff"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".42" stop-color="white"/></linearGradient>
+ <mask id="mask"><path fill="url(#fade)" d="M0 0h550v300H0z"/></mask>
+ <pattern id="grid" width="108" height="54" patternUnits="userSpaceOnUse"><path d="M0 0l108 54M108 0L0 54" stroke="#aaaaff" opacity=".2" stroke-width=".75"/><circle r="2" fill="#b3aaff" opacity=".7"/></pattern>
+ <path id="tile" d="M-123-10L-21-62Q0-72 21-62L123-10Q143 0 123 10L21 62Q0 72-21 62L-123 10Q-143 0-123-10Z"/>
+ <g id="layer"><path d="M-133 0v13q0 5 10 10l102 52q21 10 42 0l102-52q10-5 10-10V0" fill="url(#edge)" stroke="#b7a6ff"/><use href="#tile" fill="url(#base)" stroke="url(#shine)" stroke-width="1.8"/></g>
+ <filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>
+ <g id="led"><circle r="9" fill="#b697ff" filter="url(#blur)"/><circle r="4.5" fill="#956fff" stroke="#eae5ff"/></g>
+</defs>
+<g mask="url(#mask)">
+ <path fill="url(#grid)" d="M0 0h550v300H0z"/>
+ <path d="M0 108L108 162 324 54 540 162 600 132M54 297L324 162 594 297M162 0L324 81 540-27M216 324L540 162" stroke="#b5abff" opacity=".55"/>
+ <use href="#led" x="108" y="162"/><use href="#led" x="486" y="135"/><use href="#led" x="162" y="243"/><use href="#led" x="432" y="27"/><use href="#led" x="486" y="243"/>
+</g>
+<g transform="translate(309 108)">
+ <use href="#tile" y="108" fill="#100945" filter="url(#blur)"/>
+ <use href="#layer" y="82" opacity=".78"/>
+ <use href="#tile" y="64" fill="#28108d" filter="url(#blur)"/>
+ <use href="#layer" y="41"/>
+ <use href="#tile" y="25" fill="#270b86" filter="url(#blur)"/>
+ <use href="#layer"/>
+ <g transform="matrix(.92 .46 -.92 .46 0 -2)" fill="white">
+ <rect x="-43" y="-43" width="39" height="39" rx="9"/><rect x="4" y="-43" width="39" height="39" rx="9"/>
+ <rect x="-43" y="4" width="39" height="39" rx="9"/><rect x="4" y="4" width="39" height="39" rx="9"/>
+ </g>
+</g></svg>
