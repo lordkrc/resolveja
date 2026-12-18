@@ -1,5 +1,5 @@
 ;(()=>{
- const measurementId=''
+ const measurementId='G-LSV29TWNX3'
  const url=document.querySelector('link[rel=canonical]').href
  const path=new URL(url).pathname
  const main=document.querySelector('main')
