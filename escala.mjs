@@ -260,7 +260,7 @@ export function horario(v,i){
  if(ini<300||fim>1320)throw Error('Use horários entre 05:00 e 22:00, incluindo o intervalo.')
  if(saida&&minutos(saida)!==fim)throw Error('Para '+dur(carga)+' de trabalho e '+pausa+' min de pausa, a saída deve ser '+hora(fim)+'.')
  const detalhe=almoco?'almoço '+almoco+' às '+volta:pausa?'intervalo '+pausa+' min':'sem intervalo'
- return {ini,fim,pausa,label:tipos[i]+'  '+entrada+' às '+hora(fim)+' · '+detalhe}
+ return {ini,fim,pausa,detalhe,label:tipos[i]+'  '+entrada+' às '+hora(fim)+' · '+detalhe}
 }
 export function montar(v,nomes){
  const [y,m]=v.mes.split('-').map(Number)
@@ -444,6 +444,24 @@ function editar(el,model,avancar,gravar){
   excel.botao.disabled=baixar.disabled=!!erros.size
  }
  const excel=relatorio(el,model,tipos,total)
+ const mural=add(el,'details')
+ mural.id='mural51'
+ const resumoPDF=add(mural,'summary','PDF para mural · A4 · Mês inteiro')
+ function opcao(nome,opcoes){
+  const campo=add(add(mural,'label',nome),'select')
+  opcoes.forEach(t=>campo.add(new Option(t)))
+  return campo
+ }
+ const periodo=opcao('Período',['Mês inteiro',...semanas.map(w=>w.titulo)])
+ const papel=opcao('Papel',['A4','A3'])
+ const cores=opcao('Impressão',['Colorido','Preto e branco'])
+ const descricao=add(mural,'p')
+ mural.onchange=()=>{
+  resumoPDF.textContent='PDF para mural · '+papel.value+' · '+periodo.value
+  const paginas=Math.ceil(pessoas.length/(papel.selectedIndex?21:12))*(periodo.selectedIndex?1:semanas.length)
+  descricao.textContent=paginas+(paginas===1?' página':' páginas')+' em paisagem com toda a equipe, mesmo com filtro ativo. O cabeçalho se repete em cada folha.'
+ }
+ mural.onchange()
  const aviso=add(el,'p')
  baixar.className='action'
  baixar.textContent='Baixar escala em PDF'
@@ -455,10 +473,10 @@ function editar(el,model,avancar,gravar){
   aviso.textContent='Preparando PDF…'
   try{
    const {pdfEscala}=await import('./pdf-escala.mjs')
-   const bytes=await pdfEscala(model,total,tipos,semanaDias)
+   const bytes=await pdfEscala(model,total,tipos,semanaDias,{a3:papel.selectedIndex===1,mono:cores.selectedIndex===1,semana:periodo.selectedIndex-1})
    const a=document.createElement('a')
    a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}))
-   a.download='escala-5x2-'+model.arquivo+'.pdf'
+   a.download='escala-5x2-'+model.arquivo+(periodo.selectedIndex?'-semana-'+periodo.selectedIndex:'')+'.pdf'
    a.click()
    setTimeout(()=>URL.revokeObjectURL(a.href),60000)
    aviso.textContent=''
