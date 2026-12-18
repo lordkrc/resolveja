@@ -1,0 +1,70 @@
+;(()=>{
+ const measurementId=''
+ const url=document.querySelector('link[rel=canonical]').href
+ const path=new URL(url).pathname
+ const main=document.querySelector('main')
+ const button=(text,action)=>{
+  const el=document.createElement('button')
+  el.type='button';el.textContent=text;el.onclick=action
+  return el
+ }
+ const bar=document.createElement('div')
+ bar.className='quick'
+ bar.append(button('Compartilhar página',async e=>{
+  const b=e.currentTarget
+  if(navigator.share){
+   try{await navigator.share({url,title:document.title});return}
+   catch(err){if(err.name==='AbortError')return}
+  }
+  try{await navigator.clipboard.writeText(url);b.textContent='Link copiado'}
+  catch{prompt('Copie o link da página',url)}
+ }))
+ main.append(bar)
+ const recent=document.querySelector('#recent')
+ function get(){
+  try{return JSON.parse(localStorage.recentes).filter(x=>/^\/[a-z0-9-]+$/.test(x.path)&&typeof x.title==='string').slice(0,5)}
+  catch{return []}
+ }
+ function render(){
+  if(!recent)return
+  recent.replaceChildren()
+  const list=get()
+  if(!list.length)return
+  const label=document.createElement('strong')
+  label.textContent='Usadas recentemente'
+  recent.append(label)
+  for(const item of list){
+   const a=document.createElement('a')
+   a.href=item.path;a.textContent=item.title;recent.append(a)
+  }
+  recent.append(button('Limpar histórico',()=>{localStorage.removeItem('recentes');render()}))
+ }
+ render()
+ window.addEventListener('pageshow',render)
+ window.addEventListener('storage',render)
+ let track=()=>{}
+ window.addEventListener('resolveja:uso',()=>{
+  const title=document.querySelector('h1').textContent.trim()
+  try{localStorage.recentes=JSON.stringify([{title,path},...get().filter(x=>x.path!==path)].slice(0,5))}catch{}
+  track('event','uso_ferramenta',{ferramenta:path})
+ })
+ if(!/^G-[A-Z0-9]+$/.test(measurementId))return
+ const panel=document.createElement('div')
+ panel.id='metrics';panel.className='quick'
+ panel.append('Permitir ao Google Analytics medir páginas e ferramentas usadas?')
+ const choose=choice=>{localStorage.metricas=choice;location.reload()}
+ panel.append(button('Permitir',()=>choose('sim')),button('Recusar',()=>choose('nao')))
+ const policy=document.createElement('a')
+ policy.href='/privacidade';policy.textContent='Privacidade';panel.append(policy)
+ const show=()=>{main.append(panel);panel.scrollIntoView({block:'nearest'})}
+ bar.append(button('Métricas',show))
+ if(!localStorage.metricas)main.prepend(panel)
+ if(localStorage.metricas!=='sim')return
+ window.dataLayer=window.dataLayer||[]
+ track=function(){window.dataLayer.push(arguments)}
+ track('js',new Date())
+ track('config',measurementId,{page_location:url,allow_google_signals:false,allow_ad_personalization_signals:false})
+ const script=document.createElement('script')
+ script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+measurementId
+ document.head.append(script)
+})()

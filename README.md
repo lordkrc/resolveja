@@ -25,3 +25,7 @@ O espaço manual após os guias segue oculto. Confira o consentimento e a config
 
 Versão 2.3
 Mantenha 404.html na raiz do ZIP para que o Cloudflare Pages responda com erro 404 em caminhos inexistentes. O build gera app.js com os ícones usados e pdf-lib.mjs para carregamento sob demanda. Ao acrescentar ferramentas, inclua os novos ícones no mapa de app.js.
+
+Versão 3.2
+Os seis artigos são editados em tutoriais.mjs. Para atualizar o site, execute npm run build e compacte o conteúdo de dist.
+Para habilitar as métricas opcionais, configure measurementId em dist/recursos.js com o ID G- do fluxo Web do ResolveJá. Mantenha vazio para desativar. Desabilite a coleta automática de interações de formulário no fluxo do GA4. O evento uso_ferramenta inclui o parâmetro ferramenta com o caminho da ferramenta. Cadastre o parâmetro como dimensão personalizada de evento no GA4. O histórico local guarda até cinco caminhos e títulos de ferramentas usadas.

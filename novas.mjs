@@ -173,6 +173,7 @@ export function nova(i,form,out,reset){
    catch{copy.textContent='Selecione o resultado para copiar'}
   }
   out.append(copy)
+  window.dispatchEvent(new Event('resolveja:uso'))
   return
  }
  let blob,code
@@ -200,6 +201,7 @@ export function nova(i,form,out,reset){
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(code);copy.textContent='Pix copiado'}catch{area.select();copy.textContent='Copie o texto selecionado'}}
  out.append(area,copy,document.createTextNode('\nConfira a chave e o titular no aplicativo do banco antes de pagar.'))
  }
+ window.dispatchEvent(new Event('resolveja:uso'))
  }catch(err){if(id===rev)out.textContent=typeof err==='string'?err:'Não foi possível gerar o arquivo. Confira os dados e use um PDF sem senha.'}
  finally{button.disabled=false;out.scrollIntoView({block:'nearest'})}
  }

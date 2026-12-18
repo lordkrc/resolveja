@@ -78,6 +78,7 @@ go.onclick=()=>{
   row.className='winners'
   for(const value of wins){const badge=document.createElement('span');badge.textContent=value;row.append(badge)}
   el("stage").append(row)
+  window.dispatchEvent(new Event('resolveja:uso'))
   review.onclick()
   return
  }else

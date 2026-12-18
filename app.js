@@ -71,6 +71,7 @@ function openTool(){
  out.textContent=String(r)
  let copy=document.createElement('button');copy.textContent='Copiar resultado';copy.onclick=async()=>{try{await navigator.clipboard.writeText(String(r));copy.textContent='Copiado!'}catch{copy.textContent='Selecione o texto para copiar'}};out.append(copy)
  }
+ window.dispatchEvent(new Event('resolveja:uso'))
  }catch(err){out.textContent=typeof err=='string'?err:'Confira os dados e use arquivos válidos, sem senha.'}
  btn.disabled=false;out.scrollIntoView({block:'nearest'})
  }

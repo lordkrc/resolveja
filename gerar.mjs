@@ -1,10 +1,12 @@
+import {publicar} from './publicar-guias.mjs'
+import {posts} from './tutoriais.mjs'
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs'
 import {data,slug,order} from './catalogo.mjs'
 const read=f=>readFileSync(f,'utf8'),write=(file,value)=>writeFileSync('dist/'+file,value)
 const host='https://resolveja-3ls.pages.dev'
 const guides=new Map(read('guias.txt').trim().split(/\r?\n/).map(l=>{let [key,...rest]=l.split('|');return [key,rest]}))
 const names=['','Imagens','PDF','Texto','Utilidades','Calculadoras']
-const home=read('dist/index.html')
+const home=read('dist/index.html').replace('<link rel="stylesheet" href="/recursos.css">','')
 const css=home.slice(home.indexOf('<style>'),home.indexOf('</head>'))
 const footer=home.match(/<footer>.*?<\/footer>/s)[0]
 const logo=home.match(/<a [^>]*class=logo.*?<\/a>/)[0]
@@ -17,7 +19,8 @@ data.forEach(([cat,icon,title,desc],i)=>{
  const key=slug(i),url=host+'/'+key
  const [how,example,question,answer]=guides.get(key)
  if(!answer)throw Error(key)
- const related=({38:[1,43,0],39:[40,10,3],40:[3,12,2],41:[42,24,26],42:[22,33,41],43:[38,39,10],34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[31,29,26],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[22,26,24]})[i]||data.map((_,j)=>j).filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
+ const post=posts.find(row=>row[0]===i)
+ const related=({1:[38,5,0],2:[6,7,3],3:[40,10,2],10:[40,3,12],22:[42,33,41],38:[1,43,0],39:[40,10,3],40:[3,12,2],41:[42,24,26],42:[22,33,41],43:[38,39,10],34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[31,29,26],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[22,26,24]})[i]||data.map((_,j)=>j).filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
  const description=desc+' '+how
  write(key+'.html',`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} online grátis | ResolveJá</title><meta name="description" content="${description}">
@@ -33,10 +36,12 @@ ${[20,21].includes(i)?'<a class="extra" href="/sorteio">Abrir sorteio completo �
 <small><i data-lucide="lock-keyhole"></i>Processamento no seu navegador</small></div>
 <div class="lesson"><h2>Como usar</h2><p>${how}</p><div class="example"><b>Exemplo</b><p>${example}</p></div>
 ${i===34?'<p>Tabelas oficiais de 2026 · <a href="https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal">INSS</a> e <a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026">Receita Federal</a></p>':''}<h2>Perguntas frequentes</h2><details open><summary>${question}</summary><p>${answer}</p></details>
+${post?'<details><summary>'+post[10]+'</summary><p>'+post[11]+'</p></details>':''}
 <details><summary>Como guardar o resultado?</summary><p>${[1,2,3,6,7,8,9,10,11,12,13,38,39,40,43].includes(i)?'Clique em Baixar abaixo da prévia ou do formulário. Abra a cópia na pasta de downloads e confira o arquivo antes de fechar a aba.':'Use Copiar resultado e cole o texto onde deseja guardá-lo. Se o navegador bloquear a cópia, selecione o resultado manualmente.'}</p></details></div></div>
-${ad}<div class="more"><h2>Ferramentas relacionadas</h2><div class="row">${related.map(link).join('')}</div></div></main>
+${post?'<div class="quick"><a href="/'+post[1]+'">Guia · '+post[2]+' →</a></div>':''}${ad}<div class="more"><h2>Ferramentas relacionadas</h2><div class="row">${related.map(link).join('')}</div></div></main>
 ${footer}<script src="/app.js"></script></body></html>`)
 })
+publicar({host,write,css,logo,footer,link})
 const urls=readdirSync('dist').filter(f=>f.endsWith('.html')).map(f=>read('dist/'+f).match(/<link rel="canonical" href="([^"]+)"/)?.[1]).filter(Boolean)
 if(new Set(urls).size!==urls.length||urls.length<6+data.length||!urls.every(u=>u.startsWith(host+'/')))throw Error('Verifique os endereços canônicos')
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.sort().map(u=>'<url><loc>'+u+'</loc></url>').join('\n')+'\n</urlset>\n')
@@ -47,7 +52,12 @@ const publisher='7847850829955790'
 const tag='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-'+publisher+'" crossorigin="anonymous"></script>'
 for(const url of urls){
  const name=(new URL(url).pathname.slice(1)||'index')+'.html'
- const html=read('dist/'+name).replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-\d+" crossorigin="anonymous"><\/script>\s*/g,'')
+ let html=read('dist/'+name).replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-\d+" crossorigin="anonymous"><\/script>\s*/g,'')
+ if(!html.includes('href="/recursos.css"'))html=html.replace('</head>','<link rel="stylesheet" href="/recursos.css"></head>')
+ if(!html.includes('src="/recursos.js"'))html=html.replace('</body>','<script defer src="/recursos.js"></script></body>')
+ if(!html.includes('href="/tutoriais"'))html=html.replace('<div class="links">','<div class="links"><a href="/tutoriais">Tutoriais</a>')
+ if(name==='index.html'&&!html.includes('id="recent"'))html=html.replace('<h2 id=title>','<div class="quick"><a href="/tutoriais">Tutoriais passo a passo →</a></div><div class="quick" id="recent"></div><h2 id=title>')
+ if(name==='privacidade.html'&&!html.includes('id="localInfo"'))html=html.replace('</main>','<h2 id="localInfo">Histórico e métricas</h2><p>Guardamos neste navegador os nomes e caminhos das últimas cinco ferramentas usadas. Limpe a lista na página inicial. Compartilhar envia apenas o link público. Quando configurado e autorizado, o Google Analytics registra páginas e ferramentas usadas, sem os valores dos campos. Você pode alterar a escolha em Métricas no rodapé. A escolha se aplica apenas ao Analytics.</p></main>')
  write(name,html.replace('</head>',tag+'\n</head>'))
 }
 write('ads.txt','google.com, pub-'+publisher+', DIRECT, f08c47fec0942fa0\n')
