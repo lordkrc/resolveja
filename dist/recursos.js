@@ -25,11 +25,25 @@
   try{return JSON.parse(localStorage.recentes).filter(x=>/^\/[a-z0-9-]+$/.test(x.path)&&typeof x.title==='string').slice(0,5)}
   catch{return []}
  }
+ function counts(){
+  try{return Object.values(JSON.parse(localStorage.frequencia)).filter(x=>/^\/[a-z0-9-]+$/.test(x.path)&&Number.isInteger(x.n)&&typeof x.title==='string')}catch{return []}
+ }
  function render(){
   if(!recent)return
   recent.replaceChildren()
   const list=get()
-  if(!list.length)return
+  const top=counts().filter(x=>x.n>1).sort((a,b)=>b.n-a.n).slice(0,3)
+  if(top.length){
+   const group=document.createElement('div')
+   group.className='quick frequent'
+   group.textContent='Mais usadas por você'
+   for(const item of top){
+    const a=document.createElement('a')
+    a.href=item.path;a.textContent=item.title+' · '+item.n+'×';group.append(a)
+   }
+   recent.append(group)
+  }
+  if(!list.length&&!top.length)return
   const label=document.createElement('strong')
   label.textContent='Usadas recentemente'
   recent.append(label)
@@ -37,7 +51,7 @@
    const a=document.createElement('a')
    a.href=item.path;a.textContent=item.title;recent.append(a)
   }
-  recent.append(button('Limpar histórico',()=>{localStorage.removeItem('recentes');render()}))
+  recent.append(button('Limpar histórico',()=>{localStorage.removeItem('recentes');localStorage.removeItem('frequencia');render()}))
  }
  render()
  window.addEventListener('pageshow',render)
@@ -46,6 +60,11 @@
  window.addEventListener('resolveja:uso',()=>{
   const title=document.querySelector('h1').textContent.trim()
   try{localStorage.recentes=JSON.stringify([{title,path},...get().filter(x=>x.path!==path)].slice(0,5))}catch{}
+  try{
+   const values=Object.fromEntries(counts().map(x=>[x.path,x]))
+   values[path]={path,title,n:(values[path]?.n||0)+1}
+   localStorage.frequencia=JSON.stringify(values)
+  }catch{}
   track('event','uso_ferramenta',{ferramenta:path})
  })
  if(!/^G-[A-Z0-9]+$/.test(measurementId))return
@@ -67,4 +86,21 @@
  const script=document.createElement('script')
  script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+measurementId
  document.head.append(script)
+})()
+;(()=>{
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
+ const row=document.querySelector('#recent')?.previousElementSibling
+ if(!row||navigator.standalone||matchMedia('(display-mode: standalone)').matches)return
+ let request
+ const install=document.createElement('button'),help=document.createElement('p')
+ install.textContent='Instalar ResolveJá'
+ help.hidden=true
+ help.textContent='No iPhone ou iPad, use Compartilhar no Safari e escolha Adicionar à Tela de Início. No Chrome ou Edge, procure Instalar aplicativo ou Adicionar à tela inicial no menu. Se a opção não aparecer, verifique se o navegador oferece instalação.'
+ row.append(install,help)
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();request=e})
+ install.onclick=async()=>{
+  if(!request){help.hidden=!help.hidden;return}
+  await request.prompt();request=null
+ }
+ addEventListener('appinstalled',()=>{install.remove();help.remove()})
 })()

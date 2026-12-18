@@ -3,6 +3,7 @@
     "@e965/xlsx": "^0.20.3",
     "@fontsource-variable/outfit": "^5.3.1",
     "esbuild": "^0.28.2",
+    "jsbarcode": "^3.12.1",
     "lucide": "^1.94.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^5.4.624",
@@ -10,6 +11,6 @@
     "qrcode": "^1.5.4"
   },
   "scripts": {
-    "build": "node gerar.mjs && esbuild pdf.mjs --bundle --minify --format=esm --outfile=dist/pdf-lib.mjs && esbuild app.js --external:./pdf-lib.mjs --bundle --minify --outfile=dist/app.js"
+    "build": "node gerar.mjs && esbuild extras.mjs --bundle --minify --format=esm --external:./pdf-lib.mjs --external:./pdf.min.mjs --outfile=dist/extras.mjs && esbuild pdf.mjs --bundle --minify --format=esm --outfile=dist/pdf-lib.mjs && esbuild app.js --external:./pdf-lib.mjs --bundle --minify --outfile=dist/app.js"
   }
 }

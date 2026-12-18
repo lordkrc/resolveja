@@ -41,10 +41,16 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 2|file-image|Converter PDF para JPG|Salve uma página do PDF como imagem JPEG.|jpg
 5|calculator|Calculadora de IMC|Confira o índice de massa corporal para adultos.|imc
 5|calendar-days|Calculadora de idade|Veja anos completos e dias desde o nascimento.|idade
-4|files|Gerador de recibos em PDF|Emita um recibo simples de pagamento.|recibo`.split('\n').map(x=>x.split('|'))
+4|files|Gerador de recibos em PDF|Emita um recibo simples de pagamento.|recibo
+1|eraser|Removedor de fundo|Remova fundos de cor uniforme e salve em PNG.|bg
+2|file-image|Assinatura visual de PDF|Posicione a imagem da sua assinatura em uma página.|sig
+5|clock|Calculadora de horas extras|Estime o valor bruto com adicional personalizado.|hora
+4|file-output|Gerador de orçamento em PDF|Liste serviços, quantidades e preços para o cliente.|orc
+5|trending-up|Calculadora de financiamento|Simule parcelas, juros e custo total em Price ou SAC.|fin
+4|qr-code|Gerador de código de barras|Crie etiquetas em Code 128 ou EAN-13.|bar`.split('\n').map(x=>x.split('|'))
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),slug=i=>norm(data[i][2]).replaceAll(' ','-')
 export {data, norm, slug}
 
 // Prioridade editorial. IDs estáveis preservam os favoritos.
-const first=[34,35,36,38,39,40,1,37,41,42,43,24,0,21,3,10,27,4,20,2,26,33]
+const first=[34,35,36,38,39,40,44,45,46,47,48,49,1,37,41,42,43,24,0,21,3,10,27,4,20,2,26,33]
 export const order=[...first,...data.map((_,i)=>i).filter(i=>!first.includes(i))]

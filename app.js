@@ -47,6 +47,12 @@ function openTool(){
  let [,,n,d,fields]=data[i]
  $('#name').textContent=n;$('#desc').textContent=d
  let generateQR
+ if(i>=44){
+  const src='/extras.mjs'
+  form.textContent='Carregando…'
+  import(src).then(m=>m.setup(i,form,out)).catch(()=>form.textContent='Reconecte e atualize a página.')
+  return
+ }
  if(i>=38)return nova(i,form,out,reset)
  if(i===1)generateQR=setupQR(form,reset)
  else form.innerHTML=fields.split(';').map(f=>{

@@ -14,3 +14,4 @@
 #recent:empty{display:none}
 #recent strong{font-size:15px}
 #metrics{background:var(--hero);padding:15px;border-radius:12px}
+.frequent{width:100%;margin:0;font-weight:600}
