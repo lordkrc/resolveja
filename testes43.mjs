@@ -1,0 +1,35 @@
+import {calcular} from './escala.mjs'
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {spawn} from 'node:child_process'
+const server=spawn(process.execPath,['servidor.mjs'],{env:{...process.env,PORT:'4199'}})
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
+try{
+ const p=await browser.newPage({viewport:{width:320,height:720}})
+ await p.route('https://**/*',r=>r.abort())
+ await p.addInitScript(()=>localStorage.setItem('resolveja.tutorial.v1','1'))
+ p.setDefaultTimeout(3500)
+ await p.goto('http://localhost:4199')
+ await p.click('#grid article:first-child a')
+ await p.fill('[name=mes]','2027-01')
+ assert.equal(await p.inputValue('[name=semana]'),'42')
+ await p.fill('[name=setor]','Suporte técnico')
+ await p.fill('[name=nomes]','Ana Silva\nJosé Costa\nJoão Alves\nAndré Lima\nLuísa Ribeiro\nGabriela Souza')
+ await p.selectOption('[name=modo]','rodizio')
+ await p.click('form .action')
+ assert.equal(await p.locator('#equipe52 table').count(),5)
+ assert.equal(await p.locator('#equipe52 select').count(),186)
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=320))
+ const semana=p.locator('#equipe52 table').nth(1).locator('tr').nth(1)
+ assert.equal(await semana.locator('td').last().innerText(),'42h')
+ await semana.locator('select').nth(5).selectOption('0')
+ assert(await p.isDisabled('#equipe52 button'))
+ await semana.locator('select').first().selectOption('2')
+ assert(!await p.isDisabled('#equipe52 button'))
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#equipe52 button')])
+ assert.equal(dl.suggestedFilename(),'escala-5x2-2027-01.pdf')
+ if(process.env.PDF_TESTE)await dl.saveAs(process.env.PDF_TESTE)
+ await p.fill('[name=mes]','2028-01')
+ assert.equal(await p.inputValue('[name=semana]'),'40')
+ assert.throws(()=>calcular('2028-01',1,42,'08:00',120))
+}finally{await browser.close();server.kill()}

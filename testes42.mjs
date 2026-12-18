@@ -25,6 +25,8 @@ try{
  await p.goto('http://localhost:4199')
  await p.click('#grid article:first-child a')
  await p.fill('[name=mes]','2026-12')
+ await p.fill('[name=semana]','40')
+ await p.fill('[name=pausa]','60')
  await p.click('form .action')
  assert.equal(await p.locator('.cal52 span').count(),31)
  assert.equal(await p.locator('.d2').count(),1)

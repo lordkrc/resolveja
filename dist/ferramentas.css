@@ -22,3 +22,16 @@ body[data-tool="gerador-de-qr-code"] output img{max-height:400px;border-radius:1
 .cal52 .d1{background:#cdf6e8;color:#065b42}
 .cal52 .d2{background:#fff0c2;color:#844700}
 @media(max-width:410px){.cal52{font-size:12px;gap:2px}body[data-tool="calculadora-de-escala-5x2"] output:not(:empty){padding:12px}}
+#equipe52:not(:empty){margin:32px 0;scroll-margin:20px;overflow-wrap:anywhere}
+#equipe52>div{overflow:auto;margin:10px 0 24px}
+#equipe52 table{border-collapse:collapse;width:100%;font-size:14px}
+#equipe52 th,#equipe52 td{border:1px solid var(--line);padding:5px;text-align:center;min-width:57px}
+#equipe52 th{background:var(--hero)}
+#equipe52 th:first-child{position:sticky;left:0;text-align:left;min-width:106px;max-width:155px}
+#equipe52 select{min-width:85px;padding:7px 1px;margin:0;font-size:14px;cursor:pointer}
+#equipe52 .turno0{color:#392382;background:#ece5ff}
+#equipe52 .turno1{background:#352966;color:white}
+#equipe52 .turno2{background:#daf8ec;color:#08523c}
+#equipe52 .turno3{background:#fff3d9;color:#754700}
+#equipe52 [role=status]{color:var(--p);margin:15px 0;font-weight:600}
+#equipe52 button:disabled{opacity:.55}

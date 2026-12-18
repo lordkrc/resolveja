@@ -56,7 +56,7 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 6|refresh-cw|Conversor de moedas|Converta real, dólar, euro e outras moedas com cotação datada.|cambio
 4|calendar-days|Calendário de feriados nacionais|Veja feriados do Brasil e dias da semana.|calendario
 5|fuel|Calculadora de consumo de combustível|Descubra quantos quilômetros seu veículo faz por litro.|Quilometragem inicial#;Quilometragem final#;Litros reabastecidos#;Preço por litro em R$ (0 se desconhecido)#0
-5|calendar-days|Calculadora de escala 5x2|Veja seus dias de serviço, folgas e horários.|escala`.split('\n').map(x=>x.split('|'))
+5|calendar-days|Calculadora de escala 5x2|Monte turnos e folgas da equipe e baixe a escala em PDF.|escala`.split('\n').map(x=>x.split('|'))
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),slug=i=>norm(data[i][2]).replaceAll(' ','-')
 export {data, norm, slug}
 
