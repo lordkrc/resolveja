@@ -34,6 +34,7 @@ export function preparar(model,v,preferencias,anterior){
    })
   }
   lista.forEach((d,k)=>{
+   if(cfg?.indisponiveis?.has(arquivo+'-'+String(k+1).padStart(2,'0')))p.bloqueios[k] ||= 7
    if(p.bloqueios[k])p.dias[k]=p.bloqueios[k]
    else if(!manual){
     if(!d.aberto)p.dias[k]=d.feriado?3:2

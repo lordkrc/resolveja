@@ -93,3 +93,11 @@ body[data-tool="calculadora-de-escala-5x2"] form h3{margin:22px 0 8px;color:var(
 .turno47 p:empty,.info47:empty{display:none}
 .turno47 p:not(:empty){margin:10px 0 2px}
 .info47{white-space:pre-line;margin-top:8px}
+#ind48{display:block;padding:14px 0;border-bottom:1px solid var(--line)}
+#ind48 section{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+#ind48 strong{grid-column:1/-1;margin:10px 0}
+#ind48 button{border:1px solid var(--line);border-radius:9px;padding:8px;font-size:14px;justify-content:center}
+#ind48 button[hidden]{display:none}
+#ind48 section button{min-height:38px;padding:0}
+#ind48 button[aria-pressed=true],#equipe52 .tipo45-7,#equipe52 .turno7{background:#6525cd;color:white;opacity:1}
+#ind48 select{max-width:100%}

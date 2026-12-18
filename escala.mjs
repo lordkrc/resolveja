@@ -1,3 +1,4 @@
+import {montarIndisponibilidade} from './indisponibilidade.mjs'
 import {preparar,seguinte,trabalho,conta} from './planejador.mjs'
 const dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado']
 import {calendarioLocal,nacionais,moveis} from './feriados.mjs'
@@ -56,24 +57,31 @@ export function escala(form,out){
  <p class="nota52">Com Feriados marcado, o rodízio busca cobrir os turnos nessas datas, inclusive nos fins de semana. A opção de feriados tem prioridade.</p>
  <h3>3. Equipe</h3>
  <label>Preenchimento<select name="manual"><option value="">Gerar pelos nomes</option><option value="sim">Escala corrida · preencher ou colar</option></select></label>
- <p class="nota52" id="codigos52" hidden>Nome | códigos desde o dia 1. D = Dia, N = Noite, F = Folga, H = Feriado, V = Férias, A = Afastamento, ? = pendente. Só o nome cria uma linha pendente.</p>
+ <p class="nota52" id="codigos52" hidden>Nome | códigos desde o dia 1. D = Dia, N = Noite, F = Folga, H = Feriado, V = Férias, A = Afastamento, I = Indisponível, ? = pendente. Só o nome cria uma linha pendente.</p>
  <label>Colaboradores · um por linha<textarea name="nomes" placeholder="Até 100 pessoas"></textarea></label>
  <p class="nota52">Deixe vazio para o calendário individual. Use nomes distintos. Os dados ficam nesta aba até recarregar a página.</p>
  <label>Distribuição<select name="modo"><option value="rodizio">Rodízio com cobertura mínima</option><option value="fixo">Mesmo ciclo semanal para todos</option></select></label>
  <label>Primeiro dia do ciclo fixo<select name="inicio">${dias.map((s,i)=>'<option value="'+i+'" '+(i===1?'selected':'')+'>'+s+'</option>').join('')}</select></label>
  <details id="cfg52"><summary>Turnos fixos, férias e afastamentos</summary><div id="lista52"></div></details>
+ <details id="ind48"><summary>Indisponibilidade por dia (opcional)</summary>
+ <label>Colaborador<select></select></label>
+ <p class="nota52">Marque os dias em que a pessoa não pode trabalhar em nenhum turno. Toque de novo para desmarcar.</p>
+ <section aria-label="Dias indisponíveis"></section>
+ <p class="nota52" role="status"></p>
+ <button type="button" hidden>Limpar os dias desta pessoa no mês</button></details>
  <p class="nota52" id="prev52"></p>
  <button class="action">Calcular escala</button>`
  const f=form.elements
  let anterior=null
  const perfis=new Map()
+ const atualizarDias=montarIndisponibilidade(form,perfis,()=>limpar())
  function equipeAtual(){
   const list=form.querySelector('#lista52')
   list.replaceChildren()
   const nomes=f.nomes.value.split(/\r?\n/).map(x=>x.split('|')[0].trim()).filter(Boolean)
   if(!nomes.length)list.textContent='Insira os nomes acima para configurar a equipe.'
   for(const nome of nomes.slice(0,100)){
-   if(!perfis.has(nome))perfis.set(nome,{fixo:-1,ausencias:[]})
+   if(!perfis.has(nome))perfis.set(nome,{fixo:-1,ausencias:[],indisponiveis:new Set()})
    const cfg=perfis.get(nome),box=document.createElement('div')
    box.innerHTML='<label><b></b><select><option value="-1">Rodízio</option><option value="0">Dia fixo</option><option value="1">Noite fixa</option></select></label><button type="button">+ Ausência</button>'
    box.querySelector('b').textContent=nome
@@ -92,6 +100,7 @@ export function escala(form,out){
    }
    list.append(box)
   }
+  atualizarDias(nomes.slice(0,100))
   f.inicio.closest('label').hidden=!!f.manual.value||!!nomes.length&&f.modo.value==='rodizio'
  }
  f.nomes.oninput=equipeAtual
@@ -163,16 +172,16 @@ export function escala(form,out){
  }
 }
 
-const codigos='DNFH?VA'
+const codigos='DNFH?VAI'
 export function lerEscala(linhas,n){
  return linhas.map((linha,i)=>{
   const [nome,seq='',...resto]=linha.split('|')
   const texto=seq.toUpperCase().replace(/\s/g,'')||'?'.repeat(n)
-  if(resto.length||!nome.trim()||texto.length!==n||/[^DNFH?VA]/.test(texto))throw Error('Linha '+(i+1)+' · use nome | e '+n+' códigos D, N, F, H, V, A ou ? para o mês selecionado.')
+  if(resto.length||!nome.trim()||texto.length!==n||/[^DNFH?VAI]/.test(texto))throw Error('Linha '+(i+1)+' · use nome | e '+n+' códigos D, N, F, H, V, A, I ou ? para o mês selecionado.')
   return {nome:nome.trim(),dias:Array.from(texto,c=>codigos.indexOf(c))}
  })
 }
-const tipos=['Dia','Noite','Folga','Feriado','Pendente','Férias','Afastamento']
+const tipos=['Dia','Noite','Folga','Feriado','Pendente','Férias','Afastamento','Indisponível']
 const dur=n=>Math.floor(n/60)+'h'+(n%60?pad(n%60):'')
 const total=(r,dia)=>dur(r.filter(x=>x===0||x===1).length*dia)
 const semanaDias=['seg','ter','qua','qui','sex','sáb','dom']
@@ -271,7 +280,7 @@ function editar(el,model,avancar){
  })
  function pintar(){
   const pessoa=pessoas[+escolha.value]
-  const abrev=['D','N','F','H','?','V','A']
+  const abrev=['D','N','F','H','?','V','A','I']
   let lacunas=0
   botoes.forEach((b,k)=>{
    const d=lista[k]
@@ -287,7 +296,7 @@ function editar(el,model,avancar){
    add(b,'span',pessoa?abrev[pessoa.dias[k]]:d.aberto||a+z?a+'/'+z:'—')
    b.setAttribute('aria-label',dias[d.ds]+', dia '+(k+1)+(d.feriado?', feriado':'')+', '+(pessoa?tipos[pessoa.dias[k]]:a+' de dia e '+z+' à noite')+(falta?', cobertura insuficiente':'')+(pend?', pendências':''))
   })
-  legenda.textContent=(pessoa?'D Dia · N Noite · F Folga · H Feriado · V Férias · A Afastamento · ? Pendente':'Dia / Noite · Quantidade por turno · — Fechado')+' · * Feriado · ! Revisar'
+  legenda.textContent=(pessoa?'D Dia · N Noite · F Folga · H Feriado · V Férias · A Afastamento · I Indisponível · ? Pendente':'Dia / Noite · Quantidade por turno · — Fechado')+' · * Feriado · ! Revisar'
   const d=lista[atual]
   titulo.textContent=dias[d.ds]+', '+(atual+1)+(d.feriado?' · '+d.evento:'')+(d.aberto?'':' · Fechado')
   resumo.textContent=model.min.map((m,t)=>tipos[t]+' '+pessoas.filter(p=>p.dias[atual]===t).length+(d.aberto?' de '+m+' mín.':'')).join('  ·  ')
