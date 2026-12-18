@@ -1,5 +1,5 @@
 const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para conversar.|Telefone com DDD;Mensagem opcional?
-4|qr-code|Gerador de QR Code|Transforme um link em QR Code.|Link ou texto
+4|qr-code|Gerador de QR Code|Crie códigos para Wi-Fi, links ou textos com logo opcional.|Link ou texto
 1|image|Comprimir imagem|Reduza o tamanho de uma foto.|@;Limite em KB#100
 2|file-image|Imagem para PDF|Junte suas fotos em um PDF.|@+
 3|case-sensitive|Contador de caracteres|Conte letras e palavras.|*

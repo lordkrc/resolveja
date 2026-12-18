@@ -1,5 +1,5 @@
 import {createIcons, ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type} from 'lucide'
-import QR from 'qrcode'
+import {setupQR} from './qr.mjs'
 const icons={ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type}
 const $=x=>document.querySelector(x), out=$('output'),dlg=$('dialog'),form=$('form'),q=$('#q'),grid=$('#grid'),cats=['Todas','Imagens','PDF','Texto','Utilidades','Calculadoras'],fav=new Set(JSON.parse(localStorage.fav||'[]'))
 import {data,norm,slug} from './catalogo.mjs'
@@ -40,7 +40,9 @@ function openTool(){
  reset()
  let [,,n,d,fields]=data[i]
  $('#name').textContent=n;$('#desc').textContent=d
- form.innerHTML=fields.split(';').map(f=>{
+ let generateQR
+ if(i===1)generateQR=setupQR(form,reset)
+ else form.innerHTML=fields.split(';').map(f=>{
  if(f.includes("~")){const [label,time]=f.split("~");return '<label>'+label+'<input required type=time value="'+time+'"></label>'}
  let [l,v]=f.split(/[#:\!\?]/)
  let file=/^[@%]/.test(f)
@@ -50,7 +52,7 @@ function openTool(){
  e.preventDefault();reset();out.textContent='Processando…'
  let btn=form.querySelector('button');btn.disabled=true
  try{
- let r=await run(i,...[...form.elements].map(x=>x.files?[...x.files]:x.type=='number'?x.valueAsNumber:x.value))
+ let r=generateQR?await generateQR():await run(i,...[...form.elements].map(x=>x.files?[...x.files]:x.type=='number'?x.valueAsNumber:x.value))
  if(!btn.isConnected)return
  reset()
  if(r instanceof Blob){
@@ -73,7 +75,6 @@ function check(x,msg='Confira os valores informados.'){if(!x)throw msg}
 async function run(i,a,b,c,d){
 const money=x=>{check(Number.isFinite(x));return x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 if(i==0){let n=a.replace(/\D/g,'');check(/^(55)?[1-9]\d{9,10}$/.test(n),'Informe o DDD e o telefone brasileiro.');return 'https://wa.me/'+(n.length<12?'55':'')+n+(b?'?text='+encodeURIComponent(b):'')}
-if(i==1)return (await fetch(await QR.toDataURL(a,{width:600}))).blob()
 if(i==5){let chars='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*';check(Number.isInteger(a)&&a>=8&&a<=128);return [...crypto.getRandomValues(new Uint8Array(a))].map(x=>chars[x%chars.length]).join('')}
 if(i==4)return [...a].length+' caracteres • '+(a.match(/\S+/g)||[]).length+' palavras'
 if(i>=2&&i<=13){
