@@ -10,6 +10,6 @@
     "qrcode": "^1.5.4"
   },
   "scripts": {
-    "build": "node gerar.mjs && esbuild app.js --bundle --minify --outfile=dist/app.js"
+    "build": "node gerar.mjs && esbuild pdf.mjs --bundle --minify --format=esm --outfile=dist/pdf-lib.mjs && esbuild app.js --external:./pdf-lib.mjs --bundle --minify --outfile=dist/app.js"
   }
 }

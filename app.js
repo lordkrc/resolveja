@@ -1,6 +1,6 @@
-import {createIcons,icons} from 'lucide'
+import {createIcons, ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type} from 'lucide'
 import QR from 'qrcode'
-import {PDFDocument} from 'pdf-lib'
+const icons={ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type}
 const $=x=>document.querySelector(x), out=$('output'),dlg=$('dialog'),form=$('form'),q=$('#q'),grid=$('#grid'),cats=['Todas','Imagens','PDF','Texto','Utilidades','Calculadoras'],fav=new Set(JSON.parse(localStorage.fav||'[]'))
 import {data,norm,slug} from './catalogo.mjs'
 const standalone=document.body.dataset.tool
@@ -55,7 +55,7 @@ function openTool(){
  reset()
  if(r instanceof Blob){
  url=URL.createObjectURL(r)
- if(r.type.startsWith('image')){let im=new Image();im.src=url;out.append(im)}
+ if(r.type.startsWith('image')){let im=new window.Image();im.src=url;out.append(im)}
  let a=document.createElement('a');a.href=url;a.download='resolveja.'+r.type.split('/')[1];a.textContent='Baixar '+r.type.split('/')[1].toUpperCase()+' • '+(r.size/1024).toFixed(1)+' KB';out.append(a)
  }else{
  check(!/^(NaN|Infinity|-?∞)$/.test(String(r)))
@@ -69,7 +69,7 @@ function openTool(){
 }
 window.onhashchange=openTool;openTool()
 function check(x,msg='Confira os valores informados.'){if(!x)throw msg}
-import {degrees} from 'pdf-lib'
+
 async function run(i,a,b,c,d){
 const money=x=>{check(Number.isFinite(x));return x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 if(i==0){let n=a.replace(/\D/g,'');check(/^(55)?[1-9]\d{9,10}$/.test(n),'Informe o DDD e o telefone brasileiro.');return 'https://wa.me/'+(n.length<12?'55':'')+n+(b?'?text='+encodeURIComponent(b):'')}
@@ -77,7 +77,8 @@ if(i==1)return (await fetch(await QR.toDataURL(a,{width:600}))).blob()
 if(i==5){let chars='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*';check(Number.isInteger(a)&&a>=8&&a<=128);return [...crypto.getRandomValues(new Uint8Array(a))].map(x=>chars[x%chars.length]).join('')}
 if(i==4)return [...a].length+' caracteres • '+(a.match(/\S+/g)||[]).length+' palavras'
 if(i>=2&&i<=13){
-let pdf=await PDFDocument.create()
+const {PDFDocument,degrees}=i==3||i>=10 ? await import('./pdf-lib.mjs') : {}
+let pdf=PDFDocument ? await PDFDocument.create() : null
 if(i>=10){
 check(i!=10||a.length>1,'Selecione pelo menos dois PDFs.')
 for(let f of a){

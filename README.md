@@ -22,3 +22,6 @@ A versão 2.1 inclui o código público do Google AdSense e ads.txt.
 Edite os títulos e campos em catalogo.mjs e os textos em guias.txt. Cada linha do guia contém identificador, instruções, exemplo, pergunta e resposta separados por |. Mantenha a ordem do catálogo para preservar as operações e favoritos. Para inserir uma ferramenta, acrescente ao final e implemente a operação em app.js.
 Execute npm run build para atualizar as páginas individuais, os links, o sitemap e o JavaScript. A geração usa os endereços canônicos dos arquivos HTML em dist e deixa o arquivo de verificação do Google fora do sitemap. Ao aposentar uma página, retire seu HTML de dist antes de gerar o mapa novamente.
 O espaço manual após os guias segue oculto. Confira o consentimento e a configuração dos anúncios automáticos no painel do AdSense.
+
+Versão 2.3
+Mantenha 404.html na raiz do ZIP para que o Cloudflare Pages responda com erro 404 em caminhos inexistentes. O build gera app.js com os ícones usados e pdf-lib.mjs para carregamento sob demanda. Ao acrescentar ferramentas, inclua os novos ícones no mapa de app.js.
