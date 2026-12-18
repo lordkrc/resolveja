@@ -35,3 +35,16 @@ body[data-tool="gerador-de-qr-code"] output img{max-height:400px;border-radius:1
 #equipe52 .turno3{background:#fff3d9;color:#754700}
 #equipe52 [role=status]{color:var(--p);margin:15px 0;font-weight:600}
 #equipe52 button:disabled{opacity:.55}
+#equipe52 .turno4{background:#ffe2df;color:#89251e}#equipe52 tr:last-child td{font-weight:600;background:var(--hero)}#equipe52>button:not(.action){color:var(--p);padding:10px 0}
+#lista52,#lista52 div{position:static;box-shadow:none;padding:6px;background:transparent}
+#lista52>div{border-top:1px solid var(--line)}
+#lista52 button,.next52{color:var(--p);font-weight:600;padding:8px 0}
+#cfg52{display:block;margin:20px 0;color:var(--ink)}
+.dias52{display:flex;gap:12px;flex-wrap:wrap}
+.dias52 label{display:flex;align-items:center;gap:6px;margin:5px 0}
+.dias52 input{width:18px;height:18px;margin:0;accent-color:var(--p)}
+.par52{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.par52 label{margin:7px 0}
+body[data-tool="calculadora-de-escala-5x2"] form h3{margin:22px 0 8px;color:var(--p)}
+#equipe52 .turno5,#equipe52 .turno6{background:#fff2d2;color:#684714}
+#equipe52 .action{margin-top:16px}
