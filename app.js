@@ -10,19 +10,27 @@ const draw=()=>createIcons({icons})
 const aliases={0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',2:'diminuir foto kb comprimir jpg',3:'foto jpg pdf',6:'pixels dimensões tamanho',10:'unir combinar mesclar pdf',12:'separar dividir pdf',17:'repetidos duplicados',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',34:'salario liquido holerite',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
 const compact=s=>norm(s).replace(/[^a-z0-9%]/g,'')
 let cat=0,only=false
+const highlights=[1,2,34,10,'sorteio',39]
+const info=i=>i==='sorteio'?[4,'tickets','Sorteio','Sorteie nomes ou números.']:data[i]
+const path=i=>i==='sorteio'?'/sorteio':'/'+slug(i)
+const listing=['sorteio',...order]
+let expanded=false
 function render(){
- $('#title').textContent=only?'Favoritos':q.value?'Resultados da busca':cats[cat]||'Ferramentas populares'
- if(!cat&&!only&&!q.value)$('#title').textContent='Ferramentas populares'
- $('#fav').className=only?'liked':''
- $('#filters').innerHTML=cats.map((c,i)=>'<button class="'+(cat===i?'active':'')+'">'+c+'</button>').join('')
- grid.innerHTML=''
  const query=compact(q.value)
+ const initial=!cat&&!only&&!query&&!expanded
+ $('#title').textContent=initial?'Ferramentas em destaque':only?'Seus favoritos':query?'Resultados da busca':cat?cats[cat]:'Todas as ferramentas'
+ $('#fav').className=only?'liked':''
+ $('#fav').setAttribute('aria-pressed',only)
+ $('#personal').hidden=$('#more4').hidden=!initial
+ $('#back').hidden=initial
+ for(const el of $('#filters').children)el.setAttribute('aria-pressed',+el.value===cat)
+ grid.replaceChildren()
  const words=q.value.split(/\s+/).map(compact).filter(w=>w&&!['de','do','da','em','para'].includes(w))
  const matches=$('#matches')
  matches.replaceChildren()
  const found=[]
- for(const i of order){
-  const [c,,n,d]=data[i]
+ for(const i of initial?highlights:listing){
+  const [c,,n,d]=info(i)
   if((cat===6?!financas.has(i):cat&&cat!=c)||only&&!fav.has(i))continue
   const title=compact(n),alias=compact(aliases[i]||'')
   const content=compact(n+d+cats[c]+(financas.has(i)?cats[6]:'')+alias)
@@ -31,44 +39,86 @@ function render(){
   found.push({i,rank})
  }
  found.sort((a,b)=>a.rank-b.rank)
- matches.hidden=!query||!found.length
+ matches.hidden=!query||!found.length||document.activeElement!==q
  if(!matches.hidden){
-  matches.textContent='Sugestões'
   for(const {i} of found.slice(0,4)){
    const link=document.createElement('a')
-   link.href='/'+slug(i);link.textContent=data[i][2];matches.append(link)
+   link.href=path(i);link.textContent=info(i)[2];matches.append(link)
   }
  }
- found.forEach(({i},position)=>{
- const [c,icon,n,d]=data[i]
- let card=document.createElement('article')
- card.innerHTML='<a href="/'+slug(i)+'"><strong style="color:#'+['0cb664','8135fa','2386f7','ee425a','ed8708','00a690'][i%6]+'"><i data-lucide="'+icon+'"></i></strong><h3>'+n+'</h3><p>'+d+'</p></a><button aria-label="Favoritar '+n+'" aria-pressed="'+fav.has(i)+'" class="'+(fav.has(i)?'liked':'')+'"><i data-lucide="heart"></i></button>'
- card.lastChild.onclick=()=>{fav.has(i)?fav.delete(i):fav.add(i);localStorage.fav=JSON.stringify([...fav]);render()}
- if(!only&&!query&&position<3){
-  const badge=document.createElement('span')
-  badge.className='featured';badge.textContent='Destaque'
-  card.querySelector('h3').before(badge)
+ const saved=$('#saved')
+ saved.replaceChildren()
+ for(const i of fav){
+  if(!listing.includes(i))continue
+  if(!saved.children.length){
+   const label=document.createElement('strong')
+   label.textContent='Seus favoritos'
+   saved.append(label)
+  }
+  const a=document.createElement('a')
+  a.href=path(i);a.textContent=info(i)[2];saved.append(a)
+ }
+ found.forEach(({i})=>{
+ const [c,icon,n,d]=info(i)
+ const card=document.createElement('article')
+ const color=({1:'7636ec',2:'1975de',34:'008763',10:'e84160',sorteio:'da7300',39:'008a9e'})[i]||['','1975de','e84160','da7300','7636ec','008763','008a9e'][c]
+ const short=({1:'Gerador de QR Code',34:'Salário líquido',39:'Currículo em PDF'})[i]||n
+ const desc=({1:'Crie códigos para links e Wi-Fi.',2:'Reduza o tamanho de uma foto.',34:'Confira o valor após descontos.',10:'Una arquivos em um só PDF.',39:'Monte e baixe seu currículo.'})[i]||d
+ card.innerHTML='<a href="'+path(i)+'"><strong style="color:#'+color+'"><i data-lucide="'+icon+'"></i></strong><h3>'+short+'</h3><p>'+desc+'</p></a><button aria-label="Favoritar '+n+'" aria-pressed="'+fav.has(i)+'" class="'+(fav.has(i)?'liked':'')+'"><i data-lucide="heart"></i></button>'
+ card.lastChild.onclick=()=>{
+  const pos=[...grid.children].indexOf(card)
+  fav.has(i)?fav.delete(i):fav.add(i)
+  localStorage.fav=JSON.stringify([...fav]);render()
+  ;(grid.children[pos]?.lastChild||$('#title')).focus({preventScroll:true})
  }
  grid.append(card)
  })
- if(!grid.children.length)grid.textContent=only&&!fav.size?'Toque no coração de uma ferramenta para salvá-la aqui.':'Nenhuma ferramenta encontrada. Tente outra busca ou categoria.'
+ if(!grid.children.length)grid.textContent=only?'Toque no coração de uma ferramenta para salvá-la aqui.':'Nenhuma ferramenta encontrada. Tente outra busca.'
  draw()
 }
 if(grid){
-$('#menu').innerHTML=cats.map(c=>'<button>'+c+'</button>').join('')
-for(let el of [$('#menu'),$('#filters')])el.onclick=e=>{if(e.target.tagName!='BUTTON')return;cat=cats.indexOf(e.target.textContent);if(el.id=='menu'){only=false;q.value=''}$('details').open=false;render()}
-$('#fav').onclick=()=>{only=!only;cat=0;q.value='';render()}
-q.oninput=render
-q.onkeydown=e=>{
- if(e.isComposing)return
- const link=$('#matches:not([hidden]) a')
- if(link&&['Enter','ArrowDown'].includes(e.key)){
-  e.preventDefault()
-  if(e.key==='Enter')link.click()
-  else link.focus()
+ const menu=$('nav details')
+ menu.querySelector('summary').setAttribute('aria-label','Ferramentas')
+ function show(category=0,favorites=false,full=false){
+  cat=category;only=favorites;expanded=full;q.value=''
+  menu.open=false;render()
+  $('#title').focus({preventScroll:true})
+  if($('#filters').getBoundingClientRect().top<0)$('#filters').scrollIntoView()
  }
- if(e.key==='Escape')$('#matches').hidden=true
-}
+ for(const i of [2,1,6,5,3,4]){
+  const b=document.createElement('button')
+  b.value=i
+  b.innerHTML='<i data-lucide="'+['','image','files','type','plug','calculator','trending-up'][i]+'"></i>'+(i===6?'Finanças':cats[i])
+  b.onclick=()=>show(cat===i?0:i)
+  $('#filters').append(b)
+ }
+ $('#all').onclick=$('#more4').onclick=()=>show(0,false,true)
+ $('#back').onclick=()=>show()
+ $('#fav').onclick=()=>show(0,!only)
+ q.oninput=()=>{only=false;cat=0;expanded=false;render()}
+ q.onfocus=render
+ const hide=()=>$('#matches').hidden=true
+ document.addEventListener('click',e=>{
+  if(!menu.contains(e.target))menu.open=false
+  if(!e.target.closest('section'))hide()
+ })
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+   menu.open=false
+   if(!$('#matches').hidden){e.preventDefault();q.focus();hide()}
+  }
+ })
+ $('section').onfocusout=e=>{if(!$('section').contains(e.relatedTarget))hide()}
+ q.onkeydown=e=>{
+  if(e.isComposing)return
+  const link=$('#matches:not([hidden]) a')
+  if(link&&['Enter','ArrowDown'].includes(e.key)){
+   e.preventDefault()
+   if(e.key==='Enter')link.click()
+   else link.focus()
+  }
+ }
+ window.addEventListener('pageshow',render)
 }
 function theme(){document.body.className=localStorage.theme||'';$('#theme').innerHTML='<i data-lucide="'+(document.body.className?'sun':'moon')+'"></i>';draw()}
 $('#theme').onclick=()=>{localStorage.theme=document.body.className?'':'dark';theme()}

@@ -27,3 +27,69 @@
 .reading .guideLink{color:var(--p);margin:12px 0;line-height:1.45}
 #grid .featured{position:absolute;top:30px;right:52px;color:var(--p);background:var(--hero);font-weight:600;border-radius:20px;padding:4px 10px;font-size:13px}
 @media(max-width:760px){#grid .featured{position:static;display:inline-block;margin:0 0 6px}}
+
+/* Início 4.0 */
+#inicio [hidden],#personal .quick:empty{display:none}
+body:has(#inicio) nav details{display:block}
+#menu{right:0;width:235px;border:1px solid var(--line);z-index:10}
+#menu a,#menu button{padding:9px 12px;width:100%;border-radius:9px}
+#menu :is(a,button):hover{background:var(--hero)}
+#inicio section{padding:42px 4%;margin:22px 0 18px}
+#inicio section h1{font-size:clamp(32px,3.5vw,48px);max-width:74%}
+#inicio section p{margin:10px 0 22px;font-size:18px}
+#inicio label{width:64%;height:56px}
+#inicio label:focus-within{outline:2px solid var(--p)}
+#q:focus{outline:0}
+#matches{position:absolute;z-index:4;top:calc(100% - 35px);left:4%;width:59%;border-radius:14px;background:var(--bg);border:1px solid var(--line);box-shadow:0 12px 28px #20164922;padding:6px;margin:0}
+#matches a{padding:12px;border-radius:9px}
+#matches a:hover,#matches a:focus{background:var(--hero)}
+#filters{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;scroll-margin:12px}
+#filters button,#more4{justify-content:center;padding:13px 6px;border:1px solid var(--line);font-weight:500;border-radius:14px}
+#filters svg{color:var(--p);width:19px}
+#filters button:hover,#more4:hover{border-color:var(--p);background:var(--hero)}
+#filters button[aria-pressed=true]{background:#712af4;color:white}
+#filters button[aria-pressed=true] svg{color:inherit}
+.head4{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:32px 0 16px}
+#title{font-size:28px;outline:none}
+#back{color:var(--p);font-weight:500;flex-shrink:0}
+#grid{gap:14px}
+#grid article a{padding:19px 42px 19px 80px;min-height:100%;display:grid;align-content:center}
+#grid article strong{position:absolute;left:17px;top:20px;width:48px;height:48px}
+#grid article strong svg{width:25px;height:25px}
+#grid article h3{font-size:19px;line-height:1.2;margin:0 0 5px}
+#grid article p{font-size:15px;line-height:1.4}
+#grid article button{top:8px;right:4px;padding:11px}
+#more4{margin:22px auto 30px;padding:13px 24px;color:var(--p);border-radius:30px}
+#personal strong{width:100%;font-size:20px}
+#inicio>.quick{font-size:14px}
+#inicio>.quick:not(#metrics){border-top:1px solid var(--line);padding-top:14px}
+#inicio>.quick:not(#metrics) button{border:0;color:var(--sub);padding:6px}
+.lesson details{display:block}
+@media(max-width:1000px){
+ #grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ #inicio section{padding:24px 16px 18px;margin-top:12px}
+ #inicio section h1{font-size:clamp(25px,6.6vw,32px);max-width:68%}
+ #inicio section p{font-size:14px;margin:10px 0 17px}
+ #inicio section img{height:55%;top:8%}
+ #inicio label{height:48px;width:100%}
+ #matches{top:calc(100% - 14px);left:16px;width:calc(100% - 32px)}
+ #filters{gap:7px}
+ #filters button{padding:10px 1px;gap:5px;font-size:14px;min-height:44px}
+ #filters svg{width:16px}
+ #grid{grid-template-columns:1fr;gap:10px}
+ #grid article a{padding:16px 42px 16px 71px}
+ #grid article strong{left:13px;top:15px;width:44px;height:44px}
+ #grid article h3{font-size:18px}
+ #grid article p{font-size:14px}
+ #title{font-size:23px}
+ .head4{margin:24px 0 13px}
+ #back{font-size:14px}
+ #menu{right:-78px}
+ body:has(#inicio) nav summary svg:last-child{display:none}
+ body:has(#inicio) nav button,body:has(#inicio) nav summary{min-height:44px;min-width:32px;justify-content:center}
+}
+@media(max-width:400px){#filters button{flex-direction:column}#filters svg{height:17px}}
+.lesson details .example{position:static;box-shadow:none}.lesson details a{display:inline;color:var(--p)}
