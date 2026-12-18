@@ -11,7 +11,7 @@ const item=()=>'<fieldset>'+field('item','Produto ou serviço','text','maxlength
 const forms=[
  image('Foto (PNG, JPG ou WebP)')+field('tol','Tolerância da cor','range','min=0 max=180 value=35')+'<p>Toque na prévia para escolher a cor do fundo.</p>',
  field('doc','Documento PDF','file','accept="application/pdf"')+num('page','Página',1,1,99999,1)+image('Imagem da assinatura')+field('size','Largura da assinatura','range','min=5 max=65 value=28')+'<p>Toque na página para posicionar a assinatura.</p>',
- num('salary','Salário mensal (R$)','',.01)+num('div','Divisor mensal',220,1,744)+num('hours','Horas extras',2,.01,744)+num('rate','Adicional (%)',50,0,1000),
+ num('salary','Salário mensal (R$)','',.01)+num('div','Divisor mensal',220,1,744)+num('hours','Horas extras',2,0,744)+num('rate','Adicional (%)',50,0,1000)+num('hours2','Horas com outro adicional',0,0,744)+num('rate2','Outro adicional (%)',100,0,1000),
  field('issuer','Fornecedor e contato','text','maxlength=95')+field('client','Cliente','text','maxlength=95')+'<div id="items">'+item()+'</div><button type="button" id="add">+ Adicionar item</button>'+field('terms','Pagamento, prazo e validade','text','maxlength=180'),
  select('system','Sistema',['Price','SAC'])+num('amount','Valor do bem (R$)','',.01)+num('entry','Entrada (R$)',0)+num('months','Prazo em meses',12,1,600,1)+num('interest','Juros mensais (%)',1,0,100,'0.0001'),
  select('format','Formato',['Code 128','EAN-13'])+field('code','Código','text','maxlength=48')
@@ -19,7 +19,9 @@ const forms=[
 function calc(i,v){
  if(i===46){
  const base=v.salary/v.div,extra=base*(1+v.rate/100)
- return ['Total bruto · '+BRL(extra*v.hours),'Hora normal · '+BRL(base),'Hora extra · '+BRL(extra)].join('\n')
+ const segundo=base*(1+v.rate2/100)*v.hours2
+ check(+v.hours + +v.hours2>0 && +v.hours + +v.hours2<=744,'Confira a soma das horas do mês.')
+ return ['Total bruto · '+BRL(extra*v.hours+segundo),'Primeiro grupo · '+BRL(extra*v.hours),'Segundo grupo · '+BRL(segundo),'Hora normal · '+BRL(base),'Hora do primeiro grupo · '+BRL(extra)].join('\n')
  }
  const p=v.amount-v.entry,n=+v.months,r=v.interest/100
  check(p>0,'A entrada deve ser menor que o preço do bem.')
@@ -30,7 +32,9 @@ function calc(i,v){
  }else{
  first=p/n+p*r;last=p/n*(1+r);total=(first+last)*n/2
  }
- return ['Valor financiado · '+BRL(p),'Primeira parcela · '+BRL(first),'Última parcela · '+BRL(last),'Juros · '+BRL(total-p),'Total com entrada · '+BRL(total+Number(v.entry))].join('\n')
+ const outro=v.system==='Price'?'SAC':'Price'
+ const outroTotal=outro==='SAC'?p+p*r*(n+1)/2:(r?p*r*n/-Math.expm1(-n*Math.log1p(r)):p)
+ return ['Sistema · '+v.system,'Valor financiado · '+BRL(p),'Primeira parcela · '+BRL(first),'Última parcela · '+BRL(last),'Juros · '+BRL(total-p),'Total com entrada · '+BRL(total+Number(v.entry)),'Total com entrada em '+outro+' · '+BRL(outroTotal+Number(v.entry)),'Diferença entre os sistemas · '+BRL(Math.abs(total-outroTotal))].join('\n')
 }
 async function quote(form,v){
  const {PDFDocument,rgb}=await import('./pdf-lib.mjs')

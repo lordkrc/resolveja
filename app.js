@@ -7,7 +7,7 @@ import {trabalho} from './trabalho.mjs'
 import {data,norm,slug,order,financas} from './catalogo.mjs'
 const standalone=document.body.dataset.tool
 const draw=()=>createIcons({icons})
-const aliases={0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',2:'diminuir foto kb comprimir jpg',3:'foto jpg pdf',6:'pixels dimensões tamanho',10:'unir combinar mesclar pdf',12:'separar dividir pdf',17:'repetidos duplicados',20:'sorteio nomes',21:'sorteio numeros',34:'salario liquido holerite',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
+const aliases={0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',2:'diminuir foto kb comprimir jpg',3:'foto jpg pdf',6:'pixels dimensões tamanho',10:'unir combinar mesclar pdf',12:'separar dividir pdf',17:'repetidos duplicados',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',34:'salario liquido holerite',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
 const compact=s=>norm(s).replace(/[^a-z0-9%]/g,'')
 let cat=0,only=false
 function render(){
@@ -83,13 +83,13 @@ function openTool(){
  let [,,n,d,fields]=data[i]
  $('#name').textContent=n;$('#desc').textContent=d
  let generateQR
- if(i>=44){
+ if(i>=44&&i<=56){
   const src=i>=50?'/financas.mjs':'/extras.mjs'
   form.textContent='Carregando…'
   import(src).then(m=>m.setup(i,form,out)).catch(()=>form.textContent='Reconecte e atualize a página.')
   return
  }
- if(i>=38)return nova(i,form,out,reset)
+ if(i>=38&&i<=43)return nova(i,form,out,reset)
  if(i===1)generateQR=setupQR(form,reset)
  else form.innerHTML=fields.split(';').map(f=>{
  if(f.includes("~")){const [label,time]=f.split("~");return '<label>'+label+'<input required type=time value="'+time+'"></label>'}
@@ -167,7 +167,21 @@ case 23:return encodeURIComponent(a)
 case 24:return +(a*b/100).toPrecision(12)
 case 25:check(a>=0&&b>=0&&b<=100);return money(a*(1-b/100))
 case 26:check(a!==0);return b*c/a
-case 27:check(a>=0&&b>=-100&&Number.isInteger(c)&&c>=0);return money(a*(1+b/100)**c)
+case 27:{
+ check(a>=0&&b>=-100&&Number.isInteger(c)&&c>=0&&c<=1200&&d>=0,'Use até 1.200 meses inteiros, valores positivos ou zero e taxa a partir de −100%.')
+ let saldo=a
+ for(let mes=0;mes<c;mes++)saldo=saldo*(1+b/100)+d
+ const investido=a+d*c
+ return ['Saldo final · '+money(saldo),'Total aplicado · '+money(investido),'Juros acumulados · '+money(saldo-investido)].join('\n')
+}
+case 57:{
+ check(a>=0&&b>a&&c>0&&d>=0,'Confira se a leitura final supera a inicial e se os litros são positivos.')
+ const km=b-a
+ const fmt=x=>{check(Number.isFinite(x));return x.toLocaleString('pt-BR',{maximumFractionDigits:3})}
+ const linhas=['Consumo médio · '+fmt(km/c)+' km/l','Distância · '+fmt(km)+' km','Litros por 100 km · '+fmt(100*c/km)]
+ if(d>0)linhas.push('Custo por km · '+money(c*d/km),'Total abastecido · '+money(c*d))
+ return linhas.join('\n')
+}
 case 28:check(a>=0&&b>0&&c>=0);return money(a/b*c)
 case 30:{
  check([a,b,c,d].every(x=>x>0),'Preços e pesos precisam ser positivos.')

@@ -25,7 +25,7 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 5|percent|Porcentagem|Descubra quanto uma porcentagem representa.|Porcentagem#10;Valor#100
 5|tag|Desconto|Calcule o preço com desconto.|Preço em R$#100;Desconto em %#15
 5|calculator|Regra de três|Resolva a proporção A/B = C/X.|A#2;B#10;C#6
-5|trending-up|Juros compostos|Simule o saldo sem novos depósitos.|Capital em R$#1000;Taxa mensal em %#1;Meses#12
+5|trending-up|Juros compostos|Compare aportes mensais e juros acumulados.|Capital em R$#1000;Taxa mensal em %#1;Meses#12;Aporte no fim de cada mês em R$#0
 5|fuel|Custo da viagem|Estime o gasto com combustível.|Distância em km#100;Rendimento em km/l#10;Preço por litro em R$#6
 5|split|Dividir conta|Calcule o valor por pessoa.|Total em R$#120;Pessoas#4
 5|shopping-basket|Preço por quilo|Compare duas embalagens pelo preço por kg.|Preço de A em R$#12;Peso de A em gramas#500;Preço de B em R$#20;Peso de B em gramas#800
@@ -35,7 +35,7 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 5|calculator|Calculadora de salário líquido|Estime o salário CLT com INSS e IRRF de 2026.|Salário bruto mensal em R$#;Dependentes#0;Outros descontos em R$#0
 5|calendar-days|Calculadora de férias|Calcule as férias brutas com o adicional de um terço.|Salário mensal em R$#;Dias de férias#30
 5|files|Calculadora de rescisão CLT|Estime verbas brutas da demissão sem justa causa.|Salário mensal em R$#;Dias de saldo salarial (0 a 30)#;Meses de direito ao 13º (0 a 12)#;Meses de férias proporcionais (0 a 12)#;Dias de aviso indenizado (0 a 90)#0
-5|percent|Calculadora de décimo terceiro|Veja o 13º bruto proporcional e desconte o adiantamento.|Salário de referência em R$#;Meses com direito (0 a 12)#12;Adiantamento recebido em R$#0
+5|percent|Calculadora de décimo terceiro|Estime o 13º líquido de 2026 após impostos e adiantamento.|Salário de referência em R$#;Meses com direito (0 a 12)#12;Adiantamento recebido em R$#0;Dependentes fiscais#0
 4|qr-code|Gerador de QR Code Pix|Crie um Pix estático com código Copia e Cola.|pix
 4|file-output|Gerador de currículo em PDF|Monte um currículo com experiência e formação.|cv
 2|file-image|Converter PDF para JPG|Salve uma página do PDF como imagem JPEG.|jpg
@@ -44,7 +44,7 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 4|files|Gerador de recibos em PDF|Emita um recibo simples de pagamento.|recibo
 1|eraser|Removedor de fundo|Remova fundos de cor uniforme e salve em PNG.|bg
 2|file-image|Assinatura visual de PDF|Posicione a imagem da sua assinatura em uma página.|sig
-5|clock|Calculadora de horas extras|Estime o valor bruto com adicional personalizado.|hora
+5|clock|Calculadora de horas extras|Separe as horas extras por dois adicionais diferentes.|hora
 4|file-output|Gerador de orçamento em PDF|Liste serviços, quantidades e preços para o cliente.|orc
 5|trending-up|Calculadora de financiamento|Simule parcelas, juros e custo total em Price ou SAC.|fin
 4|qr-code|Gerador de código de barras|Crie etiquetas em Code 128 ou EAN-13.|bar
@@ -54,12 +54,13 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 6|trending-up|Simulador de CDB|Compare rendimento bruto e líquido em um CDB prefixado.|cdb
 6|percent|Calculadora de poupança|Simule o rendimento com Selic e TR.|poupanca
 6|refresh-cw|Conversor de moedas|Converta real, dólar, euro e outras moedas com cotação datada.|cambio
-4|calendar-days|Calendário de feriados nacionais|Veja feriados do Brasil e dias da semana.|calendario`.split('\n').map(x=>x.split('|'))
+4|calendar-days|Calendário de feriados nacionais|Veja feriados do Brasil e dias da semana.|calendario
+5|fuel|Calculadora de consumo de combustível|Descubra quantos quilômetros seu veículo faz por litro.|Quilometragem inicial#;Quilometragem final#;Litros reabastecidos#;Preço por litro em R$ (0 se desconhecido)#0`.split('\n').map(x=>x.split('|'))
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),slug=i=>norm(data[i][2]).replaceAll(' ','-')
 export {data, norm, slug}
 
 // Prioridade editorial. IDs estáveis preservam os favoritos.
-const first=[34,35,36,50,51,55,38,39,40,44,45,46,47,48,49,52,53,54,56,1,37,41,42,43,24,0,21,3,10,27,4,20,2,26,33]
+const first=[34,35,36,50,51,55,38,39,40,44,45,46,47,48,49,57,52,53,54,56,1,37,41,42,43,24,0,21,3,10,27,4,20,2,26,33]
 export const order=[...first,...data.map((_,i)=>i).filter(i=>!first.includes(i))]
 
 export const financas=new Set([27,33,34,35,36,37,46,48,50,51,52,53,54,55])
