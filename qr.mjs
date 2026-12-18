@@ -14,7 +14,7 @@ export function setupQR(form,reset){
  <label class="qrCheck"><input type="checkbox" id="hiddenNet">Rede oculta</label>
  <p>Quem tiver o QR Code poderá ler os dados da rede, inclusive a senha. Compartilhe apenas com pessoas de confiança.</p>
  </div>
- <label>Logo opcional · PNG, JPG ou WebP<input id="mark" type="file" accept="image/png,image/jpeg,image/webp"></label>
+ <label>Logo de fundo (opcional) · PNG, JPG ou WebP<input id="mark" type="file" accept="image/png,image/jpeg,image/webp"></label>
  <label class="qrCheck" id="removeBox"><input type="checkbox" id="removeMark">Remover logo</label>
  <button class="action">Gerar QR Code</button>`
  const $=id=>form.querySelector('#'+id)
@@ -57,11 +57,11 @@ export function setupQR(form,reset){
    let image
    try{image=await createImageBitmap(file)}catch{throw 'Não foi possível abrir o logo. Escolha outra imagem.'}
    const ctx=canvas.getContext('2d')
-   const scale=128/Math.max(image.width,image.height)
+   const scale=660/Math.max(image.width,image.height)
    const w=image.width*scale,h=image.height*scale
    ctx.translate(512,512)
-   ctx.fillStyle='white'
-   ctx.fillRect(-w/2-10,-h/2-10,w+20,h+20)
+   ctx.globalCompositeOperation="multiply"
+   ctx.globalAlpha=0.34
    ctx.drawImage(image,-w/2,-h/2,w,h)
    image.close()
   }
