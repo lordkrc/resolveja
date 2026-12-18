@@ -1,3 +1,4 @@
+import {directory,sections,structured} from './categorias.mjs'
 import {publicar} from './publicar-guias.mjs'
 import {posts} from './tutoriais.mjs'
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs'
@@ -12,7 +13,7 @@ const footer=home.match(/<footer>.*?<\/footer>/s)[0]
 const logo=home.match(/<a [^>]*class=logo.*?<\/a>/)[0]
 const link=i=>'<a href="/'+slug(i)+'">'+data[i][2]+'</a>'
 const ad='<aside hidden data-ad-slot="apos-guia" aria-label="Publicidade"></aside>'
-write('index.html',home.replace(/\d+ ferramentas online/g,data.length+' ferramentas online').replace(/<div id=grid>.*?<\/div><div class="guide">/s,'<div id=grid>'+order.map(link).join('')+'</div><div class="guide">')
+write('index.html',home.replace(/<!--categories-->.*?<!--endcategories-->/gs,'').replace('<h2 id=title>','<!--categories--><details class="directoryBox"><summary>Explorar categorias</summary>'+directory+'</details><!--endcategories--><h2 id=title>').replace(/\d+ ferramentas online/g,data.length+' ferramentas online').replace(/<div id=grid>.*?<\/div><div class="guide">/s,'<div id=grid>'+order.map(link).join('')+'</div><div class="guide">')
 .replace(/href="#/g,'href="/').replace(/<dialog>.*?<\/dialog>/s,'').replace(/(<aside hidden data-ad-slot=.*?<\/aside>)?<\/main>/,ad+'</main>'))
 write('sobre.html',read('dist/sobre.html').replaceAll('href="/#','href="/'))
 data.forEach(([cat,icon,title,desc],i)=>{
@@ -30,7 +31,7 @@ data.forEach(([cat,icon,title,desc],i)=>{
 ${css}<link rel="stylesheet" href="/ferramentas.css"></head>
 <body data-tool="${key}"><header><nav>${logo}<a href="/sorteio">Sorteio</a><button id="theme" aria-label="Alternar tema"></button></nav></header>
 <main><a class="trail" href="/">← Todas as ferramentas</a>
-<div class="columns"><div class="panel"><div class="category"><i data-lucide="${icon}"></i>${names[cat]}</div>
+<div class="columns"><div class="panel"><div class="category"><i data-lucide="${icon}"></i><a href="/${sections[cat-1].key}">${names[cat]}</a></div>
 <h1 id="name">${title}</h1><p id="desc">${desc}</p>
 <form></form><noscript>Ative o JavaScript para usar esta ferramenta.</noscript><output aria-live="polite"></output>
 ${[20,21].includes(i)?'<a class="extra" href="/sorteio">Abrir sorteio completo →</a>':''}
@@ -60,6 +61,6 @@ for(const url of urls){
  if(!html.includes('href="/tutoriais"'))html=html.replace('<div class="links">','<div class="links"><a href="/tutoriais">Tutoriais</a>')
  if(name==='index.html'&&!html.includes('id="recent"'))html=html.replace('<h2 id=title>','<div class="quick"><a href="/tutoriais">Tutoriais passo a passo →</a></div><div class="quick" id="recent"></div><h2 id=title>')
  if(name==='privacidade.html'&&!html.includes('id="localInfo"'))html=html.replace('</main>','<h2 id="localInfo">Histórico e métricas</h2><p>Guardamos neste navegador os nomes e caminhos das últimas cinco ferramentas usadas. Limpe a lista na página inicial. Compartilhar envia apenas o link público. Quando configurado e autorizado, o Google Analytics registra páginas e ferramentas usadas, sem os valores dos campos. Você pode alterar a escolha em Métricas no rodapé. A escolha se aplica apenas ao Analytics.</p></main>')
- write(name,html.replace('</head>',tag+'\n</head>'))
+ write(name,structured(html,url,host).replace('</head>',tag+'\n</head>'))
 }
 write('ads.txt','google.com, pub-'+publisher+', DIRECT, f08c47fec0942fa0\n')

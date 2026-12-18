@@ -1,3 +1,4 @@
+import {novos} from "./artigos35.mjs"
 export const posts=[
 [35,'como-calcular-ferias','Como calcular quanto você vai receber de férias',
 'Para planejar o mês da viagem, separe o valor antecipado pelo período de descanso do adicional de um terço. Só uma parte desse depósito é dinheiro extra.',
@@ -60,3 +61,4 @@ export const posts=[
 'Descubra o custo efetivo','Divida o total final em reais pela quantidade de moeda estrangeira. Se o desembolso foi R$ 1.060 para US$ 200, o custo por dólar foi R$ 5,30. Compare ofertas para a mesma quantidade e modalidade.',
 'Por que a data pode ser anterior à de hoje?','O Banco Central Europeu divulga taxas de referência em dias úteis. A publicação pode permanecer igual durante fins de semana e feriados. Confira a data mostrada pelo conversor.',[24,28],'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html','Banco Central Europeu · taxas de referência']
 ]
+posts.push(...novos)

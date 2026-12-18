@@ -7,6 +7,8 @@ import {trabalho} from './trabalho.mjs'
 import {data,norm,slug,order,financas} from './catalogo.mjs'
 const standalone=document.body.dataset.tool
 const draw=()=>createIcons({icons})
+const aliases={0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',2:'diminuir foto kb comprimir jpg',3:'foto jpg pdf',6:'pixels dimensões tamanho',10:'unir combinar mesclar pdf',12:'separar dividir pdf',17:'repetidos duplicados',20:'sorteio nomes',21:'sorteio numeros',34:'salario liquido holerite',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
+const compact=s=>norm(s).replace(/[^a-z0-9%]/g,'')
 let cat=0,only=false
 function render(){
  $('#title').textContent=only?'Favoritos':q.value?'Resultados da busca':cats[cat]||'Ferramentas populares'
@@ -14,15 +16,39 @@ function render(){
  $('#fav').className=only?'liked':''
  $('#filters').innerHTML=cats.map((c,i)=>'<button class="'+(cat===i?'active':'')+'">'+c+'</button>').join('')
  grid.innerHTML=''
- const query=norm(q.value.trim()).replace(/[-º°\s]/g,'')
- const match=s=>norm(s).replace(/[-º°\s]/g,'').includes(query)
- const score=i=>match(data[i][2])?0:1
- order.slice().sort((a,b)=>score(a)-score(b)).forEach(i=>{
+ const query=compact(q.value)
+ const words=q.value.split(/\s+/).map(compact).filter(w=>w&&!['de','do','da','em','para'].includes(w))
+ const matches=$('#matches')
+ matches.replaceChildren()
+ const found=[]
+ for(const i of order){
+  const [c,,n,d]=data[i]
+  if((cat===6?!financas.has(i):cat&&cat!=c)||only&&!fav.has(i))continue
+  const title=compact(n),alias=compact(aliases[i]||'')
+  const content=compact(n+d+cats[c]+(financas.has(i)?cats[6]:'')+alias)
+  if(query&&!content.includes(query)&&(!words.length||!words.every(w=>content.includes(w))))continue
+  const rank=!query?0:title.startsWith(query)?0:title.includes(query)?1:alias.includes(query)?2:3
+  found.push({i,rank})
+ }
+ found.sort((a,b)=>a.rank-b.rank)
+ matches.hidden=!query||!found.length
+ if(!matches.hidden){
+  matches.textContent='Sugestões'
+  for(const {i} of found.slice(0,4)){
+   const link=document.createElement('a')
+   link.href='/'+slug(i);link.textContent=data[i][2];matches.append(link)
+  }
+ }
+ found.forEach(({i},position)=>{
  const [c,icon,n,d]=data[i]
- if((cat===6?!financas.has(i):cat&&cat!=c)||only&&!fav.has(i)||!match(n+' '+d+' '+cats[c]+(financas.has(i)?' '+cats[6]:'')))return
  let card=document.createElement('article')
  card.innerHTML='<a href="/'+slug(i)+'"><strong style="color:#'+['0cb664','8135fa','2386f7','ee425a','ed8708','00a690'][i%6]+'"><i data-lucide="'+icon+'"></i></strong><h3>'+n+'</h3><p>'+d+'</p></a><button aria-label="Favoritar '+n+'" aria-pressed="'+fav.has(i)+'" class="'+(fav.has(i)?'liked':'')+'"><i data-lucide="heart"></i></button>'
  card.lastChild.onclick=()=>{fav.has(i)?fav.delete(i):fav.add(i);localStorage.fav=JSON.stringify([...fav]);render()}
+ if(!only&&!query&&position<3){
+  const badge=document.createElement('span')
+  badge.className='featured';badge.textContent='Destaque'
+  card.querySelector('h3').before(badge)
+ }
  grid.append(card)
  })
  if(!grid.children.length)grid.textContent=only&&!fav.size?'Toque no coração de uma ferramenta para salvá-la aqui.':'Nenhuma ferramenta encontrada. Tente outra busca ou categoria.'
@@ -33,6 +59,16 @@ $('#menu').innerHTML=cats.map(c=>'<button>'+c+'</button>').join('')
 for(let el of [$('#menu'),$('#filters')])el.onclick=e=>{if(e.target.tagName!='BUTTON')return;cat=cats.indexOf(e.target.textContent);if(el.id=='menu'){only=false;q.value=''}$('details').open=false;render()}
 $('#fav').onclick=()=>{only=!only;cat=0;q.value='';render()}
 q.oninput=render
+q.onkeydown=e=>{
+ if(e.isComposing)return
+ const link=$('#matches:not([hidden]) a')
+ if(link&&['Enter','ArrowDown'].includes(e.key)){
+  e.preventDefault()
+  if(e.key==='Enter')link.click()
+  else link.focus()
+ }
+ if(e.key==='Escape')$('#matches').hidden=true
+}
 }
 function theme(){document.body.className=localStorage.theme||'';$('#theme').innerHTML='<i data-lucide="'+(document.body.className?'sun':'moon')+'"></i>';draw()}
 $('#theme').onclick=()=>{localStorage.theme=document.body.className?'':'dark';theme()}
