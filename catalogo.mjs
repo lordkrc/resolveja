@@ -47,10 +47,19 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 5|clock|Calculadora de horas extras|Estime o valor bruto com adicional personalizado.|hora
 4|file-output|Gerador de orçamento em PDF|Liste serviços, quantidades e preços para o cliente.|orc
 5|trending-up|Calculadora de financiamento|Simule parcelas, juros e custo total em Price ou SAC.|fin
-4|qr-code|Gerador de código de barras|Crie etiquetas em Code 128 ou EAN-13.|bar`.split('\n').map(x=>x.split('|'))
+4|qr-code|Gerador de código de barras|Crie etiquetas em Code 128 ou EAN-13.|bar
+6|calculator|Calculadora de FGTS|Estime os depósitos mensais do empregador.|fgts
+6|files|Calculadora de seguro-desemprego|Estime a parcela do trabalhador formal em 2026.|seguro
+6|calendar-days|Simulador de aposentadoria|Confira idade e contribuição pela regra geral do INSS.|inss
+6|trending-up|Simulador de CDB|Compare rendimento bruto e líquido em um CDB prefixado.|cdb
+6|percent|Calculadora de poupança|Simule o rendimento com Selic e TR.|poupanca
+6|refresh-cw|Conversor de moedas|Converta real, dólar, euro e outras moedas com cotação datada.|cambio
+4|calendar-days|Calendário de feriados nacionais|Veja feriados do Brasil e dias da semana.|calendario`.split('\n').map(x=>x.split('|'))
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),slug=i=>norm(data[i][2]).replaceAll(' ','-')
 export {data, norm, slug}
 
 // Prioridade editorial. IDs estáveis preservam os favoritos.
-const first=[34,35,36,38,39,40,44,45,46,47,48,49,1,37,41,42,43,24,0,21,3,10,27,4,20,2,26,33]
+const first=[34,35,36,50,51,55,38,39,40,44,45,46,47,48,49,52,53,54,56,1,37,41,42,43,24,0,21,3,10,27,4,20,2,26,33]
 export const order=[...first,...data.map((_,i)=>i).filter(i=>!first.includes(i))]
+
+export const financas=new Set([27,33,34,35,36,37,46,48,50,51,52,53,54,55])

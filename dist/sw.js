@@ -1,5 +1,5 @@
-const cacheName='resolveja-3.3'
-self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(['/','/app.js','/recursos.js','/recursos.css','/font.woff2','/box.png','/extras.mjs','/pdf-lib.mjs','/pdf.min.mjs','/pdf.worker.min.mjs','/ferramentas.css']))))
+const cacheName='resolveja-3.4'
+self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(['/','/app.js','/recursos.js','/recursos.css','/font.woff2','/box.png','/extras.mjs','/financas.mjs','/pdf-lib.mjs','/pdf.min.mjs','/pdf.worker.min.mjs','/ferramentas.css']))))
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('resolveja-')&&k!==cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url)

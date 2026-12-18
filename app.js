@@ -2,9 +2,9 @@ import {nova} from './novas.mjs'
 import {createIcons, ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type} from 'lucide'
 import {setupQR} from './qr.mjs'
 const icons={ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type}
-const $=x=>document.querySelector(x), out=$('output'),dlg=$('dialog'),form=$('form'),q=$('#q'),grid=$('#grid'),cats=['Todas','Imagens','PDF','Texto','Utilidades','Calculadoras'],fav=new Set(JSON.parse(localStorage.fav||'[]'))
+const $=x=>document.querySelector(x), out=$('output'),dlg=$('dialog'),form=$('form'),q=$('#q'),grid=$('#grid'),cats=['Todas','Imagens','PDF','Texto','Utilidades','Calculadoras','Finanças e Trabalho'],fav=new Set(JSON.parse(localStorage.fav||'[]'))
 import {trabalho} from './trabalho.mjs'
-import {data,norm,slug,order} from './catalogo.mjs'
+import {data,norm,slug,order,financas} from './catalogo.mjs'
 const standalone=document.body.dataset.tool
 const draw=()=>createIcons({icons})
 let cat=0,only=false
@@ -14,12 +14,12 @@ function render(){
  $('#fav').className=only?'liked':''
  $('#filters').innerHTML=cats.map((c,i)=>'<button class="'+(cat===i?'active':'')+'">'+c+'</button>').join('')
  grid.innerHTML=''
- const query=norm(q.value.trim()).replace(/[-º°]/g,'')
- const match=s=>norm(s).replace(/[-º°]/g,'').includes(query)
+ const query=norm(q.value.trim()).replace(/[-º°\s]/g,'')
+ const match=s=>norm(s).replace(/[-º°\s]/g,'').includes(query)
  const score=i=>match(data[i][2])?0:1
  order.slice().sort((a,b)=>score(a)-score(b)).forEach(i=>{
  const [c,icon,n,d]=data[i]
- if(cat&&cat!=c||only&&!fav.has(i)||!match(n+' '+d+' '+cats[c]))return
+ if((cat===6?!financas.has(i):cat&&cat!=c)||only&&!fav.has(i)||!match(n+' '+d+' '+cats[c]+(financas.has(i)?' '+cats[6]:'')))return
  let card=document.createElement('article')
  card.innerHTML='<a href="/'+slug(i)+'"><strong style="color:#'+['0cb664','8135fa','2386f7','ee425a','ed8708','00a690'][i%6]+'"><i data-lucide="'+icon+'"></i></strong><h3>'+n+'</h3><p>'+d+'</p></a><button aria-label="Favoritar '+n+'" aria-pressed="'+fav.has(i)+'" class="'+(fav.has(i)?'liked':'')+'"><i data-lucide="heart"></i></button>'
  card.lastChild.onclick=()=>{fav.has(i)?fav.delete(i):fav.add(i);localStorage.fav=JSON.stringify([...fav]);render()}
@@ -48,7 +48,7 @@ function openTool(){
  $('#name').textContent=n;$('#desc').textContent=d
  let generateQR
  if(i>=44){
-  const src='/extras.mjs'
+  const src=i>=50?'/financas.mjs':'/extras.mjs'
   form.textContent='Carregando…'
   import(src).then(m=>m.setup(i,form,out)).catch(()=>form.textContent='Reconecte e atualize a página.')
   return
