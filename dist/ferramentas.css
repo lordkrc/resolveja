@@ -14,3 +14,11 @@ body[data-tool="gerador-de-qr-code"] output img{max-height:400px;border-radius:1
 #items fieldset{min-width:0;margin:14px 0;border:1px solid var(--line);border-radius:14px;padding:14px}
 #items fieldset:only-child .remove{display:none}
 #items button,#add{color:var(--p);padding:8px}
+.nota52{font-size:14px;margin-top:16px}
+.cal52{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin:18px 0;font-size:14px}
+.cal52 span{border-radius:8px;padding:6px 0;font-weight:600}
+.cal52 small{margin:2px 0 0;display:block;font-size:11px;color:inherit}
+.cal52 .d0{background:var(--hero);color:var(--p)}
+.cal52 .d1{background:#cdf6e8;color:#065b42}
+.cal52 .d2{background:#fff0c2;color:#844700}
+@media(max-width:410px){.cal52{font-size:12px;gap:2px}body[data-tool="calculadora-de-escala-5x2"] output:not(:empty){padding:12px}}

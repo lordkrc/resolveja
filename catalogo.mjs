@@ -55,12 +55,13 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 6|percent|Calculadora de poupança|Simule o rendimento com Selic e TR.|poupanca
 6|refresh-cw|Conversor de moedas|Converta real, dólar, euro e outras moedas com cotação datada.|cambio
 4|calendar-days|Calendário de feriados nacionais|Veja feriados do Brasil e dias da semana.|calendario
-5|fuel|Calculadora de consumo de combustível|Descubra quantos quilômetros seu veículo faz por litro.|Quilometragem inicial#;Quilometragem final#;Litros reabastecidos#;Preço por litro em R$ (0 se desconhecido)#0`.split('\n').map(x=>x.split('|'))
+5|fuel|Calculadora de consumo de combustível|Descubra quantos quilômetros seu veículo faz por litro.|Quilometragem inicial#;Quilometragem final#;Litros reabastecidos#;Preço por litro em R$ (0 se desconhecido)#0
+5|calendar-days|Calculadora de escala 5x2|Veja seus dias de serviço, folgas e horários.|escala`.split('\n').map(x=>x.split('|'))
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),slug=i=>norm(data[i][2]).replaceAll(' ','-')
 export {data, norm, slug}
 
 // Prioridade editorial. IDs estáveis preservam os favoritos.
-const first=[34,35,36,50,51,55,38,39,40,44,45,46,47,48,49,57,52,53,54,56,1,37,41,42,43,24,0,21,3,10,27,4,20,2,26,33]
+const first=[58,34,35,36,50,51,55,38,39,40,44,45,46,47,48,49,57,52,53,54,56,1,37,41,42,43,24,0,21,3,10,27,4,20,2,26,33]
 export const order=[...first,...data.map((_,i)=>i).filter(i=>!first.includes(i))]
 
-export const financas=new Set([27,33,34,35,36,37,46,48,50,51,52,53,54,55])
+export const financas=new Set([58,27,33,34,35,36,37,46,48,50,51,52,53,54,55])

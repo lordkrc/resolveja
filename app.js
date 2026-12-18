@@ -1,3 +1,4 @@
+import {escala} from './escala.mjs'
 import {nova} from './novas.mjs'
 import {createIcons, CircleQuestionMark, ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type} from 'lucide'
 import {setupQR} from './qr.mjs'
@@ -7,10 +8,10 @@ import {trabalho} from './trabalho.mjs'
 import {data,norm,slug,order,financas} from './catalogo.mjs'
 const standalone=document.body.dataset.tool
 const draw=()=>createIcons({icons})
-const aliases={0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',2:'diminuir foto kb comprimir jpg',3:'foto jpg pdf',6:'pixels dimensões tamanho',10:'unir combinar mesclar pdf',12:'separar dividir pdf',17:'repetidos duplicados',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',34:'salario liquido holerite',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
+const aliases={58:'escala 5/2 cinco por dois jornada expediente folga plantão serviço',0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',2:'diminuir foto kb comprimir jpg',3:'foto jpg pdf',6:'pixels dimensões tamanho',10:'unir combinar mesclar pdf',12:'separar dividir pdf',17:'repetidos duplicados',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',34:'salario liquido holerite',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
 const compact=s=>norm(s).replace(/[^a-z0-9%]/g,'')
 let cat=0,only=false
-const highlights=[1,2,34,10,'sorteio',39]
+const highlights=[58,1,2,34,10,'sorteio']
 const info=i=>i==='sorteio'?[4,'tickets','Sorteio','Sorteie nomes ou números.']:data[i]
 const path=i=>i==='sorteio'?'/sorteio':'/'+slug(i)
 const listing=['sorteio',...order]
@@ -62,7 +63,7 @@ function render(){
  const [c,icon,n,d]=info(i)
  const card=document.createElement('article')
  const color=({1:'7636ec',2:'1975de',34:'008763',10:'e84160',sorteio:'da7300',39:'008a9e'})[i]||['','1975de','e84160','da7300','7636ec','008763','008a9e'][c]
- const short=({1:'Gerador de QR Code',34:'Salário líquido',39:'Currículo em PDF'})[i]||n
+ const short=({58:'Escala de serviço 5×2',1:'Gerador de QR Code',34:'Salário líquido',39:'Currículo em PDF'})[i]||n
  const desc=({1:'Crie códigos para links e Wi-Fi.',2:'Reduza o tamanho de uma foto.',34:'Confira o valor após descontos.',10:'Una arquivos em um só PDF.',39:'Monte e baixe seu currículo.'})[i]||d
  card.innerHTML='<a href="'+path(i)+'"><strong style="color:#'+color+'"><i data-lucide="'+icon+'"></i></strong><h3>'+short+'</h3><p>'+desc+'</p></a><button aria-label="Favoritar '+n+'" aria-pressed="'+fav.has(i)+'" class="'+(fav.has(i)?'liked':'')+'"><i data-lucide="heart"></i></button>'
  card.lastChild.onclick=()=>{
@@ -133,6 +134,7 @@ function openTool(){
  let [,,n,d,fields]=data[i]
  $('#name').textContent=n;$('#desc').textContent=d
  let generateQR
+ if(i===58)return escala(form,out)
  if(i>=44&&i<=56){
   const src=i>=50?'/financas.mjs':'/extras.mjs'
   form.textContent='Carregando…'
