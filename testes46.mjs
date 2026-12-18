@@ -1,0 +1,45 @@
+import {calcular} from './escala.mjs'
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {spawn} from 'node:child_process'
+const server=spawn(process.execPath,['servidor.mjs'],{env:{...process.env,PORT:'4199'}})
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
+try{
+ const p=await browser.newPage({viewport:{width:320,height:720}})
+ await p.route('https://**/*',r=>r.abort())
+ await p.addInitScript(()=>localStorage.setItem('resolveja.tutorial.v1','1'))
+ p.setDefaultTimeout(3500)
+ await p.goto('http://localhost:4199')
+ await p.click('#grid article:first-child a')
+ await p.selectOption('[name=anoEscala]','2027')
+ await p.selectOption('[name=mesEscala]','03')
+ assert.equal(await p.locator('#fer46 li').count(),9)
+ await p.click('#fer46 details:last-child summary')
+ const sexta=p.locator('.mini46 button').nth(25)
+ await sexta.click()
+ await p.locator('.mini46 button').nth(13).click()
+ assert.match(await p.innerText('#fer46'),/26.03 · Sexta-feira Santa/)
+ await p.selectOption('[name=anoEscala]','2028')
+ await p.selectOption('[name=mesEscala]','02')
+ assert.equal(await p.locator('.mini46 button').count(),29)
+ assert.equal(await p.inputValue('[name=locais]'),'')
+ await p.selectOption('[name=anoEscala]','2027')
+ await p.selectOption('[name=mesEscala]','03')
+ assert.equal(await p.inputValue('[name=locais]'),'14,26')
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=320))
+ if(process.env.SHOTS)await p.locator('#fer46').screenshot({path:'../fer46.png'})
+ await p.fill('[name=entrada]','06:30')
+ await p.fill('[name=noite]','11:00')
+ await p.fill('[name=pausa]','60')
+ await p.fill('[name=nomes]','A\nB\nC\nD\nE\nF')
+ await p.click('form .action')
+ for(const d of [13,14,26]){
+  await p.click('[data-dia="'+d+'"]')
+  const turns=await p.locator('.lista45 select').evaluateAll(a=>a.map(x=>x.value))
+  assert(turns.includes('0')&&turns.includes('1'))
+ }
+ assert.match(await p.innerText('.lateral45 h3'),/Sexta-feira Santa/)
+ await p.click('.next52')
+ assert.equal(await p.inputValue('[name=locais]'),'')
+ assert(await p.locator('.mini46 button').nth(20).isDisabled())
+}finally{await browser.close();server.kill()}

@@ -11,7 +11,7 @@ try{
  p.setDefaultTimeout(3500)
  await p.goto('http://localhost:4199')
  await p.click('#grid article:first-child a')
- await p.fill('[name=mes]','2027-01')
+ await p.selectOption('[name=anoEscala]','2027');await p.selectOption('[name=mesEscala]','01')
  assert.equal(await p.inputValue('[name=semana]'),'42')
  await p.fill('[name=setor]','Equipe teste')
  await p.fill('[name=nomes]',Array.from({length:6},(_,i)=>'Teste '+i).join('\n'))
@@ -35,7 +35,7 @@ try{
  assert.equal(dl.suggestedFilename(),'escala-5x2-2027-01.pdf')
  if(process.env.PDF_TESTE)await dl.saveAs(process.env.PDF_TESTE)
  await p.click('.editar45')
- await p.fill('[name=mes]','2028-01')
+ await p.selectOption('[name=anoEscala]','2028');await p.selectOption('[name=mesEscala]','01')
  assert.equal(await p.inputValue('[name=semana]'),'40')
  assert.throws(()=>calcular('2028-01',1,42,'08:00',120))
 }finally{await browser.close();server.kill()}

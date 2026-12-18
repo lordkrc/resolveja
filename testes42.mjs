@@ -24,7 +24,7 @@ try{
  p.setDefaultTimeout(3500)
  await p.goto('http://localhost:4199')
  await p.click('#grid article:first-child a')
- await p.fill('[name=mes]','2026-12')
+ await p.selectOption('[name=anoEscala]','2026');await p.selectOption('[name=mesEscala]','12')
  await p.fill('[name=semana]','40')
  await p.fill('[name=pausa]','60')
  await p.fill('[name=entrada]','07:30'); await p.fill('[name=noite]','11:15')

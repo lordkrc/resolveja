@@ -12,7 +12,7 @@ try{
  await p.goto('http://localhost:4199')
  await p.click('#grid article:first-child a')
  for(const x of ['entrada','noite','pausa','nomes','setor'])assert.equal(await p.inputValue('[name='+x+']'),'')
- await p.fill('[name=mes]','2027-03')
+ await p.selectOption('[name=anoEscala]','2027');await p.selectOption('[name=mesEscala]','03')
  await p.fill('[name=entrada]','06:15')
  await p.fill('[name=noite]','11:45')
  await p.fill('[name=pausa]','75')

@@ -74,3 +74,14 @@ body[data-tool="calculadora-de-escala-5x2"] form h3{margin:22px 0 8px;color:var(
 #equipe52 footer .action{width:100%;order:-1}
 }
 #equipe52 h2::first-letter,.mes45>b::first-letter{text-transform:uppercase}
+#fer46{padding:14px;margin:14px 0;border:1px solid var(--line);border-radius:15px}
+#fer46 details{display:block;padding:11px 0}
+#fer46 details:last-child{border:none;padding-bottom:0}
+#fer46 p,#fer46 ul{font-size:14px;margin:8px 0;line-height:1.6}
+#fer46 ul{padding-left:18px}
+#fer46 button{padding:8px;border:1px solid var(--line);border-radius:9px;font-size:14px;justify-content:center;margin:4px 0}
+#fer46 .mini46{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;position:static;box-shadow:none;background:none;text-align:center;padding:8px 0}
+#fer46 .mini46 button{padding:0;min-height:38px;margin:0}
+#fer46 button[aria-pressed=true]{background:#702bea;color:white}
+#fer46 button:disabled{color:var(--p);background:var(--hero);font-weight:bold;text-decoration:underline}
+#fer46 button:hover{border-color:var(--p)}

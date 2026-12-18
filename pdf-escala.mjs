@@ -20,7 +20,7 @@ export async function pdfEscala(model,total,tipos,ds){
   text((model.alertas?'Revisar cobertura · ':'Rascunho · ')+stamp,407,39,9,normal,160)
   rect(26,50,543,1,.18)
   turnos.forEach((t,i)=>text(t.label,26+i*266,67,9,bold))
-  text('Folga, feriado e ausências = sem serviço     /     — = outro mês     /     Horas referentes apenas aos dias deste mês',26,82,8)
+  text('* Data de feriado     /     Dia e Noite contam horas     /     Feriado = sem serviço     /     — = outro mês',26,82,8)
   text('ResolveJá   ·   Confira domingos, feriados locais e normas coletivas antes de aplicar.',26,818,8)
   text('Página '+pdf.getPageCount(),520,818,8)
   y=97
@@ -46,7 +46,7 @@ export async function pdfEscala(model,total,tipos,ds){
    if(y+57+14*bloco.length>800)nova()
    text(w.titulo+(i?' · continuação':''),26,y+10,11,bold)
    y+=17
-   row(['Colaborador',...w.datas.map((d,k)=>ds[k]+'\n'+d),'Horas'],true)
+   row(['Colaborador',...w.datas.map((d,k)=>ds[k]+'\n'+d+(model.lista[w.ids[k]]?.feriado?'*':'')),'Horas'],true)
    rect(26,y,543,16,.96)
    text(setor,30,y+11,9,bold)
    y+=16

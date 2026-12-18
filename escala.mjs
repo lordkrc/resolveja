@@ -1,6 +1,6 @@
 import {preparar,seguinte,trabalho,conta} from './planejador.mjs'
 const dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado']
-const fixos=['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25']
+import {calendarioLocal,nacionais,moveis} from './feriados.mjs'
 const pad=n=>String(n).padStart(2,'0')
 const hora=n=>pad(Math.floor(n/60))+':'+pad(n%60)
 // Meses de mudança usam a referência menor para evitar misturar jornadas.
@@ -18,8 +18,9 @@ export function calcular(mes,inicio,semana,entrada,pausa){
  const lista=Array.from({length:new Date(Date.UTC(ano,m,0)).getUTCDate()},(_,i)=>{
   const ds=(primeiro+i)%7
   const folga=(ds-inicio+7)%7>=5
-  const feriado=fixos.includes(pad(m)+'-'+pad(i+1))
-  return {ds,folga,feriado,tipo:folga?'Folga':feriado||!ds?'Conferir':'Serviço'}
+  const evento=nacionais[pad(m)+'-'+pad(i+1)]
+  const feriado=!!evento
+  return {ds,folga,feriado,evento,tipo:folga?'Folga':feriado||!ds?'Conferir':'Serviço'}
  })
  return {lista,primeiro,dia,fim,descanso:1440+ini-fim}
 }
@@ -29,7 +30,8 @@ export function escala(form,out){
  equipe.id='equipe52'
  form.closest('.columns').after(equipe)
  form.innerHTML=`<h3>1. Jornada e turnos</h3>
- <label>Mês da escala<input required type="month" name="mes" min="2024-01" max="2100-12" value="${hoje.getFullYear()}-${pad(hoje.getMonth()+1)}"></label>
+ <input type="hidden" name="mes" value="${hoje.getFullYear()}-${pad(hoje.getMonth()+1)}">
+ <div class="par52"><label>Ano da escala<select name="anoEscala"></select></label><label>Mês<select name="mesEscala"></select></label></div>
  <label>Setor ou equipe (opcional)<input name="setor" maxlength="65"></label>
  <div class="par52"><label>Horas semanais<input required name="semana" type="number" min="1" max="42"></label>
  <label>Pausa em minutos<input required name="pausa" type="number" min="0" max="120"></label></div>
@@ -41,8 +43,9 @@ export function escala(form,out){
  <label>Mínimo · Noite<input name="minNoite" required type="number" min="0" max="100" value="1"></label></div>
  <p>Além de segunda a sexta, abrir em</p>
  <div class="dias52"><label><input type="checkbox" name="sabados" checked>Sábados</label><label><input type="checkbox" name="domingos" checked>Domingos</label><label><input type="checkbox" name="feriados" checked>Feriados</label></div>
- <label>Feriados locais ou móveis · dias do mês<input name="locais" placeholder="Dias separados por vírgula"></label>
- <p class="nota52">Feriados nacionais fixos já incluídos. A opção de feriados prevalece sobre o dia da semana.</p>
+ <input type="hidden" name="locais">
+ <div id="fer46"></div>
+ <p class="nota52">Com Feriados marcado, o rodízio busca cobrir os turnos nessas datas, inclusive nos fins de semana. A opção de feriados tem prioridade.</p>
  <h3>3. Equipe</h3>
  <label>Preenchimento<select name="manual"><option value="">Gerar pelos nomes</option><option value="sim">Escala corrida · preencher ou colar</option></select></label>
  <p class="nota52" id="codigos52" hidden>Nome | códigos desde o dia 1. D = Dia, N = Noite, F = Folga, H = Feriado, V = Férias, A = Afastamento, ? = pendente. Só o nome cria uma linha pendente.</p>
@@ -97,7 +100,7 @@ export function escala(form,out){
   f.semana.value=f.semana.max
  }
  ajustar()
- f.mes.onchange=ajustar
+ const atualizarFeriados=calendarioLocal(form,ajustar)
  const limpar=form.oninput=()=>{form.closest(".columns").hidden=false;out.replaceChildren();equipe.replaceChildren()}
  form.onsubmit=e=>{
   e.preventDefault()
@@ -114,11 +117,13 @@ export function escala(form,out){
    const modelo=montar(v,nomes.length?nomes:['Individual'])
    if(v.manual)modelo.pessoas=lerEscala(linhas,lista.length)
    preparar(modelo,v,perfis,anterior)
+   const mov=moveis(+v.mes.slice(0,4))
+   modelo.lista.forEach((d,i)=>{if(d.feriado&&!d.evento)d.evento=mov[v.mes.slice(5)+'-'+pad(i+1)]||'Feriado local'})
    equipe.replaceChildren()
    editar(equipe,modelo,()=>{
     anterior=modelo
     f.mes.value=seguinte(v.mes)
-    f.locais.value=''
+    atualizarFeriados()
     f.nomes.value=nomes.join(String.fromCharCode(10))
     f.manual.value=''
     f.manual.onchange()
@@ -126,7 +131,7 @@ export function escala(form,out){
     f.semana.value=Math.min(+v.semana,+f.semana.max)
     limpar()
     form.querySelector('#prev52').textContent='Referência anterior · '+modelo.mes+'. Mantenha os nomes para considerar a semana em andamento e os descansos. Confira os feriados do novo mês.'
-    f.mes.scrollIntoView({block:'center'})
+    f.anoEscala.scrollIntoView({block:'center'})
    })
    form.closest('.columns').hidden=true
    window.dispatchEvent(new Event('resolveja:uso'))
@@ -235,13 +240,13 @@ function editar(el,model,avancar){
    b.replaceChildren()
    b.className=(falta||pend?'atencao45 ':'')+(!d.aberto?'fechado45 ':'')+(pessoa?'tipo45-'+pessoa.dias[k]:'')
    b.setAttribute('aria-pressed',k===atual)
-   add(b,'b',k+1+(pend||falta?'!':d.feriado?'*':''))
+   add(b,'b',k+1+(d.feriado?'*':'')+(pend||falta?'!':''))
    add(b,'span',pessoa?abrev[pessoa.dias[k]]:d.aberto||a+z?a+'/'+z:'—')
    b.setAttribute('aria-label',dias[d.ds]+', dia '+(k+1)+(d.feriado?', feriado':'')+', '+(pessoa?tipos[pessoa.dias[k]]:a+' de dia e '+z+' à noite')+(falta?', cobertura insuficiente':'')+(pend?', pendências':''))
   })
   legenda.textContent=(pessoa?'D Dia · N Noite · F Folga · H Feriado · V Férias · A Afastamento · ? Pendente':'Dia / Noite · Quantidade por turno · — Fechado')+' · * Feriado · ! Revisar'
   const d=lista[atual]
-  titulo.textContent=dias[d.ds]+', '+(atual+1)+(d.feriado?' · Feriado':'')+(d.aberto?'':' · Fechado')
+  titulo.textContent=dias[d.ds]+', '+(atual+1)+(d.feriado?' · '+d.evento:'')+(d.aberto?'':' · Fechado')
   resumo.textContent=model.min.map((m,t)=>tipos[t]+' '+pessoas.filter(p=>p.dias[atual]===t).length+(d.aberto?' de '+m+' mín.':'')).join('  ·  ')
   return lacunas
  }
@@ -321,7 +326,7 @@ function editar(el,model,avancar){
   }
   const domingos=pessoas.filter(p=>!lista.some((d,k)=>d.ds===0&&p.dias[k]>=2))
   if(domingos.length)avisos.push('Sem domingo livre no mês · '+domingos.map(p=>p.nome).join(', ')+'. Revise o revezamento e as regras da categoria.')
-  if(pessoas.some(p=>lista.some((d,k)=>d.feriado&&p.dias[k]<2)))avisos.push('Há trabalho previsto em feriado nacional. Confira autorização e compensação.')
+  if(pessoas.some(p=>lista.some((d,k)=>d.feriado&&p.dias[k]<2)))avisos.push('Há trabalho previsto em feriado. Confira autorização e compensação.')
   if(dia>480)avisos.push('Confirme o instrumento coletivo para jornadas acima de 8h.')
   status.textContent=erros.size?'Ajuste antes de baixar. '+[...erros].slice(0,3).join(' / '):avisos.join(' ')||'Confira a escala e baixe o PDF ao final.'
   model.alertas=!!(erros.size||faltas.length||vazio.length)
