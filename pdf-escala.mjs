@@ -9,7 +9,7 @@ export function paginar(n,a3){
  return Array.from({length:paginas},(_,i)=>[Math.floor(i*n/paginas),Math.floor((i+1)*n/paginas)])
 }
 
-export async function pdfEscala(model,total,tipos,ds,{a3=false,mono=false,semana=-1}={}){
+export async function pdfEscala(model,total,tipos,ds,{a3=false,mono=false,semana=-1,horarios=true}={}){
  const {PDFDocument,rgb}=await import('./pdf-lib.mjs')
  const pdf=await PDFDocument.create()
  const [normal,bold]=await Promise.all(['Helvetica','Helvetica-Bold'].map(n=>pdf.embedFont(n)))
@@ -19,7 +19,7 @@ export async function pdfEscala(model,total,tipos,ds,{a3=false,mono=false,semana
  const x=a3?36:29,R=W-x,largura=R-x
  const blocos=paginar(pessoas.length,a3)
  const semanasPDF=semana<0?semanas:[semanas[semana]]
- const stamp=new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})
+ const stamp=new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:horarios?'short':undefined})
  function cor(hex){
   const [r,g,b]=hex.match(/../g).map(c=>parseInt(c,16)/255)
   const l=.299*r+.587*g+.114*b
@@ -60,9 +60,13 @@ export async function pdfEscala(model,total,tipos,ds,{a3=false,mono=false,semana
     const tam=(largura-10)/2,u=x+j*(tam+10)
     rect(u,83,tam,34,j?lilas:claro)
     faixa(j,u,83,34,34)
-    texto(hora(t.ini)+' às '+hora(t.fim),u+44,105,122,14)
+    if(!horarios){
+     texto('Turno '+tipos[j],u+46,105,tam-54,13)
+     return
+    }
+    texto(hora(t.ini)+' às '+hora(t.fim),u+44,105,122,12,normal,azul)
     const pausa=t.detalhe||t.label.split(' · ').at(-1)
-    texto(pausa[0].toUpperCase()+pausa.slice(1),u+175,105,tam-185,12,normal)
+    texto(pausa[0].toUpperCase()+pausa.slice(1),u+175,105,tam-185,11,normal,sub)
    })
    rect(x,130,largura,40,azul)
    rect(bordas[6],130,cel*2,40,roxo)
@@ -91,9 +95,11 @@ export async function pdfEscala(model,total,tipos,ds,{a3=false,mono=false,semana
     }else texto(nome,x+30,mid+4,espaco,12)
     dias.forEach((t,j)=>{
      if(trabalha(t)){
-      const size=Math.min(a3?16:13,h*.37)
-      centro((misto?'AB'[t]+'  ':'')+hora(turnos[t].ini),j+1,mid-size*.18,size)
-      centro(hora(turnos[t].fim),j+1,mid+size*.98,size,normal)
+      const letra='AB'[t]
+      if(horarios){
+       const intervalo=hora(turnos[t].ini)+' – '+hora(turnos[t].fim)
+       centro((misto?letra+'  ':'')+intervalo,j+1,mid+3.5,a3?12:10.5,normal,sub)
+      }else centro(letra,j+1,mid+4,a3?14:12,bold,t?roxo:azul)
      }else if(t===2){
       rect(bordas[j+1],y,cel,h,menta)
       centro('FOLGA',j+1,mid+4,a3?13:11,bold,verde)
@@ -109,7 +115,7 @@ export async function pdfEscala(model,total,tipos,ds,{a3=false,mono=false,semana
    bordas.forEach(u=>rect(u,170,.55,y+27-170,linha))
    rect(x,y+27,largura,.55,linha)
    texto(feriados.length?'* '+feriados.join('   /   '):'Sem feriado nesta semana do mês',x,y+44,largura,10,bold,roxo)
-   texto('Entrada acima e saída abaixo.   O traço indica outro mês.   Horas sem intervalo, apenas nos dias deste mês.',x,y+60,largura,10,normal,sub)
+   texto((horarios?'Entrada – saída.':'A e B indicam os turnos.')+'   O traço indica outro mês.   Horas sem intervalo, apenas nos dias deste mês.',x,y+60,largura,10,normal,sub)
    texto((model.alertas?'Revisar cobertura   ·   ':'')+'Gerada em '+stamp,x,H-17,largura-120,9,bold,sub)
    texto('Página '+pdf.getPageCount()+' de '+blocos.length*semanasPDF.length,R-110,H-17,110,9,bold,sub,1)
   }

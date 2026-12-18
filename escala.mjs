@@ -455,11 +455,13 @@ function editar(el,model,avancar,gravar){
  const periodo=opcao('Período',['Mês inteiro',...semanas.map(w=>w.titulo)])
  const papel=opcao('Papel',['A4','A3'])
  const cores=opcao('Impressão',['Colorido','Preto e branco'])
+ const exibicao=opcao('Turnos',['Com horários','Sem horários'])
  const descricao=add(mural,'p')
  mural.onchange=()=>{
   resumoPDF.textContent='PDF para mural · '+papel.value+' · '+periodo.value
+  if(exibicao.selectedIndex)resumoPDF.textContent+=' · Sem horários'
   const paginas=Math.ceil(pessoas.length/(papel.selectedIndex?21:12))*(periodo.selectedIndex?1:semanas.length)
-  descricao.textContent=paginas+(paginas===1?' página':' páginas')+' em paisagem com toda a equipe, mesmo com filtro ativo. O cabeçalho se repete em cada folha.'
+  descricao.textContent=paginas+(paginas===1?' página':' páginas')+' em paisagem com toda a equipe, mesmo com filtro ativo. '+(exibicao.selectedIndex?'A e B indicam os turnos, sem entrada, saída ou almoço.':'Entrada e saída aparecem na mesma linha. Apenas o cabeçalho mostra o intervalo.')
  }
  mural.onchange()
  const aviso=add(el,'p')
@@ -473,10 +475,11 @@ function editar(el,model,avancar,gravar){
   aviso.textContent='Preparando PDF…'
   try{
    const {pdfEscala}=await import('./pdf-escala.mjs')
-   const bytes=await pdfEscala(model,total,tipos,semanaDias,{a3:papel.selectedIndex===1,mono:cores.selectedIndex===1,semana:periodo.selectedIndex-1})
+   const horarios=exibicao.selectedIndex===0
+   const bytes=await pdfEscala(model,total,tipos,semanaDias,{horarios,a3:papel.selectedIndex===1,mono:cores.selectedIndex===1,semana:periodo.selectedIndex-1})
    const a=document.createElement('a')
    a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}))
-   a.download='escala-5x2-'+model.arquivo+(periodo.selectedIndex?'-semana-'+periodo.selectedIndex:'')+'.pdf'
+   a.download='escala-5x2-'+model.arquivo+(periodo.selectedIndex?'-semana-'+periodo.selectedIndex:'')+(horarios?'':'-sem-horarios')+'.pdf'
    a.click()
    setTimeout(()=>URL.revokeObjectURL(a.href),60000)
    aviso.textContent=''

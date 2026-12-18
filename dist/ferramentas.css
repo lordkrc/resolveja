@@ -114,13 +114,13 @@ body[data-tool="calculadora-de-escala-5x2"] form h3{margin:22px 0 8px;color:var(
 #res49 table{border-collapse:collapse;width:100%;font-size:14px}
 #res49 td,#res49 th{text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);padding:9px}
 #res49 td:first-child,#res49 th:first-child{text-align:left}
-#equipe52 #mural51[open]{max-height:none;overflow:visible;display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:12px}
+#equipe52 #mural51[open]{max-height:none;overflow:visible;display:grid;grid-template-columns:2fr 1fr 1.4fr 1.4fr;gap:12px}
 #equipe52 #mural51 :is(summary,p){grid-column:1/-1}
 #equipe52 #mural51 label{margin:0;min-width:0;font-size:14px}
 #equipe52 #mural51 select{font-size:15px;width:100%}
 @media(max-width:680px){
  #equipe52 #mural51[open]{grid-template-columns:1fr 1.6fr}
- #equipe52 #mural51 label:first-of-type{grid-column:1/-1}
+ #equipe52 #mural51 label:is(:first-of-type,:last-of-type){grid-column:1/-1}
  #equipe52>details{padding-block:8px}
  #equipe52 #mural51 summary{font-size:14px}
 }

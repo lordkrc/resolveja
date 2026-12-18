@@ -33,13 +33,18 @@ try{
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=320))
  const baixar=async nome=>{
   const [d]=await Promise.all([p.waitForEvent('download'),p.click('#equipe52 .action')])
-  assert.equal(d.suggestedFilename(),'escala-5x2-2027-04-semana-4.pdf')
+  assert.equal(d.suggestedFilename(),'escala-5x2-2027-04-semana-4'+(nome.endsWith('-sem')?'-sem-horarios':'')+'.pdf')
   if(process.env.MURAL)await d.saveAs(process.env.MURAL+nome+'.pdf')
  }
  await baixar('a4')
+ await select(3).selectOption({label:'Sem horários'})
+ await baixar('a4-sem')
+ await select(3).selectOption({label:'Com horários'})
  await select(1).selectOption({index:1})
  await select(2).selectOption({index:1})
  await baixar('a3')
+ await select(3).selectOption({label:'Sem horários'})
+ await baixar('a3-sem')
 }finally{await browser.close();server.kill()}
 for(const n of [1,8,12,13,21,45,100])for(const a3 of [true,false]){
  const partes=paginar(n,a3)
