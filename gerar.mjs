@@ -1,0 +1,43 @@
+import {readFileSync,writeFileSync,readdirSync} from 'node:fs'
+import {data,slug} from './catalogo.mjs'
+const read=f=>readFileSync(f,'utf8'),write=(file,value)=>writeFileSync('dist/'+file,value)
+const host='https://resolveja-3ls.pages.dev'
+const guides=new Map(read('guias.txt').trim().split(/\r?\n/).map(l=>{let [key,...rest]=l.split('|');return [key,rest]}))
+const names=['','Imagens','PDF','Texto','Utilidades','Calculadoras']
+const home=read('dist/index.html')
+const css=home.slice(home.indexOf('<style>'),home.indexOf('</head>'))
+const footer=home.match(/<footer>.*?<\/footer>/s)[0]
+const logo=home.match(/<a [^>]*class=logo.*?<\/a>/)[0]
+const link=i=>'<a href="/'+slug(i)+'">'+data[i][2]+'</a>'
+const ad='<aside hidden data-ad-slot="apos-guia" aria-label="Publicidade"></aside>'
+write('index.html',home.replace(/<div id=grid>.*?<\/div><div class="guide">/s,'<div id=grid>'+data.map((_,i)=>link(i)).join('')+'</div><div class="guide">')
+.replace(/href="#/g,'href="/').replace(/<dialog>.*?<\/dialog>/s,'').replace(/(<aside hidden data-ad-slot=.*?<\/aside>)?<\/main>/,ad+'</main>'))
+write('sobre.html',read('dist/sobre.html').replaceAll('href="/#','href="/'))
+data.forEach(([cat,icon,title,desc],i)=>{
+ const key=slug(i),url=host+'/'+key
+ const [how,example,question,answer]=guides.get(key)
+ if(!answer)throw Error(key)
+ const related=data.map((_,j)=>j).filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
+ const description=desc+' '+how
+ write(key+'.html',`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title} online grátis | ResolveJá</title><meta name="description" content="${description}">
+<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:title" content="${title} | ResolveJá"><meta property="og:description" content="${desc}"><meta property="og:image" content="${host}/box.png">
+<link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+${css}<link rel="stylesheet" href="/ferramentas.css"></head>
+<body data-tool="${key}"><header><nav>${logo}<a href="/sorteio">Sorteio</a><button id="theme" aria-label="Alternar tema"></button></nav></header>
+<main><a class="trail" href="/">← Todas as ferramentas</a>
+<div class="columns"><div class="panel"><div class="category"><i data-lucide="${icon}"></i>${names[cat]}</div>
+<h1 id="name">${title}</h1><p id="desc">${desc}</p>
+<form></form><noscript>Ative o JavaScript para usar esta ferramenta.</noscript><output aria-live="polite"></output>
+${[20,21].includes(i)?'<a class="extra" href="/sorteio">Abrir sorteio completo →</a>':''}
+<small><i data-lucide="lock-keyhole"></i>Processamento no seu navegador</small></div>
+<div class="lesson"><h2>Como usar</h2><p>${how}</p><div class="example"><b>Exemplo</b><p>${example}</p></div>
+<h2>Perguntas frequentes</h2><details open><summary>${question}</summary><p>${answer}</p></details>
+<details><summary>Como guardar o resultado?</summary><p>${[1,2,3,6,7,8,9,10,11,12,13].includes(i)?'Clique em Baixar abaixo da prévia ou do formulário. Abra a cópia na pasta de downloads e confira o arquivo antes de fechar a aba.':'Use Copiar resultado e cole o texto onde deseja guardá-lo. Se o navegador bloquear a cópia, selecione o resultado manualmente.'}</p></details></div></div>
+${ad}<div class="more"><h2>Ferramentas relacionadas</h2><div class="row">${related.map(link).join('')}</div></div></main>
+${footer}<script src="/app.js"></script></body></html>`)
+})
+const urls=readdirSync('dist').filter(f=>f.endsWith('.html')).map(f=>read('dist/'+f).match(/<link rel="canonical" href="([^"]+)"/)?.[1]).filter(Boolean)
+if(new Set(urls).size!==urls.length||urls.length<6+data.length||!urls.every(u=>u.startsWith(host+'/')))throw Error('Verifique os endereços canônicos')
+write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.sort().map(u=>'<url><loc>'+u+'</loc></url>').join('\n')+'\n</urlset>\n')
+console.log(urls.length,'URLs no sitemap')

@@ -12,8 +12,13 @@ npm run build
 Isso recria dist/app.js. As demais bibliotecas já estão em dist.
 
 Teste local
-Com Python 3, execute na pasta deste guia
-python -m http.server 8080 --directory dist --bind 127.0.0.1
-Abra http://127.0.0.1:8080/ e teste a busca, a importação de uma lista e o sorteio numérico. Abrir o HTML diretamente pode bloquear módulos.
+Com Node.js 22 ou superior, execute na pasta deste guia
+node servidor.mjs
+Abra http://127.0.0.1:4182/ e teste a busca, a importação de uma lista e o sorteio numérico. Abrir o HTML diretamente pode bloquear módulos.
 Para atualizar o site, envie uma nova implantação com o conteúdo de dist. Não inclua node_modules.
 A versão entregue não inclui anúncios ou credenciais.
+
+## Versão 2.0
+Edite os títulos e campos em catalogo.mjs e os textos em guias.txt. Cada linha do guia contém identificador, instruções, exemplo, pergunta e resposta separados por |. Mantenha a ordem do catálogo para preservar as operações e favoritos. Para inserir uma ferramenta, acrescente ao final e implemente a operação em app.js.
+Execute npm run build para atualizar as páginas individuais, os links, o sitemap e o JavaScript. A geração usa os endereços canônicos dos arquivos HTML em dist e deixa o arquivo de verificação do Google fora do sitemap. Ao aposentar uma página, retire seu HTML de dist antes de gerar o mapa novamente.
+O espaço após os guias está oculto e não carrega publicidade. Antes de integrar anúncios, revise as exigências de privacidade e consentimento.
