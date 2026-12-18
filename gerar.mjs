@@ -10,14 +10,14 @@ const footer=home.match(/<footer>.*?<\/footer>/s)[0]
 const logo=home.match(/<a [^>]*class=logo.*?<\/a>/)[0]
 const link=i=>'<a href="/'+slug(i)+'">'+data[i][2]+'</a>'
 const ad='<aside hidden data-ad-slot="apos-guia" aria-label="Publicidade"></aside>'
-write('index.html',home.replace(/<div id=grid>.*?<\/div><div class="guide">/s,'<div id=grid>'+data.map((_,i)=>link(i)).join('')+'</div><div class="guide">')
+write('index.html',home.replace(/\d+ ferramentas online/g,data.length+' ferramentas online').replace(/<div id=grid>.*?<\/div><div class="guide">/s,'<div id=grid>'+data.map((_,i)=>link(i)).join('')+'</div><div class="guide">')
 .replace(/href="#/g,'href="/').replace(/<dialog>.*?<\/dialog>/s,'').replace(/(<aside hidden data-ad-slot=.*?<\/aside>)?<\/main>/,ad+'</main>'))
 write('sobre.html',read('dist/sobre.html').replaceAll('href="/#','href="/'))
 data.forEach(([cat,icon,title,desc],i)=>{
  const key=slug(i),url=host+'/'+key
  const [how,example,question,answer]=guides.get(key)
  if(!answer)throw Error(key)
- const related=data.map((_,j)=>j).filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
+ const related=({28:[31,29,26],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[22,26,24]})[i]||data.map((_,j)=>j).filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
  const description=desc+' '+how
  write(key+'.html',`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} online grátis | ResolveJá</title><meta name="description" content="${description}">

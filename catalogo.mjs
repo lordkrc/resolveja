@@ -27,6 +27,10 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 5|calculator|Regra de três|Resolva a proporção A/B = C/X.|A#2;B#10;C#6
 5|trending-up|Juros compostos|Simule o saldo sem novos depósitos.|Capital em R$#1000;Taxa mensal em %#1;Meses#12
 5|fuel|Custo da viagem|Estime o gasto com combustível.|Distância em km#100;Rendimento em km/l#10;Preço por litro em R$#6
-5|split|Dividir conta|Calcule o valor por pessoa.|Total em R$#120;Pessoas#4`.split('\n').map(x=>x.split('|'))
+5|split|Dividir conta|Calcule o valor por pessoa.|Total em R$#120;Pessoas#4
+5|shopping-basket|Preço por quilo|Compare duas embalagens pelo preço por kg.|Preço de A em R$#12;Peso de A em gramas#500;Preço de B em R$#20;Peso de B em gramas#800
+5|car|Etanol ou gasolina|Compare o custo por km usando o consumo do seu carro.|Etanol em R$ por litro#4;Consumo com etanol em km/l#8;Gasolina em R$ por litro#6;Consumo com gasolina em km/l#11
+5|plug|Consumo de energia|Estime o gasto mensal de um aparelho em kWh e reais.|Potência em watts#1000;Horas por dia#1;Dias de uso no mês#30;Tarifa em R$ por kWh#0.9
+5|clock|Horas trabalhadas|Desconte o intervalo e veja a duração da jornada.|Entrada~08:00;Saída~17:30;Intervalo em minutos#60`.split('\n').map(x=>x.split('|'))
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),slug=i=>norm(data[i][2]).replaceAll(' ','-')
 export {data, norm, slug}

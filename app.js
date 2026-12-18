@@ -41,6 +41,7 @@ function openTool(){
  let [,,n,d,fields]=data[i]
  $('#name').textContent=n;$('#desc').textContent=d
  form.innerHTML=fields.split(';').map(f=>{
+ if(f.includes("~")){const [label,time]=f.split("~");return '<label>'+label+'<input required type=time value="'+time+'"></label>'}
  let [l,v]=f.split(/[#:\!\?]/)
  let file=/^[@%]/.test(f)
  return '<label>'+(file?(f[0]=='@'?'Imagem (JPG, PNG ou WebP)':'Arquivo PDF'):f=='*'?'Texto ou lista (um item por linha)':l)+(file?'<input required type=file accept="'+(f[0]=='@'?'image/jpeg,image/png,image/webp':'application/pdf')+'" '+(f.includes('+')?'multiple':'')+'>':f=='*'?'<textarea required></textarea>':f.includes(':')?'<select>'+v.split(',').map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input '+(f.endsWith('?')?'':'required ')+(f.includes('#')?'type=number step=any value="'+v+'"':f.endsWith('!')?'type=date':'')+'>')+'</label>'
@@ -69,7 +70,7 @@ function openTool(){
 window.onhashchange=openTool;openTool()
 function check(x,msg='Confira os valores informados.'){if(!x)throw msg}
 import {degrees} from 'pdf-lib'
-async function run(i,a,b,c){
+async function run(i,a,b,c,d){
 const money=x=>{check(Number.isFinite(x));return x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 if(i==0){let n=a.replace(/\D/g,'');check(/^(55)?[1-9]\d{9,10}$/.test(n),'Informe o DDD e o telefone brasileiro.');return 'https://wa.me/'+(n.length<12?'55':'')+n+(b?'?text='+encodeURIComponent(b):'')}
 if(i==1)return (await fetch(await QR.toDataURL(a,{width:600}))).blob()
@@ -115,6 +116,29 @@ case 25:check(a>=0&&b>=0&&b<=100);return money(a*(1-b/100))
 case 26:check(a!==0);return b*c/a
 case 27:check(a>=0&&b>=-100&&Number.isInteger(c)&&c>=0);return money(a*(1+b/100)**c)
 case 28:check(a>=0&&b>0&&c>=0);return money(a/b*c)
+case 30:{
+ check([a,b,c,d].every(x=>x>0),'Preços e pesos precisam ser positivos.')
+ const x=a*1000/b,y=c*1000/d
+ return ['A · '+money(x)+'/kg','B · '+money(y)+'/kg',Math.abs(x-y)<1e-9?'Mesmo preço por kg.':(x<y?'A':'B')+' custa menos por kg. Diferença de '+(Math.abs(x-y)<.005?'menos de R$ 0,01':money(Math.abs(x-y)))+' por kg.'].join('\n')
+}
+case 31:{
+ check([a,b,c,d].every(x=>x>0),'Preços e rendimentos precisam ser positivos.')
+ const x=a/b,y=c/d
+ return ['Etanol · '+money(100*x)+' a cada 100 km','Gasolina · '+money(100*y)+' a cada 100 km',Math.abs(x-y)<1e-9?'Custo por km igual.':(x<y?'Etanol':'Gasolina')+' custa menos por km.','Preço de equilíbrio do etanol · '+money(c*b/d)+'/l'].join('\n')
+}
+case 32:{
+ check(a>0&&b>=0&&b<=24&&Number.isInteger(c)&&c>=1&&c<=31&&d>=0,'Confira a potência e a tarifa. Use de 0 a 24 horas e de 1 a 31 dias inteiros.')
+ const kwh=a*b*c/1000
+ return kwh.toLocaleString('pt-BR',{maximumFractionDigits:5})+' kWh no mês\nGasto estimado · '+money(kwh*d)
+}
+case 33:{
+ const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5))
+ const total=(minutes(b)-minutes(a)+1440)%1440
+ check(total>0,'Use horários diferentes para uma jornada inferior a 24 horas.')
+ check(Number.isInteger(c)&&c>=0&&c<=total,'Informe o intervalo em minutos inteiros, de 0 a '+total+'.')
+ const worked=total-c
+ return Math.floor(worked/60)+'h'+String(worked%60).padStart(2,'0')+' trabalhadas\n'+(worked/60).toLocaleString('pt-BR',{maximumFractionDigits:4})+' horas decimais'+(a>b?'\nSaída no dia seguinte.':'')
+}
 case 29:check(a>=0&&b>0&&Number.isInteger(b));return money(a/b)
 }
 }
