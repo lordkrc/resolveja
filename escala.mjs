@@ -98,12 +98,12 @@ export function escala(form,out){
  }
  ajustar()
  f.mes.onchange=ajustar
- const limpar=form.oninput=()=>{out.replaceChildren();equipe.replaceChildren()}
+ const limpar=form.oninput=()=>{form.closest(".columns").hidden=false;out.replaceChildren();equipe.replaceChildren()}
  form.onsubmit=e=>{
   e.preventDefault()
   const v=Object.fromEntries(new FormData(form)),inicio=+v.inicio
   try{
-   const {lista,primeiro,dia,fim,descanso}=calcular(v.mes,inicio,+v.semana,v.entrada,+v.pausa)
+   const {lista}=calcular(v.mes,inicio,+v.semana,v.entrada,+v.pausa)
    const linhas=v.nomes.split(/\r?\n/).map(n=>n.trim()).filter(Boolean)
    const nomes=linhas.map(l=>l.split('|')[0].trim())
    if(!v.manual&&linhas.some(l=>l.includes('|')))throw Error('Escolha Escala corrida em Preenchimento para colar turnos.')
@@ -128,40 +128,10 @@ export function escala(form,out){
     form.querySelector('#prev52').textContent='Referência anterior · '+modelo.mes+'. Mantenha os nomes para considerar a semana em andamento e os descansos. Confira os feriados do novo mês.'
     f.mes.scrollIntoView({block:'center'})
    })
-   if(nomes.length){
-    window.dispatchEvent(new Event('resolveja:uso'))
-    equipe.scrollIntoView()
-    return
-   }
-   lista.forEach((d,i)=>{
-    d.folga=!trabalho(modelo.pessoas[0].dias[i])
-    d.tipo=d.folga?'Folga':d.feriado||!d.ds?'Conferir':'Serviço'
-   })
-   const folgas=lista.filter(x=>x.folga).length
-   const revisar=lista.filter(x=>x.tipo==='Conferir').length
-   const jornadas=lista.length-folgas
-   const resumo=['Ciclo inicial com feriados configurados',v.mes+' · '+v.entrada+' às '+hora(fim)+' · pausa de '+v.pausa+' min',
-    hora(dia)+' por dia · '+v.semana+' h por semana',
-    'Folgas · '+dias[(inicio+5)%7]+' e '+dias[(inicio+6)%7],
-    'Descanso entre turnos · '+hora(descanso),
-    jornadas+' jornadas previstas · '+folgas+' folgas',
-    'Horas previstas no mês · '+hora(jornadas*dia)+' (antes de ajustes)',
-    revisar+' jornadas a conferir']
-   const cal=lista.map(({ds,tipo,feriado},i)=>pad(i+1)+' '+dias[ds]+' · '+tipo+(feriado?' (feriado nacional)':''))
-   out.innerHTML='<b>'+resumo[0]+'</b>\n'+resumo.slice(1).join('\n')+
-   '<div class="cal52">'+dias.map(d=>'<b>'+d.slice(0,3)+'</b>').join('')+
-   lista.map((x,i)=>'<span class="d'+(x.folga?1:x.tipo==='Conferir'?2:0)+'" style="'+(i?'':'grid-column:'+(primeiro+1))+'" aria-label="'+cal[i]+'" title="'+cal[i]+'">'+(i+1)+'<small>'+(x.folga?'F':x.tipo==='Conferir'?'?':'T')+'</small></span>').join('')+
-   '</div>T · Serviço　 F · Folga　 ? · Conferir\n'+
-   (revisar?'Confira autorização, revezamento e compensação antes de escalar aos domingos ou feriados. Esses dias estão incluídos na previsão.\n':'')+
-   'Confira também datas móveis e feriados estaduais e municipais. A previsão não inclui horas extras.'
-   const copiar=document.createElement('button')
-   copiar.textContent='Copiar resultado'
-   copiar.onclick=async()=>{
-    const texto=[...resumo,...cal,'Confira domingos e feriados locais e móveis.'].join('\n')
-    try{await navigator.clipboard.writeText(texto);copiar.textContent='Copiado!'}catch{const t=document.createElement('textarea');t.value=texto;copiar.replaceWith(t);t.select()}
-   }
-   out.append(copiar)
+   form.closest('.columns').hidden=true
    window.dispatchEvent(new Event('resolveja:uso'))
+   equipe.scrollIntoView()
+   return
   }catch(err){out.textContent=err.message}
   out.scrollIntoView({block:'nearest'})
  }
@@ -206,19 +176,107 @@ export function montar(v,nomes){
 function editar(el,model,avancar){
  const {mes,setor,semanas,pessoas,turnos,dia,lista}=model
  const add=(parent,tag,text='')=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
- add(el,'h2','Escala 5×2 · '+mes)
- add(el,'b',setor)
- add(el,'p','Mínimo por dia aberto · Dia '+model.min[0]+' / Noite '+model.min[1])
- for(const t of turnos)add(el,'p',t.label)
- add(el,'p','Selecione um turno para editar. Feriado e Folga valem zero horas de serviço. Confira domingos, datas locais e o descanso entre meses. Alterar o formulário apaga as edições.')
- const status=add(el,'p')
+ const barra=add(el,'header')
+ const nomeMes=add(barra,'div')
+ add(nomeMes,'h2',mes)
+ add(nomeMes,'span',setor+' · '+pessoas.length+' '+(pessoas.length===1?'pessoa':'pessoas')+' · '+dur(dia)+' por turno')
+ const alterar=add(barra,'button','Editar configurações')
+ alterar.className='editar45'
+ alterar.onclick=()=>{
+  const col=el.previousElementSibling
+  col.hidden=!col.hidden
+  alterar.textContent=col.hidden?'Editar configurações':'Recolher configurações'
+  if(!col.hidden)col.scrollIntoView()
+ }
+ const layout=add(el,'div')
+ layout.className='agenda45'
+ const box=add(layout,'div')
+ const escolha=add(box,'select')
+ escolha.setAttribute('aria-label','Filtrar calendário por colaborador')
+ if(pessoas.length>1)escolha.add(new Option('Toda a equipe','-1'))
+ pessoas.forEach((p,i)=>escolha.add(new Option(p.nome,i)))
+ const grade=add(box,'div')
+ grade.className='mes45'
+ for(const ds of semanaDias)add(grade,'b',ds)
+ let atual=0
+ const lateral=add(layout,'div')
+ lateral.className='lateral45'
+ const titulo=add(lateral,'h3')
+ const resumo=add(lateral,'p')
+ resumo.setAttribute('aria-live','polite')
+ const listaDia=add(lateral,'div')
+ listaDia.className='lista45'
+ const legenda=add(box,'p')
+ const alertas=add(el,'details')
+ const sinal=add(alertas,'summary')
+ const status=add(alertas,'p')
  status.setAttribute('role','status')
+ const cobertura=add(alertas,'p')
+ for(const t of turnos)add(alertas,'p',t.label)
+ add(alertas,'p','Mínimo por dia aberto · Dia '+model.min[0]+' / Noite '+model.min[1]+'. Confira os descansos, feriados e horários. Alterar o formulário apaga as edições.')
+ const botoes=lista.map((d,k)=>{
+  const b=add(grade,'button')
+  b.dataset.dia=k+1
+  if(k===0)b.style.gridColumn=(d.ds+6)%7+1
+  b.onclick=()=>{atual=k;mostrar();if(window.innerWidth<760)lateral.scrollIntoView({block:'nearest'})}
+  return b
+ })
+ function pintar(){
+  const pessoa=pessoas[+escolha.value]
+  const abrev=['D','N','F','H','?','V','A']
+  let lacunas=0
+  botoes.forEach((b,k)=>{
+   const d=lista[k]
+   const n=t=>pessoas.filter(p=>p.dias[k]===t).length
+   const a=n(0),z=n(1)
+   const falta=d.aberto&&(a<model.min[0]||z<model.min[1]||!(a+z))
+   const pend=n(4)>0
+   if(falta||pend)lacunas++
+   b.replaceChildren()
+   b.className=(falta||pend?'atencao45 ':'')+(!d.aberto?'fechado45 ':'')+(pessoa?'tipo45-'+pessoa.dias[k]:'')
+   b.setAttribute('aria-pressed',k===atual)
+   add(b,'b',k+1+(pend||falta?'!':d.feriado?'*':''))
+   add(b,'span',pessoa?abrev[pessoa.dias[k]]:d.aberto||a+z?a+'/'+z:'—')
+   b.setAttribute('aria-label',dias[d.ds]+', dia '+(k+1)+(d.feriado?', feriado':'')+', '+(pessoa?tipos[pessoa.dias[k]]:a+' de dia e '+z+' à noite')+(falta?', cobertura insuficiente':'')+(pend?', pendências':''))
+  })
+  legenda.textContent=(pessoa?'D Dia · N Noite · F Folga · H Feriado · V Férias · A Afastamento · ? Pendente':'Dia / Noite · Quantidade por turno · — Fechado')+' · * Feriado · ! Revisar'
+  const d=lista[atual]
+  titulo.textContent=dias[d.ds]+', '+(atual+1)+(d.feriado?' · Feriado':'')+(d.aberto?'':' · Fechado')
+  resumo.textContent=model.min.map((m,t)=>tipos[t]+' '+pessoas.filter(p=>p.dias[atual]===t).length+(d.aberto?' de '+m+' mín.':'')).join('  ·  ')
+  return lacunas
+ }
+ function mostrar(){
+  listaDia.replaceChildren()
+  const w=semanas.find(s=>s.ids.includes(atual))
+  for(const p of pessoas){
+   if(+escolha.value>=0&&p!==pessoas[+escolha.value])continue
+   const label=add(listaDia,'label')
+   const left=add(label,'span')
+   add(left,'b',p.nome)
+   const horas=add(left,'small')
+   const sel=add(label,'select')
+   sel.setAttribute('aria-label',p.nome+' · dia '+(atual+1))
+   tipos.forEach((t,i)=>sel.add(new Option(t,i)))
+   sel.value=p.dias[atual]
+   sel.disabled=!!p.bloqueios[atual]
+   const atualizar=()=>{
+    sel.className='turno'+sel.value
+    const row=w.ids.map(k=>p.dias[k])
+    horas.textContent=(row.includes(4)?'—':total(row,dia))+' na semana · '+(p.dias.includes(4)?'—':total(p.dias,dia))+' no mês'
+   }
+   atualizar()
+   sel.onchange=()=>{p.dias[atual]=+sel.value;atualizar();verificar()}
+  }
+  listaDia.scrollTop=0
+  pintar()
+ }
+ escolha.onchange=mostrar
+ mostrar()
  const baixar=document.createElement('button')
  const proximo=add(el,'button','Continuar no próximo mês')
  proximo.onclick=avancar
  proximo.className='next52'
- const checks=[]
- const cobertura=add(el,'p')
+
  const copiar=add(el,'button','Copiar escala para reutilizar')
  copiar.type='button'
  copiar.onclick=async()=>{
@@ -244,7 +302,10 @@ function editar(el,model,avancar){
   const vazio=lista.flatMap((d,k)=>!d.aberto||pessoas.some(p=>p.dias[k]<2)?[]:[k+1])
   cobertura.textContent=faltas.length?'Cobertura insuficiente · '+faltas.join(' / '):vazio.length?'Dias sem ninguém escalado · '+vazio.join(', '):'Há pelo menos uma pessoa escalada por dia. Confira a cobertura de cada horário.'
 
-  for(const fn of checks)fn(erros)
+  for(const w of semanas)for(const p of pessoas){
+   if(conta(w.ids.map(i=>i<0?p.antes.at(i):p.dias[i]))>5)erros.add(p.nome+' · mais de cinco jornadas na '+w.titulo)
+  }
+  const lacunas=pintar()
   for(const {dias,nome,antes,fimAnterior,fixo} of pessoas){
    let seq=0
    for(const t of antes)seq=trabalho(t)?seq+1:0
@@ -265,51 +326,15 @@ function editar(el,model,avancar){
   status.textContent=erros.size?'Ajuste antes de baixar. '+[...erros].slice(0,3).join(' / '):avisos.join(' ')||'Confira a escala e baixe o PDF ao final.'
   model.alertas=!!(erros.size||faltas.length||vazio.length)
   proximo.disabled=!!erros.size||model.arquivo==='2100-12'
+  sinal.textContent=(erros.size?'Ajustes obrigatórios · ':'')+(lacunas?lacunas+(lacunas===1?' dia para revisar · ':' dias para revisar · '):'')+'Horários e avisos'
+  if(erros.size)alertas.open=true
   baixar.disabled=!!erros.size
- }
- for(const w of semanas){
-  add(el,'h3',w.titulo)
-  const area=add(el,'div'),table=add(area,'table')
-  const head=add(table,'tr')
-  add(head,'th','Colaborador')
-  w.datas.forEach((d,j)=>add(head,'th',semanaDias[j]+' '+d))
-  add(head,'th','Horas')
-  for(const {nome,dias,antes,bloqueios} of pessoas){
-   const tr=add(table,'tr')
-   add(tr,'th',nome)
-   for(const k of w.ids){
-    const td=add(tr,'td')
-    if(dias[k]===undefined){td.textContent='—';continue}
-    const sel=add(td,'select')
-    sel.setAttribute('aria-label',nome+' · dia '+(k+1))
-    tipos.forEach((t,i)=>sel.add(new Option(t,i)))
-    sel.value=dias[k];sel.disabled=!!bloqueios[k]
-    const style=()=>{sel.className='turno'+sel.value}
-    style()
-    sel.onchange=()=>{if(pessoas.length===1)document.querySelector('output').replaceChildren();dias[k]=+sel.value;style();verificar()}
-   }
-   const horas=add(tr,'td')
-   checks.push(erros=>{
-    const row=w.ids.map(i=>dias[i])
-    horas.textContent=row.includes(4)?'—':total(row,dia)
-    if(conta(w.ids.map(i=>i<0?antes.at(i):dias[i]))>5)erros.add(nome+' · mais de cinco jornadas na '+w.titulo)
-   })
-  }
-  const totais=add(table,'tr')
-  add(totais,'th','Dia / Noite')
-  for(const k of w.ids){
-   const cell=add(totais,'td','—')
-   if(lista[k])checks.push(()=>{
-    const n=t=>pessoas.filter(p=>p.dias[k]===t).length
-    cell.textContent=n(0)+' / '+n(1)
-   })
-  }
-  add(totais,'td')
  }
  const aviso=add(el,'p')
  baixar.className='action'
  baixar.textContent='Baixar escala em PDF'
- el.append(proximo,baixar)
+ const acoes=add(el,'footer')
+ acoes.append(copiar,proximo,baixar)
  verificar()
  baixar.onclick=async()=>{
   baixar.disabled=true
