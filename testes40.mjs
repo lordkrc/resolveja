@@ -12,6 +12,7 @@ try{
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  await p.route('https://**/*',r=>r.abort())
+ await p.addInitScript(()=>localStorage.setItem("resolveja.tutorial.v1","1"))
  const count=async n=>assert.equal(await p.locator('#grid article').count(),n)
  for(const width of [1360,360]){
   await p.setViewportSize({width,height:800})
