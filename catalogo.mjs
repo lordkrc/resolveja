@@ -31,6 +31,14 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 5|shopping-basket|Preço por quilo|Compare duas embalagens pelo preço por kg.|Preço de A em R$#12;Peso de A em gramas#500;Preço de B em R$#20;Peso de B em gramas#800
 5|car|Etanol ou gasolina|Compare o custo por km usando o consumo do seu carro.|Etanol em R$ por litro#4;Consumo com etanol em km/l#8;Gasolina em R$ por litro#6;Consumo com gasolina em km/l#11
 5|plug|Consumo de energia|Estime o gasto mensal de um aparelho em kWh e reais.|Potência em watts#1000;Horas por dia#1;Dias de uso no mês#30;Tarifa em R$ por kWh#0.9
-5|clock|Horas trabalhadas|Desconte o intervalo e veja a duração da jornada.|Entrada~08:00;Saída~17:30;Intervalo em minutos#60`.split('\n').map(x=>x.split('|'))
+5|clock|Horas trabalhadas|Desconte o intervalo e veja a duração da jornada.|Entrada~08:00;Saída~17:30;Intervalo em minutos#60
+5|calculator|Calculadora de salário líquido|Estime o salário CLT com INSS e IRRF de 2026.|Salário bruto mensal em R$#;Dependentes#0;Outros descontos em R$#0
+5|calendar-days|Calculadora de férias|Calcule as férias brutas com o adicional de um terço.|Salário mensal em R$#;Dias de férias#30
+5|files|Calculadora de rescisão CLT|Estime verbas brutas da demissão sem justa causa.|Salário mensal em R$#;Dias de saldo salarial (0 a 30)#;Meses de direito ao 13º (0 a 12)#;Meses de férias proporcionais (0 a 12)#;Dias de aviso indenizado (0 a 90)#0
+5|percent|Calculadora de décimo terceiro|Veja o 13º bruto proporcional e desconte o adiantamento.|Salário de referência em R$#;Meses com direito (0 a 12)#12;Adiantamento recebido em R$#0`.split('\n').map(x=>x.split('|'))
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),slug=i=>norm(data[i][2]).replaceAll(' ','-')
 export {data, norm, slug}
+
+// Prioridade editorial. IDs estáveis preservam os favoritos.
+const first=[34,35,36,1,37,24,0,21,3,10,27,4,20,2,26,33]
+export const order=[...first,...data.map((_,i)=>i).filter(i=>!first.includes(i))]

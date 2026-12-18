@@ -2,7 +2,8 @@ import {createIcons, ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSens
 import {setupQR} from './qr.mjs'
 const icons={ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type}
 const $=x=>document.querySelector(x), out=$('output'),dlg=$('dialog'),form=$('form'),q=$('#q'),grid=$('#grid'),cats=['Todas','Imagens','PDF','Texto','Utilidades','Calculadoras'],fav=new Set(JSON.parse(localStorage.fav||'[]'))
-import {data,norm,slug} from './catalogo.mjs'
+import {trabalho} from './trabalho.mjs'
+import {data,norm,slug,order} from './catalogo.mjs'
 const standalone=document.body.dataset.tool
 const draw=()=>createIcons({icons})
 let cat=0,only=false
@@ -12,8 +13,12 @@ function render(){
  $('#fav').className=only?'liked':''
  $('#filters').innerHTML=cats.map((c,i)=>'<button class="'+(cat===i?'active':'')+'">'+c+'</button>').join('')
  grid.innerHTML=''
- data.forEach(([c,icon,n,d],i)=>{
- if(cat&&cat!=c||only&&!fav.has(i)||!norm(n+' '+d+' '+cats[c]).includes(norm(q.value.trim())))return
+ const query=norm(q.value.trim()).replace(/[-º°]/g,'')
+ const match=s=>norm(s).replace(/[-º°]/g,'').includes(query)
+ const score=i=>match(data[i][2])?0:1
+ order.slice().sort((a,b)=>score(a)-score(b)).forEach(i=>{
+ const [c,icon,n,d]=data[i]
+ if(cat&&cat!=c||only&&!fav.has(i)||!match(n+' '+d+' '+cats[c]))return
  let card=document.createElement('article')
  card.innerHTML='<a href="/'+slug(i)+'"><strong style="color:#'+['0cb664','8135fa','2386f7','ee425a','ed8708','00a690'][i%6]+'"><i data-lucide="'+icon+'"></i></strong><h3>'+n+'</h3><p>'+d+'</p></a><button aria-label="Favoritar '+n+'" aria-pressed="'+fav.has(i)+'" class="'+(fav.has(i)?'liked':'')+'"><i data-lucide="heart"></i></button>'
  card.lastChild.onclick=()=>{fav.has(i)?fav.delete(i):fav.add(i);localStorage.fav=JSON.stringify([...fav]);render()}
@@ -52,7 +57,7 @@ function openTool(){
  e.preventDefault();reset();out.textContent='Processando…'
  let btn=form.querySelector('button');btn.disabled=true
  try{
- let r=generateQR?await generateQR():await run(i,...[...form.elements].map(x=>x.files?[...x.files]:x.type=='number'?x.valueAsNumber:x.value))
+ let r=generateQR?await generateQR():await run(i,...[...form.elements].filter(x=>x.type!="submit").map(x=>x.files?[...x.files]:x.type=='number'?x.valueAsNumber:x.value))
  if(!btn.isConnected)return
  reset()
  if(r instanceof Blob){
@@ -72,7 +77,8 @@ function openTool(){
 window.onhashchange=openTool;openTool()
 function check(x,msg='Confira os valores informados.'){if(!x)throw msg}
 
-async function run(i,a,b,c,d){
+async function run(i,a,b,c,d,e){
+if(i>=34&&i<=37)return trabalho(i,a,b,c,d,e)
 const money=x=>{check(Number.isFinite(x));return x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 if(i==0){let n=a.replace(/\D/g,'');check(/^(55)?[1-9]\d{9,10}$/.test(n),'Informe o DDD e o telefone brasileiro.');return 'https://wa.me/'+(n.length<12?'55':'')+n+(b?'?text='+encodeURIComponent(b):'')}
 if(i==5){let chars='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*';check(Number.isInteger(a)&&a>=8&&a<=128);return [...crypto.getRandomValues(new Uint8Array(a))].map(x=>chars[x%chars.length]).join('')}
