@@ -19,7 +19,7 @@ export async function pdfEscala(model,total,tipos,ds){
   text('Escala 5×2 · '+mes,26,40,16,bold)
   text((model.alertas?'Revisar cobertura · ':'Rascunho · ')+stamp,407,39,9,normal,160)
   rect(26,50,543,1,.18)
-  turnos.forEach((t,i)=>text(t.label,26+i*266,67,9,bold))
+  turnos.forEach((t,i)=>text(t.label,26+i*270,67,9,bold,264))
   text('* Data de feriado     /     Dia e Noite contam horas     /     Feriado = sem serviço     /     — = outro mês',26,82,8)
   text('ResolveJá   ·   Confira domingos, feriados locais e normas coletivas antes de aplicar.',26,818,8)
   text('Página '+pdf.getPageCount(),520,818,8)

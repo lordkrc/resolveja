@@ -34,10 +34,18 @@ export function escala(form,out){
  <div class="par52"><label>Ano da escala<select name="anoEscala"></select></label><label>Mês<select name="mesEscala"></select></label></div>
  <label>Setor ou equipe (opcional)<input name="setor" maxlength="65"></label>
  <div class="par52"><label>Horas semanais<input required name="semana" type="number" min="1" max="42"></label>
- <label>Pausa em minutos<input required name="pausa" type="number" min="0" max="120"></label></div>
- <div class="par52"><label>Entrada · Dia<input required name="entrada" type="time"></label>
- <label>Entrada · Noite<input required type="time" name="noite"></label></div>
- <p class="nota52">A saída inclui a pausa. Ambos os turnos devem ficar entre 05h e 22h. Para operar com um turno, repita a entrada e informe zero no mínimo do outro.</p>
+ <label>Pausa padrão (min)<input name="pausa" type="number" min="0" max="120" placeholder="Automática"></label></div>
+ <p class="nota52">A saída em branco é calculada pela jornada e pela pausa. Sem pausa informada, usamos o tempo restante até a saída ou o mínimo da jornada.</p>
+ ${['Dia','Noite'].map((t,i)=>`<fieldset class="turno47">
+ <legend>Turno · ${t}</legend>
+ <div class="par52"><label>Entrada<input required name="${i?'noite':'entrada'}" type="time"></label>
+ <label>Saída (opcional)<input name="saida${i}" type="time"></label></div>
+ <details><summary>Horário de almoço (opcional)</summary>
+ <p class="nota52">Estes horários substituem a pausa padrão neste turno.</p>
+ <div class="par52"><label>Início do almoço<input name="almoco${i}" type="time"></label>
+ <label>Retorno<input name="volta${i}" type="time"></label></div></details>
+ <p class="nota52" aria-live="polite" id="prevTurno${i}"></p></fieldset>`).join('')}
+ <p class="nota52">Os dois turnos devem ter a mesma duração de trabalho e ficar entre 05h e 22h. Para um só turno, repita a entrada e informe mínimo zero no outro.</p>
  <h3>2. Cobertura diária</h3>
  <div class="par52"><label>Mínimo · Dia<input name="minDia" required type="number" min="0" max="100" value="1"></label>
  <label>Mínimo · Noite<input name="minNoite" required type="number" min="0" max="100" value="1"></label></div>
@@ -101,12 +109,25 @@ export function escala(form,out){
  }
  ajustar()
  const atualizarFeriados=calendarioLocal(form,ajustar)
- const limpar=form.oninput=()=>{form.closest(".columns").hidden=false;out.replaceChildren();equipe.replaceChildren()}
+ const previa=()=>{
+  const valores=Object.fromEntries(new FormData(form))
+  for(const i of [0,1]){
+   const aviso=form.querySelector('#prevTurno'+i)
+   aviso.textContent=''
+   if(!(i?valores.noite:valores.entrada)||!valores.semana)continue
+   try{aviso.textContent=horario(valores,i).label+' · '+dur(+valores.semana*12)+' de trabalho'}
+   catch(e){aviso.textContent=e.message}
+  }
+ }
+ form.addEventListener('change',previa)
+ const limpar=form.oninput=()=>{previa();form.closest(".columns").hidden=false;out.replaceChildren();equipe.replaceChildren()}
  form.onsubmit=e=>{
   e.preventDefault()
   const v=Object.fromEntries(new FormData(form)),inicio=+v.inicio
   try{
-   const {lista}=calcular(v.mes,inicio,+v.semana,v.entrada,+v.pausa)
+   for(const i of [0,1]){
+    try{horario(v,i)}catch(e){throw Error(tipos[i]+' · '+e.message)}
+   }
    const linhas=v.nomes.split(/\r?\n/).map(n=>n.trim()).filter(Boolean)
    const nomes=linhas.map(l=>l.split('|')[0].trim())
    if(!v.manual&&linhas.some(l=>l.includes('|')))throw Error('Escolha Escala corrida em Preenchimento para colar turnos.')
@@ -115,7 +136,7 @@ export function escala(form,out){
    if(new Set(nomes).size!==nomes.length)throw Error('Diferencie os nomes repetidos.')
    if(!nomes.length){v.modo='fixo';v.minNoite=0}
    const modelo=montar(v,nomes.length?nomes:['Individual'])
-   if(v.manual)modelo.pessoas=lerEscala(linhas,lista.length)
+   if(v.manual)modelo.pessoas=lerEscala(linhas,modelo.lista.length)
    preparar(modelo,v,perfis,anterior)
    const mov=moveis(+v.mes.slice(0,4))
    modelo.lista.forEach((d,i)=>{if(d.feriado&&!d.evento)d.evento=mov[v.mes.slice(5)+'-'+pad(i+1)]||'Feriado local'})
@@ -155,13 +176,33 @@ const tipos=['Dia','Noite','Folga','Feriado','Pendente','Férias','Afastamento']
 const dur=n=>Math.floor(n/60)+'h'+(n%60?pad(n%60):'')
 const total=(r,dia)=>dur(r.filter(x=>x===0||x===1).length*dia)
 const semanaDias=['seg','ter','qua','qui','sex','sáb','dom']
+const minutos=s=>{
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s))throw Error('Confira os horários informados.')
+ return +s.slice(0,2)*60 + +s.slice(3)
+}
+export function horario(v,i){
+ const entrada=i?v.noite:v.entrada
+ const saida=v['saida'+i]
+ const almoco=v['almoco'+i],volta=v['volta'+i]
+ const ini=minutos(entrada),carga=+v.semana*12
+ const minimo=carga>360?60:carga>240?15:0
+ if(!!almoco!==!!volta)throw Error('Preencha o início e o fim do almoço ou deixe ambos em branco.')
+ const pausa=almoco?minutos(volta)-minutos(almoco):
+  v.pausa!=null&&v.pausa!==''?Number(v.pausa):saida?minutos(saida)-ini-carga:minimo
+ const fim=ini+carga+pausa
+ if(almoco&&(minutos(almoco)<=ini||minutos(volta)>=fim||pausa<=0))
+  throw Error('O almoço deve começar depois da entrada e terminar antes da saída, com retorno posterior ao início.')
+ if(!Number.isInteger(pausa)||pausa<minimo||pausa>120)
+  throw Error('Para essa jornada, informe um intervalo de '+minimo+' a 120 minutos ou ajuste a saída.')
+ if(ini<300||fim>1320)throw Error('Use horários entre 05:00 e 22:00, incluindo o intervalo.')
+ if(saida&&minutos(saida)!==fim)throw Error('Para '+dur(carga)+' de trabalho e '+pausa+' min de pausa, a saída deve ser '+hora(fim)+'.')
+ const detalhe=almoco?'almoço '+almoco+' às '+volta:pausa?'intervalo '+pausa+' min':'sem intervalo'
+ return {ini,fim,pausa,label:tipos[i]+'  '+entrada+' às '+hora(fim)+' · '+detalhe}
+}
 export function montar(v,nomes){
  const [y,m]=v.mes.split('-').map(Number)
- const calc=(entrada,inicio)=>calcular(v.mes,inicio,+v.semana,entrada,+v.pausa)
- const turnos=[v.entrada,v.noite].map((entrada,i)=>{
-  const {fim,dia}=calc(entrada,+v.inicio)
-  return {fim,ini:fim-dia-Number(v.pausa),label:tipos[i]+'  '+entrada+' às '+hora(fim)+' · intervalo '+v.pausa+' min'}
- })
+ const turnos=[horario(v,0),horario(v,1)]
+ const calc=(entrada,inicio)=>calcular(v.mes,inicio,+v.semana,entrada,turnos[0].pausa)
  const {primeiro,lista,dia}=calc(v.entrada,+v.inicio)
  const off=(primeiro+6)%7
  const pessoas=nomes.map((nome,i)=>{
@@ -209,6 +250,8 @@ function editar(el,model,avancar){
  const titulo=add(lateral,'h3')
  const resumo=add(lateral,'p')
  resumo.setAttribute('aria-live','polite')
+ const turnoInfo=add(lateral,'p')
+ turnoInfo.className='info47'
  const listaDia=add(lateral,'div')
  listaDia.className='lista45'
  const legenda=add(box,'p')
@@ -248,6 +291,7 @@ function editar(el,model,avancar){
   const d=lista[atual]
   titulo.textContent=dias[d.ds]+', '+(atual+1)+(d.feriado?' · '+d.evento:'')+(d.aberto?'':' · Fechado')
   resumo.textContent=model.min.map((m,t)=>tipos[t]+' '+pessoas.filter(p=>p.dias[atual]===t).length+(d.aberto?' de '+m+' mín.':'')).join('  ·  ')
+  turnoInfo.textContent=turnos.filter((_,t)=>pessoa?pessoa.dias[atual]===t:pessoas.some(p=>p.dias[atual]===t)).map(t=>t.label).join('\n')
   return lacunas
  }
  function mostrar(){

@@ -85,3 +85,11 @@ body[data-tool="calculadora-de-escala-5x2"] form h3{margin:22px 0 8px;color:var(
 #fer46 button[aria-pressed=true]{background:#702bea;color:white}
 #fer46 button:disabled{color:var(--p);background:var(--hero);font-weight:bold;text-decoration:underline}
 #fer46 button:hover{border-color:var(--p)}
+.turno47{min-width:0;border:1px solid var(--line);border-radius:15px;padding:10px 14px;margin:17px 0}
+.turno47 legend{font-weight:600;color:var(--p);padding:0 6px}
+.turno47 details{display:block;padding:9px 0;margin:4px 0}
+.turno47 details div{position:static;box-shadow:none;background:none;padding:0}
+.turno47 summary{font-size:15px}
+.turno47 p:empty,.info47:empty{display:none}
+.turno47 p:not(:empty){margin:10px 0 2px}
+.info47{white-space:pre-line;margin-top:8px}
