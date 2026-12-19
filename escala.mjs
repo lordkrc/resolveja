@@ -389,7 +389,7 @@ function editar(el,model,avancar,gravar){
  proximo.onclick=avancar
  proximo.className='next52'
 
- const copiar=add(el,'button','Copiar escala para reutilizar')
+ const copiar=add(el,'button','Copiar escala')
  copiar.type='button'
  copiar.onclick=async()=>{
   const texto=pessoas.map(p=>p.nome+' | '+semanas.map(w=>w.ids.map(k=>codigos[p.dias[k]]||'').join('')).join(' ')).join('\n')
@@ -400,7 +400,7 @@ function editar(el,model,avancar,gravar){
   const erros=new Set()
   const avisos=[]
   if(model.continuou)avisos.push('Jornadas do mês anterior consideradas na primeira semana.')
-  copiar.textContent='Copiar escala para reutilizar'
+  copiar.textContent='Copiar escala'
   const pendentes=pessoas.reduce((n,p)=>n+p.dias.filter(d=>d===4).length,0)
   if(pendentes)erros.add(pendentes+' células pendentes')
   const faltas=[]
@@ -455,27 +455,44 @@ function editar(el,model,avancar,gravar){
  const periodo=opcao('Período',['Mês inteiro',...semanas.map(w=>w.titulo)])
  const papel=opcao('Papel',['A4','A3'])
  const cores=opcao('Impressão',['Colorido','Preto e branco'])
- const exibicao=opcao('Turnos',['Com horários','Sem horários'])
+ const formatos=add(el,'div')
+ formatos.id='formatos53'
+ formatos.setAttribute('role','group')
+ formatos.setAttribute('aria-label','Horários no PDF para mural')
+ function formato(titulo,amostra){
+  const label=add(formatos,'label')
+  const radio=add(label,'input')
+  radio.type='radio'
+  radio.name='formatoPDF'
+  radio.value=titulo
+  add(label,'b',titulo)
+  add(label,'span',amostra)
+  return radio
+ }
+ const com=formato('Com horários',hora(turnos[0].ini)+' – '+hora(turnos[0].fim))
+ com.checked=true
+ formato('Sem horários','Turnos A e B')
  const descricao=add(mural,'p')
  mural.onchange=()=>{
   resumoPDF.textContent='PDF para mural · '+papel.value+' · '+periodo.value
-  if(exibicao.selectedIndex)resumoPDF.textContent+=' · Sem horários'
   const paginas=Math.ceil(pessoas.length/(papel.selectedIndex?21:12))*(periodo.selectedIndex?1:semanas.length)
-  descricao.textContent=paginas+(paginas===1?' página':' páginas')+' em paisagem com toda a equipe, mesmo com filtro ativo. '+(exibicao.selectedIndex?'A e B indicam os turnos, sem entrada, saída ou almoço.':'Entrada e saída aparecem na mesma linha. Apenas o cabeçalho mostra o intervalo.')
+  descricao.textContent=paginas+(paginas===1?' página':' páginas')+' em paisagem com toda a equipe, mesmo com filtro ativo. '+(!com.checked?'A e B indicam os turnos, sem entrada, saída ou almoço.':'Entrada e saída aparecem na mesma linha. Apenas o cabeçalho mostra o intervalo.')
  }
+ formatos.onchange=mural.onchange
  mural.onchange()
  const aviso=add(el,'p')
  baixar.className='action'
  baixar.textContent='Baixar escala em PDF'
  const acoes=add(el,'footer')
- acoes.append(copiar,proximo,excel.botao,baixar)
+ formatos.append(baixar)
+ acoes.append(copiar,proximo,excel.botao)
  verificar()
  baixar.onclick=async()=>{
   baixar.disabled=true
   aviso.textContent='Preparando PDF…'
   try{
    const {pdfEscala}=await import('./pdf-escala.mjs')
-   const horarios=exibicao.selectedIndex===0
+   const horarios=com.checked
    const bytes=await pdfEscala(model,total,tipos,semanaDias,{horarios,a3:papel.selectedIndex===1,mono:cores.selectedIndex===1,semana:periodo.selectedIndex-1})
    const a=document.createElement('a')
    a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}))

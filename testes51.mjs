@@ -27,6 +27,10 @@ try{
  await p.fill('[name=nomes]',nomes.map((n,i)=>n+' | '+ciclos[i].repeat(5).slice(3,33)).join('\n'))
  await p.click('form .action')
  await p.selectOption('.agenda45>div>select','0')
+ const formatos=p.locator('#formatos53 input')
+ assert.equal(await formatos.count(),2)
+ assert(await formatos.first().isChecked())
+ assert(await formatos.last().isVisible())
  await p.click('#mural51 summary')
  const select=i=>p.locator('#mural51 select').nth(i)
  await select(0).selectOption({index:4})
@@ -37,13 +41,14 @@ try{
   if(process.env.MURAL)await d.saveAs(process.env.MURAL+nome+'.pdf')
  }
  await baixar('a4')
- await select(3).selectOption({label:'Sem horários'})
+ await p.click('#formatos53 label:last-of-type')
  await baixar('a4-sem')
- await select(3).selectOption({label:'Com horários'})
+ if(process.env.MURAL)await p.locator('#formatos53').screenshot({path:process.env.MURAL+'mobile.png'})
+ await p.click('#formatos53 label:first-of-type')
  await select(1).selectOption({index:1})
  await select(2).selectOption({index:1})
  await baixar('a3')
- await select(3).selectOption({label:'Sem horários'})
+ await p.click('#formatos53 label:last-of-type')
  await baixar('a3-sem')
 }finally{await browser.close();server.kill()}
 for(const n of [1,8,12,13,21,45,100])for(const a3 of [true,false]){
