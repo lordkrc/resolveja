@@ -14,6 +14,13 @@ export function preparar(model,v,preferencias,anterior){
  lista.forEach((d,i)=>{
   d.feriado ||= locais.includes(i+1)
   d.aberto=d.feriado?!!v.feriados:d.ds===0?!!v.domingos:d.ds===6?!!v.sabados:true
+  if(v.regras){
+   const fim=d.ds===0||d.ds===6
+   const regra=v.par&&fim?'off':d.feriado?v.regras[2]:fim?v.regras[d.ds===6?0:1]:'normal'
+   d.aberto=regra!=='off'
+   d.todos=regra==='work'
+   d.extra=v.extra&&d.feriado&&!fim&&!d.aberto
+  }
  })
  const antigo=anterior&&seguinte(anterior.arquivo)===arquivo?anterior:null
  model.continuou=!!antigo
@@ -47,7 +54,7 @@ export function preparar(model,v,preferencias,anterior){
  // Atenda os mínimos primeiro. Depois complete as jornadas disponíveis.
  const disponivel=(p,k,t,w)=>{
   if(p.dias[k]!==2||!lista[k].aberto||p.fixo>=0&&p.fixo!==t)return false
-  if(conta(w.ids.map(i=>i<0?p.antes.at(i):p.dias[i]))>=5)return false
+  if(conta(w.ids.map(i=>i<0?p.antes.at(i):p.dias[i]))>=Math.max(0,5-w.ids.filter(i=>lista[i]?.extra).length))return false
   const ant=k?p.dias[k-1]:p.antes.at(-1),prox=p.dias[k+1]
   if(trabalho(ant)&&1440+turnos[t].ini-(k?turnos[ant].fim:p.fimAnterior)<660)return false
   if(trabalho(prox)&&1440+turnos[prox].ini-turnos[t].fim<660)return false
@@ -60,11 +67,11 @@ export function preparar(model,v,preferencias,anterior){
  for(const w of semanas){
   const ids=w.ids.filter(k=>lista[k]?.aberto)
   const peso=(p,k,t)=>conta(p.dias)*3+(especial(lista[k])?20*(p.plantoes+p.dias.filter((v,j)=>trabalho(v)&&especial(lista[j])).length):0)+(t?1:-1)*(p.noites+p.dias.filter(v=>v===1).length)
-  for(const k of [...ids].sort((a,b)=>Number(especial(lista[b]))-Number(especial(lista[a])))){
+  for(const k of [...ids].sort((a,b)=>Number(!!lista[b].todos)-Number(!!lista[a].todos)||Number(especial(lista[b]))-Number(especial(lista[a])))){
    for(const t of [1,0]){
     const op=pessoas.filter(p=>disponivel(p,k,t,w))
     op.sort((a,b)=>Number(a.fixo<0)-Number(b.fixo<0)||peso(a,k,t)-peso(b,k,t))
-    for(const p of op.slice(0,model.min[t]))p.dias[k]=t
+    for(const p of op.slice(0,!t&&lista[k].todos?pessoas.length:model.min[t]))p.dias[k]=t
    }
   }
   for(const p of pessoas){

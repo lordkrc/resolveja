@@ -1,3 +1,4 @@
+import {equipes} from './equipes.mjs'
 import {historico} from './historico.mjs'
 import {importarEquipe,relatorio} from './planilha-escala.mjs'
 import {montarIndisponibilidade} from './indisponibilidade.mjs'
@@ -28,6 +29,7 @@ export function calcular(mes,inicio,semana,entrada,pausa){
  return {lista,primeiro,dia,fim,descanso:1440+ini-fim}
 }
 export function escala(form,out){
+ equipes(form.closest('.columns'),montar,limite)
  const hoje=new Date()
  const equipe=document.createElement('div')
  equipe.id='equipe52'
