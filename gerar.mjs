@@ -28,13 +28,36 @@ data.forEach(([cat,icon,title,desc],i)=>{
  if(!answer)throw Error(key)
  const reference=({58:['https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html','CLT · arts. 58, 66 a 73 e 611-A'],52:['https://www.gov.br/pt-br/servicos/simular-aposentadoria','Simulação oficial do INSS'],53:['https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026','Receita Federal · tributação de renda fixa'],54:['https://www.bcb.gov.br/estatisticas/remuneradepositospoupanca','Banco Central · remuneração da poupança']})[i]
  const post=posts.find(row=>row[0]===i)
- const related=({58:[56,46,34],50:[36,34,35],51:[36,50,34],52:[34,53,54],53:[54,27,48],54:[53,27,55],55:[28,24,48],56:[22,35,33],44:[2,6,7],45:[10,40,44],46:[33,34,35],47:[43,38,45],48:[27,24,26],49:[38,1,47],1:[38,5,0],2:[6,7,3],3:[40,10,2],10:[40,3,12],22:[42,33,41],38:[1,43,0],39:[40,10,3],40:[3,12,2],41:[42,24,26],42:[22,33,41],43:[38,39,10],34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[57,29,26],57:[28,29,24],27:[53,54,48],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[22,26,24]})[i]||data.map((_,j)=>j).filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
- const description=desc+' '+how
+ const related=({0:[1,38,47],4:[16,17,18],5:[1,23,0],6:[2,7,44],7:[2,6,3],11:[12,10,13],12:[11,10,40],13:[11,12,10],20:[21,18,17],21:[20,24,26],23:[1,0,4],24:[25,26,27],25:[24,26,30],26:[24,25,30],58:[56,46,33],50:[36,34,35],51:[36,50,34],52:[34,53,54],53:[54,27,48],54:[53,27,55],55:[28,24,48],56:[58,22,35],44:[2,6,7],45:[10,40,44],46:[33,34,58],47:[43,38,45],48:[27,24,26],49:[38,1,47],1:[38,5,0],2:[6,7,3],3:[40,10,2],10:[40,3,12],22:[42,33,41],38:[1,43,0],39:[40,10,3],40:[3,12,2],41:[42,24,26],42:[22,33,41],43:[38,39,10],34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[57,29,26],57:[28,29,24],27:[53,54,48],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[58,46,22]})[i]||data.map((_,j)=>j).filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
+ const pageTitle=({
+  0:'Gerador de link para WhatsApp com mensagem',
+  1:'Gerador de QR Code para Wi-Fi, links e texto com logo',
+  2:'Comprimir imagem online e reduzir o tamanho em KB',
+  3:'Converter imagens em PDF e juntar fotos online',
+  4:'Contador de caracteres e palavras online',
+  10:'Juntar PDFs em um único arquivo online',
+  11:'Remover páginas de um PDF online',
+  12:'Extrair páginas de um PDF online',
+  14:'Converter texto para letras maiúsculas',
+  15:'Converter texto para letras minúsculas',
+  24:'Calculadora de porcentagem online',
+  33:'Calculadora de horas trabalhadas com intervalo',
+  58:'Escala 5x2 por equipe com folgas e PDF para mural'
+ })[i]||title+' online grátis'
+ const summary=desc+' '+how.split(/(?<=[.!?]) +/)[0]
+ const description=({
+  0:'Crie um link de WhatsApp com DDD e mensagem pronta. Copie o endereço para compartilhar nas redes sociais ou enviar a clientes.',
+  1:'Gere um QR Code para compartilhar sua rede Wi-Fi, um link ou um texto. Personalize com um logo e baixe a imagem em PNG.',
+  2:'Reduza o tamanho de uma foto no navegador. Informe o limite em KB, baixe a cópia em JPEG e confira a nitidez da imagem.',
+  10:'Reúna vários PDFs em um arquivo. Selecione dois ou mais documentos sem senha e baixe o PDF combinado direto no navegador.',
+  58:'Monte a escala 5x2 do mês por equipe. Configure jornadas, folgas e feriados, salve um modelo e baixe o PDF para o mural com ou sem horários.'
+ })[i]||(summary.length<=160?summary:desc)
+
  write(key+'.html',`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} online grátis | ResolveJá</title><meta name="description" content="${description}">
-<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:title" content="${title} | ResolveJá"><meta property="og:description" content="${desc}"><meta property="og:image" content="${host}/box.png">
+<title>${pageTitle} | ResolveJá</title><meta name="description" content="${description}">
+<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:title" content="${pageTitle} | ResolveJá"><meta property="og:description" content="${description}"><meta property="og:image" content="${host}/box.png">
 <link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-${css}<link rel="stylesheet" href="/ferramentas.css"></head>
+${i===58?'<link rel="modulepreload" href="/escala.mjs">':''}${css}<link rel="stylesheet" href="/ferramentas.css"></head>
 <body data-tool="${key}"><header><nav>${logo}<a href="/sorteio">Sorteio</a><button id="theme" aria-label="Alternar tema"></button></nav></header>
 <main><a class="trail" href="/">← Início</a>
 <div class="columns"><div class="panel"><div class="category"><i data-lucide="${icon}"></i><a href="/${sections[cat-1].key}">${names[cat]}</a></div>
@@ -66,6 +89,9 @@ for(const url of urls){
  if(!html.includes('src="/recursos.js"'))html=html.replace('</body>','<script defer src="/recursos.js"></script></body>')
  if(!html.includes('href="/tutoriais"'))html=html.replace('<div class="links">','<div class="links"><a href="/tutoriais">Tutoriais</a>')
  if(name==='privacidade.html'&&!html.includes('id="localInfo"'))html=html.replace('</main>','<h2 id="localInfo">Histórico e métricas</h2><p>Guardamos neste navegador os nomes e caminhos das últimas cinco ferramentas usadas. Limpe a lista na página inicial. Compartilhar envia apenas o link público. Quando configurado e autorizado, o Google Analytics registra páginas e ferramentas usadas, sem os valores dos campos. Você pode alterar a escolha em Métricas no rodapé. A escolha se aplica apenas ao Analytics.</p></main>')
+ html=html.replace(/href="\/?(index|sorteio|sobre|contato|privacidade|termos)\.html"/g,(_,key)=>'href="/'+(key==='index'?'':key)+'"')
+  .replace('src:url(font.woff2)}','src:url(font.woff2);font-display:swap}')
+ if(html.includes('url(font.woff2)')&&!html.includes('as="font"'))html=html.replace('<style>','<link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin><style>')
  write(name,structured(html,url,host).replace('</head>',tag+'\n</head>'))
 }
 write('ads.txt','google.com, pub-'+publisher+', DIRECT, f08c47fec0942fa0\n')

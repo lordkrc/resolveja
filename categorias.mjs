@@ -22,6 +22,9 @@ export function structured(html,url,host){
  const post=posts.find(p=>p[1]===key)
  const title=html.match(/<title>(.*?)<\/title>/s)[1].split(' | ')[0]
  const node={'@context':'https://schema.org','@type':!key?'WebSite':post?'Article':section||key==='tutoriais'?'CollectionPage':i>=0||key==='sorteio'?'WebApplication':'WebPage',url,name:key?title:'ResolveJá',inLanguage:'pt-BR'}
+ node.description=html.match(/<meta name="description" content="([^"]+)"/)?.[1]
+ if(key)node.isPartOf={'@type':'WebSite',name:'ResolveJá',url:host+'/'}
+ if(key==='tutoriais')node.mainEntity={'@type':'ItemList',itemListElement:posts.map((p,n)=>({'@type':'ListItem',position:n+1,name:p[2],url:host+'/'+p[1]}))}
  if(post)Object.assign(node,{headline:post[2],description:post[3],author:{'@type':'Organization',name:'ResolveJá',url:host+'/'}})
  if(node['@type']==='WebApplication')Object.assign(node,{applicationCategory:'UtilitiesApplication',operatingSystem:'Web',offers:{'@type':'Offer',price:'0',priceCurrency:'BRL'}})
  if(section)node.mainEntity={'@type':'ItemList',itemListElement:section.ids.map((j,n)=>({'@type':'ListItem',position:n+1,name:data[j][2],url:host+'/'+slug(j)}))}

@@ -1,4 +1,4 @@
-import {escala} from './escala.mjs'
+const moduloEscala='/escala.mjs'
 import {nova} from './novas.mjs'
 import {createIcons, CircleQuestionMark, ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type} from 'lucide'
 import {setupQR} from './qr.mjs'
@@ -135,7 +135,12 @@ function openTool(){
  let [,,n,d,fields]=data[i]
  $('#name').textContent=n;$('#desc').textContent=d
  let generateQR
- if(i===58)return escala(form,out)
+ if(i===58){
+  form.textContent='Carregando escala…'
+  return import(moduloEscala).then(m=>m.escala(form,out)).catch(()=>{
+   form.textContent='Não foi possível carregar a escala. Verifique a conexão e atualize a página.'
+  })
+ }
  if(i>=44&&i<=56){
   const src=i>=50?'/financas.mjs':'/extras.mjs'
   form.textContent='Carregando…'
