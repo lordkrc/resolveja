@@ -137,3 +137,20 @@ body[data-tool="calculadora-de-escala-5x2"] form h3{margin:22px 0 8px;color:var(
  #formatos53 span{grid-column:1/-1;text-align:center;font-size:13px}
  #formatos53 .action{grid-column:1/-1;padding:11px}
 }
+.rh57{white-space:normal;font-variant-numeric:tabular-nums}
+.rh57 fieldset{min-width:0;margin:16px 0;padding:12px;border:1px solid var(--line);border-radius:14px}
+.rh57 legend,.rh57 button:not(.action){color:var(--p);font-weight:600}
+.rh57 button:not(.action){min-height:40px}
+.rh57 label{min-width:0;margin:10px 0}
+.pair57{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rh57 .off57{display:flex;align-items:center;gap:8px}
+.off57 input{width:18px;height:18px;margin:0;accent-color:var(--p)}
+.note57{font-size:14px;color:var(--sub);margin:12px 0}
+.ledger57,.month57{display:grid;gap:4px;text-align:center;font-size:14px;margin:16px 0}
+.ledger57{grid-template-columns:repeat(3,1fr);row-gap:9px}
+.month57{grid-template-columns:repeat(7,minmax(0,1fr))}
+.month57 div{padding:8px 0;border-radius:7px;line-height:1.45}
+.duty57{background:#5939c1;color:white}
+.rest57{background:var(--bg);color:var(--ink)}
+output.rh57 .action{color:white}
+@media(max-width:540px){.rh57 fieldset .pair57{grid-template-columns:1fr;gap:0}.rh57 input{padding:10px 6px}.month57{font-size:12px;gap:2px}output.rh57:not(:empty){padding:12px}.ledger57{font-size:12px}}

@@ -8,8 +8,8 @@ import {trabalho} from './trabalho.mjs'
 import {data,norm,slug,order,financas} from './catalogo.mjs'
 const standalone=document.body.dataset.tool
 const draw=()=>createIcons({icons})
-const aliases={2:'diminuir foto reduzir kb imagem leve comprimir jpg',3:'juntar fotos em pdf jpg para pdf',10:'unir pdf combinar mesclar arquivos',33:'ponto jornada expediente calcular horas',34:'contracheque holerite descontos',58:'escala 5/2 cinco por dois jornada expediente folga plantão serviço',0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',6:'pixels dimensões tamanho',12:'separar dividir pdf',17:'repetidos duplicados',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
-const compact=s=>norm(s).replace(/[^a-z0-9%]/g,'')
+const aliases={59:'credito debito saldo ponto jornada compensacao',60:'12 por 36 12/36 plantao noturno',61:'6 por 1 6/1 folgas',2:'diminuir foto reduzir kb imagem leve comprimir jpg',3:'juntar fotos em pdf jpg para pdf',10:'unir pdf combinar mesclar arquivos',33:'ponto jornada expediente calcular horas',34:'contracheque holerite descontos',58:'escala 5/2 cinco por dois jornada expediente folga plantão serviço',0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',6:'pixels dimensões tamanho',12:'separar dividir pdf',17:'repetidos duplicados',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
+const compact=s=>norm(s).replaceAll('×','x').replace(/[^a-z0-9%]/g,'')
 let cat=0,only=false
 const highlights=[58,1,2,34,10,'sorteio']
 const info=i=>i==='sorteio'?[4,'tickets','Sorteio','Sorteie nomes ou números.']:data[i]
@@ -171,6 +171,11 @@ function openTool(){
  let [,,n,d,fields]=data[i]
  $('#name').textContent=n;$('#desc').textContent=d
  let generateQR
+ if(i>=59&&i<=61){
+  form.textContent='Carregando…'
+  const src='/jornadas.mjs'
+  return import(src).then(m=>m.setup(i,form,out)).catch(()=>{form.textContent='Confira sua conexão e recarregue a página.'})
+ }
  if(i===58){
   form.textContent='Carregando escala…'
   return import(moduloEscala).then(m=>m.escala(form,out)).catch(()=>{
