@@ -25,7 +25,7 @@ export function structured(html,url,host){
  node.description=html.match(/<meta name="description" content="([^"]+)"/)?.[1]
  if(key)node.isPartOf={'@type':'WebSite',name:'ResolveJá',url:host+'/'}
  if(key==='tutoriais')node.mainEntity={'@type':'ItemList',itemListElement:posts.map((p,n)=>({'@type':'ListItem',position:n+1,name:p[2],url:host+'/'+p[1]}))}
- if(post)Object.assign(node,{headline:post[2],description:post[3],author:{'@type':'Organization',name:'ResolveJá',url:host+'/'}})
+ if(post)Object.assign(node,{headline:post[2],description:post[3],mainEntityOfPage:url,about:{'@type':'WebApplication',name:data[post[0]][2],url:host+'/'+slug(post[0])},author:{'@type':'Organization',name:'ResolveJá',url:host+'/'}})
  if(node['@type']==='WebApplication')Object.assign(node,{applicationCategory:'UtilitiesApplication',operatingSystem:'Web',offers:{'@type':'Offer',price:'0',priceCurrency:'BRL'}})
  if(section)node.mainEntity={'@type':'ItemList',itemListElement:section.ids.map((j,n)=>({'@type':'ListItem',position:n+1,name:data[j][2],url:host+'/'+slug(j)}))}
  return html.replace(/<script type="application\/ld\+json">.*?<\/script>/gs,'').replace('</head>','<script type="application/ld+json">'+JSON.stringify(node)+'</script></head>')

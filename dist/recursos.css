@@ -230,3 +230,11 @@ body>header nav .atalho50[aria-current]{color:var(--p)}
 #shortcuts #personal strong{font-size:16px}
 #shortcuts summary:after{content:'+';margin-left:auto}
 #shortcuts[open] summary:after{content:'−'}
+#guideSearch:not([hidden]){display:grid;grid-template-columns:1.4fr 1fr auto;align-items:end;gap:14px;margin-top:22px}
+#guideSearch label{display:block;min-width:0;font-weight:500}
+#guideSearch :is(input,select,button){padding:10px 13px;border:1px solid var(--line);border-radius:10px;min-height:46px;margin-top:5px;background:var(--bg);font-size:16px;font-weight:400}
+#guideSearch button{color:var(--p);justify-content:center}
+#guideCount{font-size:15px;margin:16px 0}
+.postList a[hidden]{display:none}
+.reading .guideLink{overflow-wrap:anywhere}
+@media(max-width:640px){#guideSearch:not([hidden]){grid-template-columns:minmax(0,1fr) auto;gap:10px}#guideSearch label:first-child{grid-column:1/-1}}

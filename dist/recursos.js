@@ -69,8 +69,9 @@
  if(!/^G-[A-Z0-9]+$/.test(measurementId))return
  const panel=document.createElement('div')
  panel.id='metrics';panel.className='quick'
- panel.append('Permitir ao Google Analytics medir páginas e ferramentas usadas?')
- const choose=choice=>{localStorage.metricas=choice;location.reload()}
+ const choice=localStorage.metricas
+ panel.append((choice==='sim'?'Métricas permitidas. ':choice==='nao'?'Métricas recusadas. ':'')+'Permitir que o Google Analytics use cookies para medir visitas e uso das ferramentas? Essa escolha vale apenas para as métricas. Alterar a preferência recarrega a página.')
+ const choose=value=>{if(value===choice){panel.remove();return}localStorage.metricas=value;location.reload()}
  panel.append(button('Permitir',()=>choose('sim')),button('Recusar',()=>choose('nao')))
  const policy=document.createElement('a')
  policy.href='/privacidade';policy.textContent='Privacidade';panel.append(policy)
@@ -102,4 +103,25 @@
   await request.prompt();request=null
  }
  addEventListener('appinstalled',()=>{install.remove();help.remove()})
+})()
+;(()=>{
+ const filters=document.querySelector('#guideSearch')
+ if(!filters)return
+ const search=filters.querySelector('input'),select=filters.querySelector('select')
+ const count=document.querySelector('#guideCount')
+ const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/×/g,'x').replace(/[^a-z0-9]/g,'')
+ const cards=Array.from(document.querySelectorAll('.postList [data-topic]'),el=>({el,text:normalize(el.textContent)}))
+ function update(){
+  const terms=search.value.split(/\s+/).map(normalize).filter(w=>w&&!['de','do','da','a','o','para','em','como'].includes(w))
+  let total=0
+  for(const {el,text} of cards){
+   el.hidden=!!(select.value&&select.value!==el.dataset.topic)||!terms.every(term=>text.includes(term))
+   if(!el.hidden)total++
+  }
+  count.textContent=total?total===1?'1 tutorial':total+' tutoriais':'Nenhum tutorial encontrado. Tente outro termo ou limpe os filtros.'
+ }
+ search.oninput=select.onchange=update
+ filters.querySelector('button').onclick=()=>{select.value=search.value='';update();search.focus()}
+ filters.hidden=false
+ update()
 })()

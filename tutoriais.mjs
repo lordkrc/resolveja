@@ -1,5 +1,6 @@
+import {guias58} from "./guias58.mjs"
 import {novos} from "./artigos35.mjs"
-export const posts=[
+export const posts=[...guias58,
 [35,'como-calcular-ferias','Como calcular quanto você vai receber de férias',
 'Para planejar o mês da viagem, separe o valor antecipado pelo período de descanso do adicional de um terço. Só uma parte desse depósito é dinheiro extra.',
 'Conte os dias do período','Confira as datas no aviso de férias. Quem recebe salário fixo mensal pode dividir o salário por 30 e multiplicar pelos dias de descanso. Se as férias foram divididas, use apenas os dias do período que vai começar.',
