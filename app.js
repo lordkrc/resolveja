@@ -8,7 +8,7 @@ import {trabalho} from './trabalho.mjs'
 import {data,norm,slug,order,financas} from './catalogo.mjs'
 const standalone=document.body.dataset.tool
 const draw=()=>createIcons({icons})
-const aliases={58:'escala 5/2 cinco por dois jornada expediente folga plantão serviço',0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',2:'diminuir foto kb comprimir jpg',3:'foto jpg pdf',6:'pixels dimensões tamanho',10:'unir combinar mesclar pdf',12:'separar dividir pdf',17:'repetidos duplicados',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',34:'salario liquido holerite',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
+const aliases={2:'diminuir foto reduzir kb imagem leve comprimir jpg',3:'juntar fotos em pdf jpg para pdf',10:'unir pdf combinar mesclar arquivos',33:'ponto jornada expediente calcular horas',34:'contracheque holerite descontos',58:'escala 5/2 cinco por dois jornada expediente folga plantão serviço',0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',6:'pixels dimensões tamanho',12:'separar dividir pdf',17:'repetidos duplicados',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
 const compact=s=>norm(s).replace(/[^a-z0-9%]/g,'')
 let cat=0,only=false
 const highlights=[58,1,2,34,10,'sorteio']
@@ -16,10 +16,18 @@ const info=i=>i==='sorteio'?[4,'tickets','Sorteio','Sorteie nomes ou números.']
 const path=i=>i==='sorteio'?'/sorteio':'/'+slug(i)
 const listing=['sorteio',...order]
 let expanded=false
+function preferred(){
+ let counts={}
+ try{counts=JSON.parse(localStorage.frequencia||'{}')||{}}catch{}
+ const count=i=>Number(counts[path(i)])||0
+ const top=listing.filter(i=>count(i)>=2).sort((a,b)=>count(b)-count(a)).slice(0,3)
+ return [...new Set([...top,...highlights])].slice(0,6)
+}
 function render(){
  const query=compact(q.value)
+ const picks=preferred()
  const initial=!cat&&!only&&!query&&!expanded
- $('#title').textContent=initial?'Ferramentas em destaque':only?'Seus favoritos':query?'Resultados da busca':cat?cats[cat]:'Todas as ferramentas'
+ $('#title').textContent=initial?(picks.some((v,i)=>v!==highlights[i])?'Destaques para você':'Ferramentas em destaque'):only?'Seus favoritos':query?'Resultados da busca':cat?cats[cat]:'Todas as ferramentas'
  $('#fav').className=only?'liked':''
  $('#fav').setAttribute('aria-pressed',only)
  $('#personal').hidden=$('#more4').hidden=!initial
@@ -30,7 +38,7 @@ function render(){
  const matches=$('#matches')
  matches.replaceChildren()
  const found=[]
- for(const i of initial?highlights:listing){
+ for(const i of initial?picks:listing){
   const [c,,n,d]=info(i)
   if((cat===6?!financas.has(i):cat&&cat!=c)||only&&!fav.has(i))continue
   const title=compact(n),alias=compact(aliases[i]||'')
@@ -79,6 +87,33 @@ function render(){
 }
 if(grid){
  const menu=$('nav details')
+ const personal=$('#personal')
+ $('#filters').after(personal)
+ const shortcuts=document.createElement('details')
+ shortcuts.id='shortcuts'
+ shortcuts.innerHTML='<summary>Meu acesso rápido</summary>'
+ personal.before(shortcuts)
+ shortcuts.append(personal)
+ const sync=()=>{shortcuts.hidden=personal.hidden||!personal.querySelector('a')}
+ new MutationObserver(sync).observe(personal,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
+ sync()
+ window.addEventListener('storage',e=>{
+  if(e.key==='fav'||!e.key){
+   fav.clear()
+   try{for(const i of JSON.parse(localStorage.fav||'[]'))if(listing.includes(i))fav.add(i)}catch{}
+  }
+  render()
+ })
+ $('#matches').onkeydown=e=>{
+  if(!['ArrowUp','ArrowDown'].includes(e.key))return
+  e.preventDefault()
+  const next=e.key==='ArrowUp'?e.target.previousElementSibling:e.target.nextElementSibling
+  if(next)next.focus()
+  else if(e.key==='ArrowUp')q.focus()
+ }
+ q.setAttribute('aria-label','Buscar por ferramenta ou tarefa')
+ q.placeholder='O que você quer fazer?'
+
  menu.querySelector('summary').setAttribute('aria-label','Ferramentas')
  function show(category=0,favorites=false,full=false){
   cat=category;only=favorites;expanded=full;q.value=''
@@ -120,6 +155,7 @@ if(grid){
    else link.focus()
   }
  }
+ window.addEventListener('resolveja:limpar',render)
  window.addEventListener('pageshow',render)
 }
 function theme(){document.body.className=localStorage.theme||'';$('#theme').innerHTML='<i data-lucide="'+(document.body.className?'sun':'moon')+'"></i>';draw()}

@@ -82,17 +82,30 @@ export function equipes(columns,montar,limit){
 #rjeq h1{font-size:21px}
 #rjeq .rule select{font-size:15px}
 }
+#rjeq .sheet button{display:block;width:100%;height:100%;padding:2px 0;border:0;background:transparent;color:inherit;font-weight:500;min-height:40px}
+#rjeq .sheet button:hover,#rjeq .sheet button:focus-visible{background:var(--soft);color:var(--p);outline:2px solid var(--p);outline-offset:-2px}
+#rjeq .sheet .editable{padding:0}
+#rjeq #modelPanel,#rjeq .monthly{margin:10px 0}
+#rjeq .monthly .row{padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#rjeq #askModel,#rjeq #modelInfo{overflow-wrap:anywhere}
+#rjeq #modelPanel .fields{margin:8px 0}
+#rjeq .rule{height:auto}
 </style>
 
 <div style="padding:18px 3%">
 <div class="row"><div><h1>Escala por equipe</h1><small>Planejamento mensal</small></div><label>Mês da escala<input type="month" id="period" min="2024-01" max="2100-12"></label></div>
 <details style="margin-top:12px"><summary>Feriados do mês e datas locais</summary><div id="national"></div><label>Feriados locais · dias separados por vírgula<input id="localDays" placeholder="Ex. 10, 23"></label></details>
-<div class="row" style="margin-top:12px;justify-content:flex-start;gap:7px">
-<button class="purple" id="saveModel">Salvar como modelo</button>
-<button id="useModel" hidden>Usar modelo</button>
-<button id="deleteModel" hidden>Excluir modelo</button>
+<details id="modelPanel"><summary>Meus modelos · salvar e importar</summary>
+<div class="fields"><label>Nome do modelo<input id="modelName" maxlength="64" placeholder="Ex. Equipe de atendimento"></label>
+<label id="libraryLabel">Modelos salvos<select id="library"></select></label></div>
+<small>Use outro nome para criar uma cópia. O modelo guarda equipes, pessoas, jornadas e regras. Alterações no calendário e feriados locais valem só para o mês em tela.</small>
+<div class="row" style="margin-top:10px;justify-content:flex-start;gap:7px">
+<button class="primary" id="saveModel">Salvar como modelo</button>
+<button class="purple" id="useModel">Usar modelo</button>
+<button id="importModel">Importar JSON</button><input id="fileModel" type="file" accept=".json,application/json" hidden>
+<button id="exportModel">Exportar JSON</button><button id="deleteModel">Excluir modelo</button>
+</div></details>
 <small role="status" id="modelInfo"></small>
-</div>
 <div id="askModel" hidden class="box" style="margin-top:10px">
 <div class="row"><span id="question"></span><div class="row"><button id="cancelModel">Cancelar</button><button class="primary" id="confirmModel">Confirmar</button></div></div>
 </div>
@@ -103,7 +116,7 @@ export function equipes(columns,montar,limit){
 <div id="message" role="alert"></div>
 </section></div>
 <div class="row actions"><button class="purple" id="one">Gerar desta equipe</button><button class="primary" id="all">Gerar todas as escalas</button></div>
-<div id="tools" hidden><div class="row" style="margin-top:14px"><label>Semana exibida<select id="week"></select></label><div class="row"><button class="purple" id="withTimes">PDF com horários</button><button class="purple" id="noTimes">PDF sem horários</button></div></div><small>PDF do mês para o mural. Confira a cobertura e as normas da categoria antes de publicar.</small><div role="status" id="pdfStatus"></div></div>
+<div id="tools" hidden><div class="row" style="margin-top:14px"><label>Semana exibida<select id="week"></select></label><div class="row"><button id="nextMonth">Próximo mês</button><button class="purple" id="withTimes">PDF com horários</button><button class="purple" id="noTimes">PDF sem horários</button></div></div><small>Toque em um dia aberto para alternar entre trabalho e folga. Baixe o PDF antes de mudar as configurações, pois isso limpa as edições. Gere todas as equipes para conferir horários de pessoas com o mesmo nome. Confira a cobertura e as normas da categoria antes de publicar.</small><div role="status" id="pdfStatus"></div></div>
 <div id="results" aria-live="polite"></div>
 </div>
 </div>`
@@ -131,7 +144,7 @@ const select=(opts,val,key)=>'<select required data-key="'+key+'">'+opts.map(([v
 function groups(){
  q('#count').textContent=teams.length
  q('#groups').innerHTML=teams.map((t,i)=>'<button aria-pressed="'+(active===i)+'">'+esc(t.name.trim()||'Nova equipe')+'<small>'+names(t).length+' pessoas · '+(t.rules.includes('')?'Definir folgas':t.hours+'h semanais')+'</small></button>').join('')
- Array.from(q('#groups').children).forEach((b,i)=>b.onclick=()=>{active=i;all=false;render()})
+ Array.from(q('#groups').children).forEach((b,i)=>b.onclick=()=>{active=i;groups();editor();if(!models.length)preview()})
 }
 function editor(){
  const t=teams[active]
@@ -154,7 +167,7 @@ function editor(){
  if(!tab&&teams.length>1){
  const remove=document.createElement('button')
  remove.textContent='Remover equipe'
- remove.onclick=()=>{const target=t;confirmChange('Remover a equipe selecionada?',()=>{const i=teams.indexOf(target);if(i>=0)teams.splice(i,1);active=0;all=false;render();info()})}
+ remove.onclick=()=>{const target=t;confirmChange('Remover a equipe '+(t.name||'sem nome')+'?',()=>{const i=teams.indexOf(target);if(i>=0)teams.splice(i,1);active=0;all=false;render();info()})}
  q('#editor').append(remove)
  }
  q('#editor').querySelectorAll('[data-key]').forEach(el=>el.oninput=()=>{
@@ -183,14 +196,9 @@ function build(t){
  const m=montar(v,names(t))
  preparar(m,v,new Map(),null)
  m.turnos.length=1
- m.lista.forEach((d,i)=>{
-  d.cover=m.pessoas.filter(p=>p.dias[i]===0).length
-  d.gap=d.aberto&&d.cover<Math.max(t.min,d.todos?m.pessoas.length:0)
- })
- m.alertas=m.lista.some(d=>d.gap)
  return m
 }
-function sheet(m){
+function sheet(m,mi){
  const w=m.semanas[week.selectedIndex],tr=m.turnos[0],fmt=n=>pad(Math.floor(n/60))+':'+pad(n%60)
  const cell=(v,c='')=>'<div class="'+c+'">'+v+'</div>'
  const dual=(a,b)=>'<span class="wide">'+a+'</span><span class="compact">'+b+'</span>'
@@ -199,16 +207,76 @@ function sheet(m){
  for(const p of m.pessoas){
   let mins=0
   grid+=cell(esc(p.nome),'nm')+cols((d,k)=>{
-   if(p.dias[k]!==0)return cell(d.feriado&&!d.aberto?dual('Folga<br>feriado','H'):dual('Folga','F'),'rest')
-   mins+=m.dia
-   return cell(dual(fmt(tr.ini)+'<br>'+fmt(tr.fim),'T'))
+   if(!d.aberto)return cell(d.feriado?dual('Folga<br>feriado','H'):dual('Folga','F'),'rest')
+   const on=p.dias[k]===0
+   if(on)mins+=m.dia
+   const label=esc(p.nome)+' · dia '+(k+1)+(on?' · Marcar folga':' · Marcar trabalho')
+   return cell('<button data-shift="'+mi+'-'+m.pessoas.indexOf(p)+'-'+k+'" aria-label="'+label+'">'+(on?dual(fmt(tr.ini)+'<br>'+fmt(tr.fim),'T'):dual('Folga','F'))+'</button>',on?'editable':'editable rest')
   })+cell(fmt(mins),'tot')
  }
  grid+=cell('Em serviço','nm tot')+cols(d=>cell(d.aberto?d.cover:'–',d.gap?'missing':'tot'))+cell('','tot')
  const gaps=m.lista.flatMap((d,i)=>d.gap?[i+1]:[])
- return '<section class="week box"><div class="row"><h2>'+esc(m.setor)+'</h2><span class="pill '+(gaps.length?'flag':'good')+'">'+m.pessoas.length+' pessoas</span></div><small>'+esc(tr.label)+' · Mínimo de '+m.min[0]+'</small><div class="sheet">'+grid+'</div><small><span class="compact">T = Trabalho · F = Folga · H = Feriado livre · </span>* Feriado</small>'+(gaps.length?'<div class="hint flag">Cobertura insuficiente nos dias '+gaps.join(', ')+'. Revise antes de publicar.</div>':'')+'</section>'
+ return '<section class="week box"><div class="row"><h2>'+esc(m.setor)+'</h2><span class="pill '+(m.alertas?'flag':'good')+'">'+m.pessoas.length+' pessoas</span></div><small>'+esc(tr.label)+' · Mínimo de '+m.min[0]+'</small><div class="sheet">'+grid+'</div><small><span class="compact">T = Trabalho · F = Folga · H = Feriado livre · </span>* Feriado</small>'+(gaps.length?'<div class="hint flag">Cobertura insuficiente nos dias '+gaps.join(', ')+'. Revise antes de publicar.</div>':'')+summary(m)+'</section>'
 }
-function show(){q('#results').innerHTML=models.map(sheet).join('')}
+function review(){
+ const roster=new Map()
+ for(const m of models){
+  m.issues=new Set()
+  m.lista.forEach((d,i)=>{
+   d.cover=m.pessoas.filter(p=>p.dias[i]===0).length
+   d.gap=d.aberto&&d.cover<Math.max(m.min[0],d.todos?m.pessoas.length:0)
+  })
+  for(const p of m.pessoas){
+   const person=p.nome.trim().toLowerCase().replace(/\s+/g,' ')
+   if(!roster.has(person))roster.set(person,[])
+   const shifts=roster.get(person)
+   p.dias.forEach((v,k)=>{
+    if(v===0)shifts.push({m,k,name:p.nome,start:k*1440+m.turnos[0].ini,end:k*1440+m.turnos[0].fim})
+   })
+   for(const w of m.semanas){
+    if(w.ids.filter(k=>p.dias[k]===0).length>5-w.ids.filter(k=>m.lista[k]?.extra).length)m.issues.add(p.nome+' · limite semanal excedido na semana de '+w.datas[0])
+   }
+  }
+ }
+ for(const shifts of roster.values()){
+  shifts.sort((a,b)=>a.start-b.start)
+  let run=0
+  shifts.forEach((s,i)=>{
+   const prev=shifts[i-1]
+   if(prev&&s.start-prev.end<660){
+    const msg=s.name+' · '+(s.start<prev.end?'horários sobrepostos':'descanso inferior a 11h')+' no dia '+(s.k+1)
+    s.m.issues.add(msg);prev.m.issues.add(msg)
+   }
+   run=!prev||prev.k+1<s.k?1:run+Number(prev.k!==s.k)
+   if(run===6)s.m.issues.add(s.name+' · seis dias seguidos até o dia '+(s.k+1))
+  })
+ }
+ for(const m of models)m.alertas=m.issues.size>0||m.lista.some(d=>d.gap)
+}
+function summary(m){
+ return '<details class="monthly"><summary>Horas por colaborador no mês</summary>'+m.pessoas.map(p=>{
+  const count=p.dias.filter(v=>v===0).length,n=count*m.dia
+  return '<div class="row"><span>'+esc(p.nome)+'</span><strong>'+count+' dias · '+Math.floor(n/60)+'h'+pad(n%60)+'</strong></div>'
+ }).join('')+'</details>'+[...m.issues].map(msg=>'<div class="hint flag">'+esc(msg)+'</div>').join('')
+}
+function show(){
+ review()
+ const opened=[...q('#results').querySelectorAll('.monthly')].map(d=>d.open)
+ q('#results').innerHTML=models.map(sheet).join('')
+ q('#results').querySelectorAll('.monthly').forEach((d,i)=>d.open=!!opened[i])
+}
+q('#results').onclick=e=>{
+ const b=e.target.closest('[data-shift]')
+ if(!b)return
+ const [mi,pi,k]=b.dataset.shift.split('-').map(Number)
+ const m=models[mi],p=m.pessoas[pi]
+ if(!m.lista[k].aberto)return
+ m.edited=true
+ p.dias[k]=p.dias[k]===0?2:0
+ show()
+ q('[data-shift="'+b.dataset.shift+'"]').focus({preventScroll:true})
+}
+
 week.onchange=show
 function touched(){return tab!==0||teams[active].people.trim()||teams[active].name.trim()}
 function preview(generated=false){
@@ -226,6 +294,7 @@ function preview(generated=false){
   week.selectedIndex=Math.max(0,Math.min(pos,week.length-1))
   q('#tools').hidden=false
   show()
+  window.dispatchEvent(new Event('resolveja:uso'))
  }catch(e){q('#message').textContent=e.message}
 }
 async function download(horarios){
@@ -262,43 +331,119 @@ function generate(every){
  if(i>=0&&problem(teams[i])){active=i;tab=problem(teams[i])[0];all=false;render();preview(true);q('#editor').querySelector('input,textarea,select')?.focus();return}
  all=every;preview(true)
 }
-q('#one').onclick=()=>generate(false)
-q('#all').onclick=()=>generate(true)
+function regenerate(every){
+ if(models.some(m=>m.edited))confirmChange('Gerar novamente vai descartar as edições manuais. Continuar?',()=>generate(every))
+ else generate(every)
+}
+q('#one').onclick=()=>regenerate(false)
+q('#all').onclick=()=>regenerate(true)
 period.onchange=()=>{month();all=false;render();info()}; local.oninput=()=>preview()
-const key='resolveja.5x2.equipes.v1'
-let saved=null,temporary=false
+const key='resolveja.5x2.equipes.v2',oldKey='resolveja.5x2.equipes.v1'
+const picker=q('#library'),title=q('#modelName')
+let library=[],temporary=false
+function clean(item){
+ if(!item||typeof item.name!=='string'||!item.name.trim()||item.name.length>64||!Array.isArray(item.teams)||!item.teams.length||item.teams.length>100)throw Error()
+ const seen=new Set()
+ const list=item.teams.map(t=>{
+  const ok=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max
+  if(typeof t.name!=='string'||!t.name.trim()||t.name.length>48||seen.has(t.name.trim().toLowerCase())||
+   typeof t.people!=='string'||!names(t).length||names(t).length>100||new Set(names(t)).size!==names(t).length||
+   typeof t.start!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t.start)||!ok(t.hours,1,42)||!ok(t.min,1,100)||!ok(t.pause,t.hours>30?60:t.hours>20?15:0,120)||
+   end(t)>1320||Number(t.start.slice(0,2))<5||typeof t.pair!=='boolean'||!Array.isArray(t.rules)||t.rules.length!==3||
+   !t.rules.every(x=>['rod','off','work'].includes(x))||t.pair&&t.rules.slice(0,2).some(x=>x!=='off')||
+   !['extra','incl',''].includes(t.holiday)||t.rules[2]==='off'&&(!t.holiday||t.rules.every(x=>x==='off')&&t.holiday==='incl'))throw Error()
+  seen.add(t.name.trim().toLowerCase())
+  return Object.fromEntries(Object.keys({...fresh(),pair:false}).map(k=>[k,structuredClone(t[k])]))
+ })
+ return {name:item.name.trim(),teams:list}
+}
 try{
- const data=JSON.parse(localStorage.getItem(key))
- if(Array.isArray(data)&&data.length&&data.every(t=>typeof t.name==='string'&&typeof t.people==='string'&&/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(t.start)&&Array.isArray(t.rules)&&t.rules.length===3&&t.rules.every(r=>['work','off','rod'].includes(r))&&[t.hours,t.pause,t.min].every(Number.isInteger)))saved=data
-}catch{}
+ const raw=localStorage.getItem(key)
+ if(raw)library=JSON.parse(raw).map(clean)
+ else if(localStorage.getItem(oldKey))library=[clean({name:'Meu modelo',teams:JSON.parse(localStorage.getItem(oldKey))})]
+}catch{temporary=true}
 function info(note=''){
- q('#useModel').hidden=q('#deleteModel').hidden=!saved
  q('#askModel').hidden=true
- q('#modelInfo').textContent=[note,saved?(temporary?'Disponível só nesta sessão':'Modelo neste navegador')+' · '+saved.length+' equipes · '+saved.reduce((n,t)=>n+names(t).length,0)+' pessoas':''].filter(Boolean).join(' · ')
+ q('#modelInfo').textContent=[note,temporary?'Alterações disponíveis apenas nesta sessão.':'',library.length?library.length+(library.length===1?' modelo neste navegador':' modelos neste navegador'):''].filter(Boolean).join(' · ')
+}
+function refresh(index=0){
+ picker.replaceChildren(...library.map(m=>new Option(m.name)))
+ picker.selectedIndex=library.length?index:-1
+ for(const id of ['#libraryLabel','#useModel','#deleteModel','#exportModel'])q(id).hidden=!library.length
+ title.value=library[index]?.name||''
 }
 function confirmChange(message,action){
  q('#question').textContent=message
  q('#askModel').hidden=false
  q('#confirmModel').onclick=()=>{info();action()}
- q('#cancelModel').focus()
+ q('#cancelModel').focus();q('#askModel').scrollIntoView({block:'nearest'})
 }
 q('#cancelModel').onclick=()=>info()
-function save(){
- if(teams.some(t=>problem(t))){generate(true);info('Revise a equipe indicada antes de salvar.');return}
- try{teams.forEach(build)}catch(e){info(e.message);return}
- saved=structuredClone(teams)
- try{localStorage.setItem(key,JSON.stringify(saved));temporary=false}catch{temporary=true}
- info(temporary?'Armazenamento bloqueado.':'Modelo salvo')
+function persist(index,message){
+ try{
+  if(!temporary){
+   localStorage.setItem(key,JSON.stringify(library))
+   localStorage.removeItem(oldKey)
+  }
+ }catch{temporary=true}
+ refresh(index);info(message)
 }
-q('#saveModel').onclick=()=>confirmChange(saved?'Substituir o modelo salvo pelas configurações atuais?':'Guardar equipes, nomes, jornadas e regras para outro mês?',save)
-q('#useModel').onclick=()=>confirmChange('Substituir as equipes atuais e gerar o mês selecionado?',()=>{
- teams.splice(0,teams.length,...structuredClone(saved))
- active=Math.min(active,teams.length-1);all=false;render();generate(true);info('Modelo aplicado')
-})
-q('#deleteModel').onclick=()=>confirmChange('Excluir o modelo e manter a escala em tela?',()=>{
- try{localStorage.removeItem(key)}catch{if(!temporary){info('Não foi possível excluir.');return}}
- saved=null;info('Modelo excluído')
-})
-info()
-render()
+function store(item){
+ const i=library.findIndex(x=>x.name.toLowerCase()===item.name.toLowerCase())
+ const save=()=>{
+  if(i<0)library.unshift(item)
+  else library[i]=item
+  persist(Math.max(i,0),'Modelo salvo')
+ }
+ if(i>=0)confirmChange('Substituir o modelo “'+library[i].name+'”?',save)
+ else save()
+}
+picker.onchange=()=>{title.value=library[picker.selectedIndex].name;info()}
+q('#saveModel').onclick=()=>{
+ if(!title.value.trim()){title.focus();info('Dê um nome ao modelo.');return}
+ if(teams.some(t=>problem(t))){generate(true);info('Revise a equipe indicada.');return}
+ try{teams.forEach(build)}catch(e){info(e.message);return}
+ try{store(clean({name:title.value,teams}))}catch{info('Confira os dados e o limite de 100 equipes.')}
+}
+q('#useModel').onclick=()=>{
+ const item=library[picker.selectedIndex]
+ confirmChange('Substituir as equipes e gerar o mês com “'+item.name+'”?',()=>{
+  teams.splice(0,teams.length,...structuredClone(item.teams))
+  active=0;tab=0;all=false;render();generate(true);info('Modelo aplicado')
+ })
+}
+q('#deleteModel').onclick=()=>{
+ const item=library[picker.selectedIndex]
+ confirmChange('Excluir “'+item.name+'” e manter a escala em tela?',()=>{
+  library=library.filter(x=>x!==item);persist(0,'Modelo removido')
+ })
+}
+q('#exportModel').onclick=()=>{
+ const item=library[picker.selectedIndex],a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,model:item})],{type:'application/json'}))
+ a.download='ResolveJa-'+item.name.replace(/[^a-zA-Z0-9_-]+/g,'-')+'.json'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ info('Arquivo com nomes e configurações. Guarde em local seguro.')
+}
+q('#importModel').onclick=()=>q('#fileModel').click()
+q('#fileModel').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value=''
+ try{
+  if(file.size>5000000)throw Error()
+  const data=JSON.parse(await file.text())
+  if(data.version!==1)throw Error()
+  store(clean(data.model))
+ }catch{info('Arquivo inválido. Selecione um modelo JSON do ResolveJá de até 5 MB.')}
+}
+q('#nextMonth').onclick=()=>{
+ if(!period.value||!period.validity.valid||period.value==='2100-12'){info('Revise o mês selecionado.');return}
+ const [y,m]=period.value.split('-').map(Number)
+ const every=all
+ confirmChange('Copiar configurações para o próximo mês? Os plantões serão recalculados. Baixe o PDF atual antes de continuar.',()=>{
+  period.value=new Date(Date.UTC(y,m,1)).toISOString().slice(0,7)
+  month();render();generate(every);info('Confira os feriados locais do novo mês.')
+ })
+}
+refresh();info();render()
 }

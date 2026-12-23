@@ -50,14 +50,19 @@
    const a=document.createElement('a')
    a.href=item.path;a.textContent=item.title;recent.append(a)
   }
-  recent.append(button('Limpar histórico',()=>{localStorage.removeItem('recentes');localStorage.removeItem('frequencia');render()}))
+  recent.append(button('Limpar histórico',()=>{localStorage.removeItem('recentes');localStorage.removeItem('frequencia');render();window.dispatchEvent(new Event('resolveja:limpar'))}))
  }
  render()
  window.addEventListener('pageshow',render)
  window.addEventListener('storage',render)
  let track=()=>{}
  window.addEventListener('resolveja:uso',()=>{
-  const title=document.querySelector('h1').textContent.trim()
+  const title=(document.querySelector('h1#name')||document.querySelector('h1'))?.textContent.trim()||document.title
+  try{
+   const counts=JSON.parse(localStorage.frequencia||'{}')||{}
+   counts[path]=(Number(counts[path])||0)+1
+   localStorage.frequencia=JSON.stringify(counts)
+  }catch{}
   try{localStorage.recentes=JSON.stringify([{title,path},...get().filter(x=>x.path!==path)].slice(0,5))}catch{}
   track('event','uso_ferramenta',{ferramenta:path})
  })

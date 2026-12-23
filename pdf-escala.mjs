@@ -116,7 +116,7 @@ export async function pdfEscala(model,total,tipos,ds,{a3=false,mono=false,semana
    rect(x,y+27,largura,.55,linha)
    texto(feriados.length?'* '+feriados.join('   /   '):'Sem feriado nesta semana do mês',x,y+44,largura,10,bold,roxo)
    texto((horarios?'Entrada – saída.':'A e B indicam os turnos.')+'   O traço indica outro mês.   Horas sem intervalo, apenas nos dias deste mês.',x,y+60,largura,10,normal,sub)
-   texto((model.alertas?'Revisar cobertura   ·   ':'')+'Gerada em '+stamp,x,H-17,largura-120,9,bold,sub)
+   texto((model.alertas?'Revisar escala   ·   ':'')+'Gerada em '+stamp,x,H-17,largura-120,9,bold,sub)
    texto('Página '+pdf.getPageCount()+' de '+blocos.length*semanasPDF.length,R-110,H-17,110,9,bold,sub,1)
   }
  }

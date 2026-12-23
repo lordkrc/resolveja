@@ -222,3 +222,11 @@ body>header nav .atalho50[aria-current]{color:var(--p)}
  #equipe52 footer button{padding:8px}
  #grid article p{margin-right:-21px}
 }
+
+#shortcuts{margin:14px 0 0;border:1px solid var(--line);border-radius:14px;padding:0 16px}
+#shortcuts summary{padding:12px 0;color:var(--p);font-weight:600}
+#shortcuts #personal{margin:0 0 14px}
+#shortcuts .quick{margin:8px 0}
+#shortcuts #personal strong{font-size:16px}
+#shortcuts summary:after{content:'+';margin-left:auto}
+#shortcuts[open] summary:after{content:'−'}
