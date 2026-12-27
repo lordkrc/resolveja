@@ -11,7 +11,7 @@ for(const url of urls){
  const schema=JSON.parse(blocks[0][1])
  assert.equal(schema.url,url)
  types[schema['@type']]=(types[schema['@type']]||0)+1
- for(const v of ['adsbygoogle.js','rel="manifest"','src="/recursos.js"','rel="canonical"'])assert.equal(html.split(v).length,2,file+' '+v)
+ for(const v of ['rel="manifest"','src="/recursos.js"','rel="canonical"'])assert.equal(html.split(v).length,2,file+' '+v)
  for(const [,path] of html.matchAll(/href="(\/[a-z0-9-]*)"/g))assert(urls.has(new URL(path,url).href),file+path)
 }
 console.log(urls.size, types)

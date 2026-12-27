@@ -125,3 +125,32 @@
  filters.hidden=false
  update()
 })()
+
+;(()=>{
+ const demo=document.querySelector('[data-exemplo]')
+ if(demo){
+  demo.hidden=false
+  demo.onclick=()=>{
+   const form=document.querySelector('.panel form')
+   const fields=Array.from(form.querySelectorAll('input,textarea'))
+   const values=JSON.parse(demo.dataset.exemplo)
+   if(!fields.length||fields.length!==values.length)return
+   if(fields.some(el=>el.value!==el.defaultValue)&&!confirm('Substituir os dados preenchidos pelos valores do exemplo?'))return
+   fields.forEach((el,j)=>el.value=values[j])
+   form.requestSubmit()
+  }
+ }
+ const section=document.getElementById('cobertura')
+ if(!section)return
+ const form=section.querySelector('form'),status=section.querySelector('[role=status]')
+ form.onsubmit=e=>e.preventDefault()
+ function update(){
+  if(!form.checkValidity()){status.textContent='Preencha os quatro campos com números inteiros de 0 a 10.000 e pelo menos uma pessoa.';return}
+  const [n,d,s,u]=Array.from(form.elements,el=>el.valueAsNumber)
+  const total=d*5+s+u, min=Math.max(d,s,u,Math.ceil(total/5))
+  const gap=Math.max(0,total-5*n,5*Math.max(0,d-n)+Math.max(0,s-n)+Math.max(0,u-n))
+  status.textContent='Demanda de '+total+' jornadas para uma capacidade de '+5*n+'. Mínimo teórico de pessoas na equipe: '+min+'. '+(gap?'Vagas sem cobertura na semana, no mínimo: '+gap+'.':'A capacidade passa na verificação inicial.')
+ }
+ form.oninput=update
+ update()
+})()

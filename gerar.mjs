@@ -1,3 +1,4 @@
+import {caso,cobertura} from './casos.mjs'
 import {directory,sections,structured} from './categorias.mjs'
 import {publicar} from './publicar-guias.mjs'
 import {posts} from './tutoriais.mjs'
@@ -71,11 +72,11 @@ ${i===58?'<link rel="modulepreload" href="/escala.mjs">':i>=59?'<link rel="modul
 <form></form><noscript>Ative o JavaScript para usar esta ferramenta.</noscript><output aria-live="polite"></output>
 ${[20,21].includes(i)?'<a class="extra" href="/sorteio">Abrir sorteio completo →</a>':''}
 <small><i data-lucide="lock-keyhole"></i>Processamento no seu navegador</small></div>
-<div class="lesson">${i===58?'<h2>Regras consideradas</h2><p>Na transição, 42 horas em cinco dias equivalem a 8h24 por jornada. A ampliação além de 8 horas depende de convenção ou acordo coletivo. O simulador oferece até 42 horas de dezembro de 2026 a novembro de 2027 e usa 40 horas como limite conservador em dezembro de 2027 inteiro. As duas folgas são consecutivas, preferencialmente incluindo o domingo. O descanso entre jornadas deve ser de pelo menos 11 horas.</p><p>Acima de 4 e até 6 horas de trabalho, reserve ao menos 15 minutos. Acima de 6 horas, o modelo exige 1 hora. O intervalo deve ocorrer durante o expediente e fica fora da carga trabalhada.</p><p>A simulação não valida normas coletivas nem abrange trabalho noturno urbano após 22h ou regimes especiais. Confira também as semanas que atravessam dois meses. <a href="https://www2.camara.leg.br/legin/fed/emecon/2026/emendaconstitucional-141-16-outubro-2026-800062-publicacaooriginal-181622-pl.html">Consulte a transição na EC 141, arts. 6º e 7º</a>.</p>':''}<details><summary>Como usar esta ferramenta</summary><p>${how}</p>${reference?'<p><a href="'+reference[0]+'">'+reference[1]+' ↗</a></p>':''}<div class="example"><b>Exemplo</b><p>${example}</p></div>
+<div class="lesson">${i===58?"":caso(i)}${i===58?'<h2>Regras consideradas</h2><p>O simulador admite até 42 horas semanais de dezembro de 2026 a novembro de 2027 e até 40 nos demais meses. São limites do modelo. Dividir 42 horas em cinco jornadas resulta em 8h24 por dia. Confira com o responsável pela jornada se a compensação está prevista para sua equipe. As duas folgas são consecutivas, preferencialmente incluindo o domingo. O descanso entre jornadas deve ser de pelo menos 11 horas.</p><p>Acima de 4 e até 6 horas de trabalho, reserve ao menos 15 minutos. Acima de 6 horas, o modelo exige 1 hora. O intervalo deve ocorrer durante o expediente e fica fora da carga trabalhada.</p><p>A simulação não valida normas coletivas nem abrange trabalho noturno urbano após 22h ou regimes especiais. Confira também as semanas que atravessam dois meses.</p>':''}<details open><summary>Como usar esta ferramenta</summary><p>${how}</p>${reference?'<p><a href="'+reference[0]+'">'+reference[1]+' ↗</a></p>':''}<div class="example"><b>Exemplo</b><p>${example}</p></div>
 ${i===34?'<p>Tabelas oficiais de 2026 · <a href="https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal">INSS</a> e <a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026">Receita Federal</a></p>':''}</details><h2>Perguntas frequentes</h2><details><summary>${question}</summary><p>${answer}</p></details>
 ${post?'<details><summary>'+post[10]+'</summary><p>'+post[11]+'</p></details>':''}
-<details><summary>Como guardar o resultado?</summary><p>${i===59?'Use Baixar extrato para abrir o CSV em uma planilha.':i>=60?'Use Baixar agenda e importe o arquivo ICS no calendário de sua preferência. Ele contém os turnos iniciados no mês escolhido, em horário local.':[1,2,3,6,7,8,9,10,11,12,13,38,39,40,43,44,45,47,49,58].includes(i)?'Clique em Baixar abaixo da prévia ou do formulário. Abra a cópia na pasta de downloads e confira o arquivo antes de fechar a aba.':'Use Copiar resultado e cole o texto onde deseja guardá-lo. Se o navegador bloquear a cópia, selecione o resultado manualmente.'}</p></details></div></div>
-${post?'<div class="quick"><a href="/'+post[1]+'">Guia · '+post[2]+' →</a></div>':''}${ad}<div class="more"><h2>Ferramentas relacionadas</h2><div class="row">${related.map(link).join('')}</div></div></main>
+</div></div>
+${i===58?caso(i)+cobertura:""}${post?'<div class="quick"><a href="/'+post[1]+'">Guia · '+post[2]+' →</a></div>':''}${ad}<div class="more"><h2>Ferramentas relacionadas</h2><div class="row">${related.map(link).join('')}</div></div></main>
 ${footer}<script src="/app.js"></script></body></html>`)
 })
 publicar({host,write,css,logo,footer,link})
@@ -87,6 +88,7 @@ console.log(urls.length,'URLs no sitemap')
 // Apenas páginas do sitemap. O arquivo de propriedade do Search Console permanece intacto.
 const publisher='7847850829955790'
 const tag='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-'+publisher+'" crossorigin="anonymous"></script>'
+const artigos=new Set(posts.map(p=>p[1]+'.html'))
 for(const url of urls){
  const name=(new URL(url).pathname.slice(1)||'index')+'.html'
  let html=read('dist/'+name).replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-\d+" crossorigin="anonymous"><\/script>\s*/g,'')
@@ -98,6 +100,8 @@ for(const url of urls){
  html=html.replace(/href="\/?(index|sorteio|sobre|contato|privacidade|termos)\.html"/g,(_,key)=>'href="/'+(key==='index'?'':key)+'"')
   .replace('src:url(font.woff2)}','src:url(font.woff2);font-display:swap}')
  if(html.includes('url(font.woff2)')&&!html.includes('as="font"'))html=html.replace('<style>','<link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin><style>')
- write(name,structured(html,url,host).replace('</head>',tag+'\n</head>'))
+ html=html.replace(/<meta name="google-adsense-account" content="ca-pub-\d+">\s*/g,'')
+ const ads=artigos.has(name)?tag:name==='index.html'?'<meta name="google-adsense-account" content="ca-pub-'+publisher+'">':''
+ write(name,structured(html,url,host).replace(/\s*<\/head>/,(ads?ads+'\n':'')+'</head>'))
 }
 write('ads.txt','google.com, pub-'+publisher+', DIRECT, f08c47fec0942fa0\n')

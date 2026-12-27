@@ -238,3 +238,13 @@ body>header nav .atalho50[aria-current]{color:var(--p)}
 .postList a[hidden]{display:none}
 .reading .guideLink{overflow-wrap:anywhere}
 @media(max-width:640px){#guideSearch:not([hidden]){grid-template-columns:minmax(0,1fr) auto;gap:10px}#guideSearch label:first-child{grid-column:1/-1}}
+
+.caso{margin:20px 0;padding:18px;border:1px solid var(--line);border-radius:16px;line-height:1.5}
+.caso h2{font-size:1.2rem;margin:0 0 8px;line-height:1.25}
+.caso p{margin:8px 0 12px}
+.caso button{color:var(--p);font:inherit;font-weight:600;border:1px solid currentColor;border-radius:12px;padding:10px 14px}
+.caso button[hidden]{display:none}
+#cobertura form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+#cobertura label{font-size:15px;display:grid;gap:6px}
+#cobertura input{width:100%;min-width:0;border:1px solid var(--line);padding:10px;border-radius:9px;background:var(--bg);color:inherit;font:inherit}
+#cobertura [role=status]{font-weight:600;color:var(--p)}

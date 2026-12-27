@@ -1,3 +1,4 @@
+import {cobertura} from './casos.mjs'
 import {dicas} from './guias58.mjs'
 import {categories} from './categorias.mjs'
 import {posts} from './tutoriais.mjs'
@@ -19,6 +20,6 @@ export function publicar({host,write,css,logo,footer,link}){
  const blocks=[[h1,p1],[h2,p2],[h3,p3]]
  if(dicas[i])blocks.push(dicas[i])
  blocks.push([q,a])
- page(key,title,desc,`<a class="goTool" href="/${slug(i)}">Abrir ${data[i][2]} →</a>${blocks.map(([h,p])=>'<h2>'+h+'</h2><p>'+p+'</p>').join('')}${url?'<p>Referência · <a href="'+url+'">'+source+'</a></p>':''}<h2>Ferramentas relacionadas</h2><div class="quick">${[i,...related].map(link).join('')}</div>${more}`)
+ page(key,title,desc,`<a class="goTool" href="/${slug(i)}">Abrir ${data[i][2]} →</a>${blocks.map(([h,p],j)=>'<h2>'+h+'</h2><p>'+p+'</p>'+(i===58&&j===1?cobertura:'')).join('')}${url?'<p>Referência · <a href="'+url+'">'+source+'</a></p>':''}<h2>Ferramentas relacionadas</h2><div class="quick">${[i,...related].map(link).join('')}</div>${more}`)
  }
 }
