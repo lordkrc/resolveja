@@ -88,6 +88,11 @@ console.log(urls.length,'URLs no sitemap')
 // Apenas páginas do sitemap. O arquivo de propriedade do Search Console permanece intacto.
 const publisher='7847850829955790'
 const tag='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-'+publisher+'" crossorigin="anonymous"></script>'
+const blocoArtigo=`<aside aria-label="Publicidade" style="margin:40px auto 24px;text-align:center;font-size:12px">
+<span>Publicidade</span>
+<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-${publisher}" data-ad-slot="8666114884" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</aside>`
 const artigos=new Set(posts.map(p=>p[1]+'.html'))
 for(const url of urls){
  const name=(new URL(url).pathname.slice(1)||'index')+'.html'
@@ -101,6 +106,7 @@ for(const url of urls){
   .replace('src:url(font.woff2)}','src:url(font.woff2);font-display:swap}')
  if(html.includes('url(font.woff2)')&&!html.includes('as="font"'))html=html.replace('<style>','<link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin><style>')
  html=html.replace(/<meta name="google-adsense-account" content="ca-pub-\d+">\s*/g,'')
+ if(artigos.has(name)&&!html.includes('data-ad-slot="8666114884"'))html=html.replace('</main>',blocoArtigo+'</main>')
  const ads=artigos.has(name)?tag:name==='index.html'?'<meta name="google-adsense-account" content="ca-pub-'+publisher+'">':''
  write(name,structured(html,url,host).replace(/\s*<\/head>/,(ads?ads+'\n':'')+'</head>'))
 }

@@ -15,6 +15,7 @@ try{
  for(const f of readdirSync('dist').filter(n=>n.endsWith('.html'))){
   const html=readFileSync('dist/'+f,'utf8')
   assert.equal(html.includes('adsbygoogle.js'),posts.some(x=>x[1]+'.html'===f),f)
+  assert.equal((html.match(/data-ad-slot="8666114884"/g)||[]).length,posts.some(x=>x[1]+'.html'===f)?1:0,f)
   if(f==='index.html')assert.equal(html.match(/google-adsense-account/g)?.length,1)
   if(!html.includes('data-exemplo')&&!html.includes('id="cobertura"'))continue
   await p.goto(base+f.slice(0,-5))
