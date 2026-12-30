@@ -1,12 +1,13 @@
+import {glyph} from './icones.mjs'
 import {cobertura} from './casos.mjs'
 import {dicas} from './guias58.mjs'
 import {categories} from './categorias.mjs'
 import {posts} from './tutoriais.mjs'
 import {data,slug} from './catalogo.mjs'
 export function publicar({host,write,css,logo,footer,link}){
- const topics=['Trabalho e renda','PDF e documentos','Imagens e texto','Finanças e cálculos','Utilidades']
- const topic=i=>[34,35,36,46,50,51,58,59,60,61].includes(i)?0:[39,10,12].includes(i)?1:[2,6,17].includes(i)?2:[53,55,25,31,32,48].includes(i)?3:4
- const cards=posts.map(([i,key,title])=>`<a data-topic="${topic(i)}" href="/${key}"><small>${data[i][2]}</small><strong>${title}&nbsp;→</strong></a>`).join('')
+ const topics=['Trabalho e RH','PDF e documentos','Imagens','Finanças e cálculos','Utilidades']
+ const topic=i=>[34,35,36,46,50,51,58,59,60,61].includes(i)?0:[39,10,12].includes(i)?1:[2,6].includes(i)?2:[53,55,25,31,32,48].includes(i)?3:4
+ const cards=posts.map(([i,key,title])=>`<a data-topic="${topic(i)}" href="/${key}">${glyph(data[i][1])}<small>${data[i][2]}</small><strong>${title}&nbsp;→</strong></a>`).join('')
  const filters=`<div id="guideSearch" hidden><label>Buscar nos tutoriais<input type="search" placeholder="Ex. folgas, Wi-Fi, PDF" autocomplete="off"></label><label>Assunto<select><option value="">Todos os assuntos</option>${topics.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')}</select></label><button type="button">Limpar</button></div><p role="status" id="guideCount"></p>`
  function page(key,title,desc,body){
  write(key+'.html',`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${key.startsWith("categoria-")?"Ferramentas online de "+title:key==="tutoriais"?"Tutoriais de ferramentas online":title} | ResolveJá</title><meta name="description" content="${desc}"><link rel="canonical" href="${host}/${key}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${host}/${key}"><meta property="og:type" content="${posts.some(p=>p[1]===key)?'article':'website'}"><link rel="icon" href="/favicon.svg">${css}</head><body><script>document.body.className=localStorage.theme||''</script><header><nav>${logo}<a href="/">Ferramentas</a></nav></header><main class="reading"><a href="${(key==='tutoriais'||key.startsWith('categoria-'))?'/':'/tutoriais'}">← ${(key==='tutoriais'||key.startsWith('categoria-'))?'Início':'Todos os tutoriais'}</a><h1>${title}</h1><p>${desc}</p>${body}</main>${footer}</body></html>`)

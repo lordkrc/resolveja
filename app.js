@@ -1,14 +1,15 @@
 const moduloEscala='/escala.mjs'
 import {nova} from './novas.mjs'
-import {createIcons, CircleQuestionMark, ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type} from 'lucide'
+import {createIcons} from 'lucide'
+import {icons,glyph} from './icones.mjs'
+import {organizador,folha} from './ferramentas60.mjs'
 import {setupQR} from './qr.mjs'
-const icons={CircleQuestionMark, ArrowDown, ArrowUp, Calculator, CalendarDays, Car, CaseSensitive, ChevronDown, Clock, Contrast, Dice5, Eraser, FileImage, FileMinus, FileOutput, Files, Fuel, Heart, Image, Link, ListFilter, ListOrdered, LockKeyhole, MessageCircleMore, Moon, Percent, Plug, QrCode, RefreshCw, RotateCcw, RotateCw, Scaling, Search, ShieldCheck, ShoppingBasket, Shuffle, Split, Sun, Tag, Tickets, TrendingUp, Type}
-const $=x=>document.querySelector(x), out=$('output'),dlg=$('dialog'),form=$('form'),q=$('#q'),grid=$('#grid'),cats=['Todas','Imagens','PDF','Texto','Utilidades','Calculadoras','Finanças e Trabalho'],fav=new Set(JSON.parse(localStorage.fav||'[]'))
+const $=x=>document.querySelector(x), out=$('output'),dlg=$('dialog'),form=$('form'),q=$('#q'),grid=$('#grid'),fav=new Set(JSON.parse(localStorage.fav||'[]').map(ativo))
 import {trabalho} from './trabalho.mjs'
-import {data,norm,slug,order,financas} from './catalogo.mjs'
+import {data,norm,slug,order,categoryOrder,categoryIcons,cats,antigos,ativo} from './catalogo.mjs'
 const standalone=document.body.dataset.tool
 const draw=()=>createIcons({icons})
-const aliases={59:'credito debito saldo ponto jornada compensacao',60:'12 por 36 12/36 plantao noturno',61:'6 por 1 6/1 folgas',2:'diminuir foto reduzir kb imagem leve comprimir jpg',3:'juntar fotos em pdf jpg para pdf',10:'unir pdf combinar mesclar arquivos',33:'ponto jornada expediente calcular horas',34:'contracheque holerite descontos',58:'escala 5/2 cinco por dois jornada expediente folga plantão serviço',0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',6:'pixels dimensões tamanho',12:'separar dividir pdf',17:'repetidos duplicados',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
+const aliases={59:'credito debito saldo ponto jornada compensacao',60:'12 por 36 12/36 plantao noturno',61:'6 por 1 6/1 folgas',2:'diminuir foto reduzir kb imagem leve comprimir jpg',3:'juntar fotos em pdf jpg para pdf',10:'unir pdf combinar mesclar arquivos',33:'ponto jornada expediente calcular horas',34:'contracheque holerite descontos',58:'escala 5/2 cinco por dois jornada expediente folga plantão serviço',0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',6:'pixels dimensões tamanho',12:'separar dividir pdf',17:'contador de caracteres palavras maiusculas minusculas limpar espacos remover duplicatas ordem alfabetica remover acentos repetidos duplicados ordenar listas',62:'registro de ponto horas folha mensal expediente entrada saida',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
 const compact=s=>norm(s).replaceAll('×','x').replace(/[^a-z0-9%]/g,'')
 let cat=0,only=false
 const highlights=[58,1,2,34,10,'sorteio']
@@ -40,9 +41,9 @@ function render(){
  const found=[]
  for(const i of initial?picks:listing){
   const [c,,n,d]=info(i)
-  if((cat===6?!financas.has(i):cat&&cat!=c)||only&&!fav.has(i))continue
+  if((cat&&cat!=c)||only&&!fav.has(i))continue
   const title=compact(n),alias=compact(aliases[i]||'')
-  const content=compact(n+d+cats[c]+(financas.has(i)?cats[6]:'')+alias)
+  const content=compact(n+d+cats[c]+alias)
   if(query&&!content.includes(query)&&(!words.length||!words.every(w=>content.includes(w))))continue
   const rank=!query?0:title.startsWith(query)?0:title.includes(query)?1:alias.includes(query)?2:3
   found.push({i,rank})
@@ -52,7 +53,7 @@ function render(){
  if(!matches.hidden){
   for(const {i} of found.slice(0,4)){
    const link=document.createElement('a')
-   link.href=path(i);link.textContent=info(i)[2];matches.append(link)
+   link.href=path(i);link.innerHTML=glyph(info(i)[1]);link.append(info(i)[2]);matches.append(link)
   }
  }
  const saved=$('#saved')
@@ -65,15 +66,14 @@ function render(){
    saved.append(label)
   }
   const a=document.createElement('a')
-  a.href=path(i);a.textContent=info(i)[2];saved.append(a)
+  a.href=path(i);a.innerHTML=glyph(info(i)[1]);a.append(info(i)[2]);saved.append(a)
  }
  found.forEach(({i})=>{
  const [c,icon,n,d]=info(i)
  const card=document.createElement('article')
- const color=({1:'7636ec',2:'1975de',34:'008763',10:'e84160',sorteio:'da7300',39:'008a9e'})[i]||['','1975de','e84160','da7300','7636ec','008763','008a9e'][c]
- const short=({58:'Escala de serviço 5×2',1:'Gerador de QR Code',34:'Salário líquido',39:'Currículo em PDF'})[i]||n
+ const short=({58:'Escala de serviço 5×2',59:'Banco de horas',60:'Escala de serviço 12×36',61:'Escala de serviço 6×1',35:'Férias',36:'Rescisão CLT',37:'Décimo terceiro',46:'Horas extras',50:'FGTS',51:'Seguro-desemprego',1:'Gerador de QR Code',34:'Salário líquido',39:'Currículo em PDF'})[i]||n
  const desc=({1:'Crie códigos para links e Wi-Fi.',2:'Reduza o tamanho de uma foto.',34:'Confira o valor após descontos.',10:'Una arquivos em um só PDF.',39:'Monte e baixe seu currículo.'})[i]||d
- card.innerHTML='<a href="'+path(i)+'"><strong style="color:#'+color+'"><i data-lucide="'+icon+'"></i></strong><h3>'+short+'</h3><p>'+desc+'</p></a><button aria-label="Favoritar '+n+'" aria-pressed="'+fav.has(i)+'" class="'+(fav.has(i)?'liked':'')+'"><i data-lucide="heart"></i></button>'
+ card.innerHTML='<a href="'+path(i)+'"><strong data-category="'+c+'"><i data-lucide="'+icon+'"></i></strong><h3>'+short+'</h3><p>'+desc+'</p></a><button aria-label="Favoritar '+n+'" aria-pressed="'+fav.has(i)+'" class="'+(fav.has(i)?'liked':'')+'"><i data-lucide="heart"></i></button>'
  card.lastChild.onclick=()=>{
   const pos=[...grid.children].indexOf(card)
   fav.has(i)?fav.delete(i):fav.add(i)
@@ -86,6 +86,29 @@ function render(){
  draw()
 }
 if(grid){
+ // Manter favoritos, histórico e frequência após a consolidação dos textos.
+ try{
+  localStorage.fav=JSON.stringify([...fav])
+  const key=path(17), old=new Set(Object.values(antigos).map(k=>'/'+k))
+  const freq=JSON.parse(localStorage.frequencia||'{}')
+  for(const url of old)if(freq[url]){
+   freq[key]=Number(freq[key]||0)+Number(freq[url])
+   delete freq[url]
+  }
+  localStorage.frequencia=JSON.stringify(freq)
+  const seen=new Set()
+  localStorage.recentes=JSON.stringify(JSON.parse(localStorage.recentes||'[]')
+   .map(x=>old.has(x.path)?{path:key,title:data[17][2]}:x)
+   .filter(x=>!seen.has(x.path)&&seen.add(x.path)))
+ }catch{}
+
+ const recent=$('#recent')
+ new MutationObserver(()=>{
+  for(const a of recent.querySelectorAll('a:not(:has(svg))')){
+   const i=listing.find(id=>path(id)===a.pathname)
+   if(i!==undefined)a.insertAdjacentHTML('afterbegin',glyph(info(i)[1]))
+  }
+ }).observe(recent,{childList:true})
  const menu=$('nav details')
  const personal=$('#personal')
  $('#filters').after(personal)
@@ -100,7 +123,7 @@ if(grid){
  window.addEventListener('storage',e=>{
   if(e.key==='fav'||!e.key){
    fav.clear()
-   try{for(const i of JSON.parse(localStorage.fav||'[]'))if(listing.includes(i))fav.add(i)}catch{}
+   try{for(const i of JSON.parse(localStorage.fav||'[]'))if(listing.includes(ativo(i)))fav.add(ativo(i))}catch{}
   }
   render()
  })
@@ -121,10 +144,10 @@ if(grid){
   $('#title').focus({preventScroll:true})
   if($('#filters').getBoundingClientRect().top<0)$('#filters').scrollIntoView()
  }
- for(const i of [2,1,6,5,3,4]){
+ for(const i of categoryOrder){
   const b=document.createElement('button')
   b.value=i
-  b.innerHTML='<i data-lucide="'+['','image','files','type','plug','calculator','trending-up'][i]+'"></i>'+(i===6?'Finanças':cats[i])
+  b.innerHTML='<i data-lucide="'+categoryIcons[i]+'"></i>'+cats[i]
   b.onclick=()=>show(cat===i?0:i)
   $('#filters').append(b)
  }
@@ -164,12 +187,17 @@ theme();if(grid)render()
 let url
 function reset(){out.replaceChildren();if(url)URL.revokeObjectURL(url)}
 function openTool(){
+ if(!standalone&&Object.values(antigos).includes(location.hash.slice(1))){
+  location.replace(path(17)+'?modo='+location.hash.slice(1));return
+ }
  let i=data.findIndex((_,j)=>(standalone||location.hash.slice(1))===slug(j))
  if(i<0)return
  if(!standalone){location.replace('/'+slug(i));return}
  reset()
  let [,,n,d,fields]=data[i]
  $('#name').textContent=n;$('#desc').textContent=d
+ if(i===17)return organizador(form,out)
+ if(i===62)return folha(form,out)
  let generateQR
  if(i>=59&&i<=61){
   form.textContent='Carregando…'
@@ -226,7 +254,6 @@ if(i>=34&&i<=37)return trabalho(i,a,b,c,d,e)
 const money=x=>{check(Number.isFinite(x));return x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 if(i==0){let n=a.replace(/\D/g,'');check(/^(55)?[1-9]\d{9,10}$/.test(n),'Informe o DDD e o telefone brasileiro.');return 'https://wa.me/'+(n.length<12?'55':'')+n+(b?'?text='+encodeURIComponent(b):'')}
 if(i==5){let chars='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*';check(Number.isInteger(a)&&a>=8&&a<=128);return [...crypto.getRandomValues(new Uint8Array(a))].map(x=>chars[x%chars.length]).join('')}
-if(i==4)return [...a].length+' caracteres • '+(a.match(/\S+/g)||[]).length+' palavras'
 if(i>=2&&i<=13){
 const {PDFDocument,degrees}=i==3||i>=10 ? await import('./pdf-lib.mjs') : {}
 let pdf=PDFDocument ? await PDFDocument.create() : null
@@ -255,9 +282,9 @@ let pic=await pdf.embedJpg(await (await blob(.94)).arrayBuffer());pdf.addPage([w
 }
 return new Blob([await pdf.save()],{type:'application/pdf'})
 }
-if(i<=20){
+if(i===20){
 let lines=a.split('\n').map(x=>x.trim()).filter(Boolean);check(lines.length)
-return [()=>a.toUpperCase(),()=>a.toLowerCase(),()=>lines.map(x=>x.replace(/\s+/g,' ')).join('\n'),()=>[...new Set(lines)].join('\n'),()=>lines.sort((x,y)=>x.localeCompare(y,'pt-BR')).join('\n'),()=>a.normalize('NFD').replace(/[\u0300-\u036f]/g,''),()=>lines[Math.floor(Math.random()*lines.length) ]][i-14]()
+return lines[Math.floor(Math.random()*lines.length)]
 }
 switch(i){
 case 21:check(Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&b>=a);return Math.floor(Math.random()*(b-a+1))+a

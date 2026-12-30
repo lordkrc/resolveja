@@ -62,8 +62,10 @@ Revise o sinal do saldo anterior|Com 1h20 de débito e 45 minutos de crédito ho
 Como tratar a troca de mês|Um plantão iniciado no dia 31 às 19h termina no dia 1º às 07h. A próxima entrada do ciclo será no dia 2 às 19h. Mantenha a data de referência original para não iniciar outro ciclo na virada.
 O que muda ao trocar uma folga|Uma folga no domingo transferida para terça pode alongar a sequência anterior de trabalho. Confira também a última folga do mês anterior. A projeção com dia fixo não avalia trocas individuais nem autoriza um regime de trabalho.`.split('\n'))
 
+rows[17]='Quando duas linhas representam pessoas diferentes|Antes de remover acentos e padronizar letras, confira se os nomes identificam pessoas distintas. João e Joao podem virar um só registro. Em uma lista de inscrições, inclua uma matrícula na mesma linha e confira a quantidade de linhas removidas.'
+rows[62]='Fechamento de uma jornada noturna|Se entrar no último dia do mês e sair no primeiro dia do mês seguinte, a duração completa será atribuída à data de entrada. Evite repetir a madrugada na folha seguinte. O total considera apenas os dias registrados.'
 const examples={
- 4:['Um dois'],14:['Ação 42'],15:['LOJA Sul'],16:['  Rua   das Flores  \n\n  Casa  3'],17:['Azul\nVerde\nAzul'],18:['Bia\nAna\nCaio'],19:['sábia e sabia'],20:['Azul\nVerde\nAzul'],21:[101,150],22:['2027-01-10','2027-01-13'],23:['A+B'],24:[25,80],25:[160,10],26:[4,28,10],27:[100,1,2,50],28:[20,12,6],29:[100,3],30:[9,300,14,500],31:[4,8,6,12],32:[1500,0.5,20,0.8],33:['21:00','05:00',45],34:[3000,0,150],35:[3000,15],36:[2400,10,0,0,0],37:[3600,8,1200,0],57:[10000,10420,35,0]
+ 4:['Um dois'],14:['Ação 42'],15:['LOJA Sul'],16:['  Rua   das Flores  \n\n  Casa  3'],18:['Bia\nAna\nCaio'],19:['sábia e sabia'],20:['Azul\nVerde\nAzul'],21:[101,150],22:['2027-01-10','2027-01-13'],23:['A+B'],24:[25,80],25:[160,10],26:[4,28,10],27:[100,1,2,50],28:[20,12,6],29:[100,3],30:[9,300,14,500],31:[4,8,6,12],32:[1500,0.5,20,0.8],33:['21:00','05:00',45],34:[3000,0,150],35:[3000,15],36:[2400,10,0,0,0],37:[3600,8,1200,0],57:[10000,10420,35,0]
 }
 export function caso(i){
  const [heading,body]=rows[i].split('|')

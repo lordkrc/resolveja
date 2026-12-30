@@ -55,7 +55,7 @@ function agenda(model,is12){
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ResolveJa//Escalas//PT-BR','CALSCALE:GREGORIAN']
  for(const d of model.list.filter(d=>d.duty)){
   const start=dt(d.key,model.start)
-  lines.push('BEGIN:VEVENT','UID:'+kind+'-'+start+'@resolveja-3ls.pages.dev','DTSTAMP:'+stamp,'DTSTART:'+start,'DTEND:'+dt(day(d.key,Number(d.overnight)),model.end),'SUMMARY:Trabalho '+kind,'END:VEVENT')
+  lines.push('BEGIN:VEVENT','UID:'+kind+'-'+start+'@resolveja.krcbuilds.com.br','DTSTAMP:'+stamp,'DTSTART:'+start,'DTEND:'+dt(day(d.key,Number(d.overnight)),model.end),'SUMMARY:Trabalho '+kind,'END:VEVENT')
  }
  return [...lines,'END:VCALENDAR',''].join('\r\n')
 }

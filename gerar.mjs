@@ -2,34 +2,43 @@ import {caso,cobertura} from './casos.mjs'
 import {directory,sections,structured} from './categorias.mjs'
 import {publicar} from './publicar-guias.mjs'
 import {posts} from './tutoriais.mjs'
-import {readFileSync,writeFileSync,readdirSync} from 'node:fs'
-import {data,slug,order} from './catalogo.mjs'
+import {readFileSync,writeFileSync,readdirSync,rmSync} from 'node:fs'
+import {data,slug,order,antigos,cats} from './catalogo.mjs'
 const read=f=>readFileSync(f,'utf8'),write=(file,value)=>writeFileSync('dist/'+file,value)
-const host='https://resolveja-3ls.pages.dev'
+const host='https://resolveja.krcbuilds.com.br'
 const guides=new Map(read('guias.txt').trim().split(/\r?\n/).map(l=>{let [key,...rest]=l.split('|');return [key,rest]}))
-const names=['','Imagens','PDF','Texto','Utilidades','Calculadoras','Finanças e Trabalho']
+import {glyph} from './icones.mjs'
+const redirects={
+ ...Object.fromEntries(Object.values(antigos).map(name=>[name,slug(17)+'?modo='+name])),
+ 'categoria-texto':slug(17),
+ 'categoria-financas-e-trabalho':'categoria-trabalho-e-rh'
+}
+for(const key of Object.keys(redirects))rmSync('dist/'+key+'.html',{force:true})
+const routes=Object.entries(redirects).flatMap(([from,to])=>['','/','.html'].map(end=>'/'+from+end+' /'+to+' 301'))
+write('_redirects',[...routes,'https://resolveja-3ls.pages.dev/* '+host+'/:splat 301',''].join('\n'))
 const home=read('dist/index.html').replace('<link rel="stylesheet" href="/recursos.css">','')
 const css=home.slice(home.indexOf('<style>'),home.indexOf('</style>')+8)
 const footer=home.match(/<footer>.*?<\/footer>/s)[0]
 const logo=home.match(/<a [^>]*class=logo.*?<\/a>/)[0]
-const link=i=>'<a href="/'+slug(i)+'">'+data[i][2]+'</a>'
+const link=i=>'<a href="/'+slug(i)+'">'+glyph(data[i][1])+data[i][2]+'</a>'
 const ad='<aside hidden data-ad-slot="apos-guia" aria-label="Publicidade"></aside>'
-const inicio=`<header><nav>${logo}<details><summary><i data-lucide="list-filter"></i><span>Ferramentas</span><i data-lucide="chevron-down"></i></summary><div id="menu"><button id="all">Todas as ferramentas</button>${sections.map(x=>'<a href="/'+x.key+'">'+x.title+'</a>').join('')}<a href="/tutoriais">Tutoriais</a></div></details><button id="tourStart" aria-label="Rever tutorial"><i data-lucide="circle-question-mark"></i><span>Tutorial</span></button><button id=fav aria-label="Favoritos"><i data-lucide=heart></i><span>Favoritos</span></button><button id=theme aria-label="Alternar tema"></button></nav></header>
+const inicio=`<header><nav>${logo}<details><summary><i data-lucide="list-filter"></i><span>Ferramentas</span><i data-lucide="chevron-down"></i></summary><div id="menu"><button id="all">${glyph("layout-grid")}Todas as ferramentas</button>${sections.map(x=>'<a href="/'+x.key+'">'+glyph(x.icon)+x.title+'</a>').join('')}<a href="/tutoriais">${glyph("book-open")}Tutoriais</a></div></details><button id="tourStart" aria-label="Rever tutorial"><i data-lucide="circle-question-mark"></i><span>Tutorial</span></button><button id=fav aria-label="Favoritos"><i data-lucide=heart></i><span>Favoritos</span></button><button id=theme aria-label="Alternar tema"></button></nav></header>
 <main id="inicio"><section><img src=camadas.svg fetchpriority=high alt=""><h1>Ferramentas online <em>grátis</em></h1><p>Organize escalas, calcule salários e edite PDFs sem cadastro.</p><label><i data-lucide=search></i><input type=search placeholder="Buscar ${order.length+1} ferramentas" id=q autocomplete=off aria-label="Buscar ferramentas" aria-controls="matches" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label><div id="matches" hidden></div></section>
 <div id="filters" aria-label="Categorias"></div>
 <div class="head4"><h2 id=title tabindex="-1" aria-live="polite">Ferramentas em destaque</h2><button id="back" hidden>Voltar ao início</button></div>
-<div id=grid>${order.map(link).join('')}</div>
+<div id=grid>${order.map(i=>'<a href="/'+slug(i)+'">'+data[i][2]+'</a>').join('')}</div>
 <button id="more4">Ver todas as ferramentas <i data-lucide="arrow-down"></i></button>
 <div id="personal"><div class="quick" id="recent"></div><div class="quick" id="saved"></div></div>${ad}</main>`
-write('index.html',home.replace(/<header>.*?<\/main>/s,inicio).replace(/\d+ ferramentas online/g,data.length+' ferramentas online'))
+write('index.html',home.replace(/<header>.*?<\/main>/s,inicio).replace(/\d+ ferramentas online/g,order.length+' ferramentas online'))
 write('sobre.html',read('dist/sobre.html').replaceAll('href="/#','href="/'))
-data.forEach(([cat,icon,title,desc],i)=>{
+order.forEach(i=>{
+ const [cat,icon,title,desc]=data[i]
  const key=slug(i),url=host+'/'+key
  const [how,example,question,answer]=guides.get(key)
  if(!answer)throw Error(key)
  const reference=({58:['https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html','CLT · arts. 58, 66 a 73 e 611-A'],52:['https://www.gov.br/pt-br/servicos/simular-aposentadoria','Simulação oficial do INSS'],53:['https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026','Receita Federal · tributação de renda fixa'],54:['https://www.bcb.gov.br/estatisticas/remuneradepositospoupanca','Banco Central · remuneração da poupança']})[i]
  const post=posts.find(row=>row[0]===i)
- const related=({0:[1,38,47],4:[16,17,18],5:[1,23,0],6:[2,7,44],7:[2,6,3],11:[12,10,13],12:[11,10,40],13:[11,12,10],20:[21,18,17],21:[20,24,26],23:[1,0,4],24:[25,26,27],25:[24,26,30],26:[24,25,30],58:[60,61,59],59:[33,46,58],60:[58,61,59],61:[58,60,59],50:[36,34,35],51:[36,50,34],52:[34,53,54],53:[54,27,48],54:[53,27,55],55:[28,24,48],56:[58,22,35],44:[2,6,7],45:[10,40,44],46:[33,34,59],47:[43,38,45],48:[27,24,26],49:[38,1,47],1:[38,5,0],2:[6,7,3],3:[40,10,2],10:[40,3,12],22:[42,33,41],38:[1,43,0],39:[40,10,3],40:[3,12,2],41:[42,24,26],42:[22,33,41],43:[38,39,10],34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[57,29,26],57:[28,29,24],27:[53,54,48],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[58,46,59]})[i]||data.map((_,j)=>j).filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
+ const related=({0:[1,38,47],17:[20,23,39],62:[33,59,46],5:[1,23,0],6:[2,7,44],7:[2,6,3],11:[12,10,13],12:[11,10,40],13:[11,12,10],20:[21,17,0],21:[20,24,26],23:[1,0,17],24:[25,26,27],25:[24,26,30],26:[24,25,30],58:[60,61,59],59:[62,46,58],60:[58,61,59],61:[58,60,59],50:[36,34,35],51:[36,50,34],52:[34,53,54],53:[54,27,48],54:[53,27,55],55:[28,24,48],56:[58,22,35],44:[2,6,7],45:[10,40,44],46:[33,34,59],47:[43,38,45],48:[27,24,26],49:[38,1,47],1:[38,5,0],2:[6,7,3],3:[40,10,2],10:[40,3,12],22:[42,33,41],38:[1,43,0],39:[40,10,3],40:[3,12,2],41:[42,24,26],42:[22,33,41],43:[38,39,10],34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[57,29,26],57:[28,29,24],27:[53,54,48],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[62,46,59]})[i]||order.filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
  const pageTitle=({
   59:'Banco de horas online com saldo e extrato por dia',
   60:'Escala 12x36 com calendário de plantões e folgas',
@@ -38,7 +47,7 @@ data.forEach(([cat,icon,title,desc],i)=>{
   1:'Gerador de QR Code para Wi-Fi, links e texto com logo',
   2:'Comprimir imagem online e reduzir o tamanho em KB',
   3:'Converter imagens em PDF e juntar fotos online',
-  4:'Contador de caracteres e palavras online',
+  17:'Organizador de textos e listas, contador de caracteres e palavras',62:'Folha de ponto mensal para preencher e imprimir',
   10:'Juntar PDFs em um único arquivo online',
   11:'Remover páginas de um PDF online',
   12:'Extrair páginas de um PDF online',
@@ -64,10 +73,10 @@ data.forEach(([cat,icon,title,desc],i)=>{
 <title>${pageTitle} | ResolveJá</title><meta name="description" content="${description}">
 <link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:title" content="${pageTitle} | ResolveJá"><meta property="og:description" content="${description}"><meta property="og:image" content="${host}/box.png">
 <link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-${i===58?'<link rel="modulepreload" href="/escala.mjs">':i>=59?'<link rel="modulepreload" href="/jornadas.mjs">':''}${css}<link rel="stylesheet" href="/ferramentas.css"></head>
+${i===58?'<link rel="modulepreload" href="/escala.mjs">':i>=59&&i<=61?'<link rel="modulepreload" href="/jornadas.mjs">':''}${css}<link rel="stylesheet" href="/ferramentas.css"></head>
 <body data-tool="${key}"><header><nav>${logo}<a href="/sorteio">Sorteio</a><button id="theme" aria-label="Alternar tema"></button></nav></header>
 <main><a class="trail" href="/">← Início</a>
-<div class="columns"><div class="panel"><div class="category"><i data-lucide="${icon}"></i><a href="/${sections[cat-1].key}">${names[cat]}</a></div>
+<div class="columns"><div class="panel"><div class="category"><i data-lucide="${icon}"></i><a href="/${sections.find(s=>s.id==cat).key}">${cats[cat]}</a></div>
 <h1 id="name">${title}</h1><p id="desc">${desc}</p>
 <form></form><noscript>Ative o JavaScript para usar esta ferramenta.</noscript><output aria-live="polite"></output>
 ${[20,21].includes(i)?'<a class="extra" href="/sorteio">Abrir sorteio completo →</a>':''}

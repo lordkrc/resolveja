@@ -154,3 +154,33 @@ body[data-tool="calculadora-de-escala-5x2"] form h3{margin:22px 0 8px;color:var(
 .rest57{background:var(--bg);color:var(--ink)}
 output.rh57 .action{color:white}
 @media(max-width:540px){.rh57 fieldset .pair57{grid-template-columns:1fr;gap:0}.rh57 input{padding:10px 6px}.month57{font-size:12px;gap:2px}output.rh57:not(:empty){padding:12px}.ledger57{font-size:12px}}
+
+/* Utilidades e folha de ponto */
+.editor60 textarea{resize:vertical;min-height:110px;height:125px}
+.editor60 label{min-width:0}
+.editor60 .pair57 label{margin:0 0 16px}
+.editor60 :is(input,textarea,select){min-width:0;max-width:100%}
+.editor60 .ops60{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px}
+.editor60 .ops60 label{display:flex;align-items:center;gap:9px;margin:0;padding:10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:14px}
+.editor60 .ops60 label:has(:checked){border-color:var(--p);background:var(--hero)}
+.editor60 .ops60 input{width:16px;height:16px;flex:none;margin:0;accent-color:var(--brand)}
+.bar60{display:flex;gap:15px;justify-content:space-between;flex-wrap:wrap}
+.bar60 button,#registro60 td button{color:var(--p);font-weight:600;min-height:36px}
+.editor60 button:disabled,#registro60 button:disabled{opacity:.55;cursor:default}
+#stats60,#note60{font-size:14px;color:var(--sub);margin:12px 0}
+#registro60{margin-top:20px;overflow-wrap:anywhere}
+#registro60[hidden]{display:none}
+#registro60 table{width:100%;border-collapse:collapse;font-size:clamp(12px,3vw,14px);font-variant-numeric:tabular-nums;margin:12px 0}
+#registro60 :is(td,th){padding:4px 2px;border-bottom:1px solid var(--line);text-align:center}
+#registro60 td button{padding:0 4px;margin:auto}
+#registro60 strong{color:var(--p)}
+#registro60 .bar60{margin:8px 0}
+@media print{
+ body[data-tool="folha-de-ponto"]{--bg:white;--ink:black;--sub:#333;--p:black;--line:#aaa;color:black;background:white}
+ body[data-tool="folha-de-ponto"] :is(header,footer,.trail,.lesson,.more,.quick,.panel> :not(#registro60),#registro60 .bar60,#registro60 .action){display:none!important}
+ body[data-tool="folha-de-ponto"] :is(main,.columns,.panel,#registro60){display:block;width:100%;max-width:none;margin:0;padding:0;border:0;background:white;box-shadow:none}
+ #registro60 table{font-size:10pt}
+ #registro60 :is(td,th){padding:2px}
+ #registro60 tr{break-inside:avoid}
+ #registro60 td button{min-height:0;color:black;font:inherit}
+}

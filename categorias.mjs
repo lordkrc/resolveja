@@ -1,18 +1,23 @@
-import {data,slug,financas,order} from './catalogo.mjs'
+import {data,slug,categoryOrder,categoryIcons,order,cats} from './catalogo.mjs'
 import {posts} from './tutoriais.mjs'
-export const sections=[
+import {glyph} from './icones.mjs'
+const groups=[
  ['imagens','Imagens','Ajuste o tamanho, a orientação e o formato das fotos. Para enviar um documento, confira primeiro as dimensões pedidas e depois o limite em KB.'],
  ['pdf','PDF','Organize documentos, extraia páginas ou prepare uma cópia para compartilhar. Guarde o original antes de editar um PDF assinado.'],
- ['texto','Texto','Revise listas e padronize textos. Comece pelos espaços em branco antes de remover linhas repetidas ou organizar nomes.'],
- ['utilidades','Utilidades','Crie códigos, links e documentos para o dia a dia. Use dados de teste para conferir o resultado antes de compartilhar.'],
+ ['trabalho-e-rh','Trabalho e RH','Monte escalas, registre o ponto e confira o banco de horas. Para simular pagamentos e benefícios, consulte também o contracheque e o acordo da sua categoria.'],
+ ['utilidades','Utilidades','Organize textos e listas ou crie códigos, links e documentos para o dia a dia. Use dados de teste para conferir o resultado antes de compartilhar.'],
  ['calculadoras','Calculadoras','Compare preços, planeje viagens e confira contas. Verifique as unidades dos campos, principalmente ao misturar horas, dias e meses.'],
- ['financas-e-trabalho','Finanças e Trabalho','Confira parcelas do salário e simule investimentos. Compare prazos e taxas na mesma unidade e confirme os valores nos documentos oficiais.']
-].map(([key,title,desc],i)=>({key:'categoria-'+key,title,desc,ids:order.filter(j=>i===5?financas.has(j):+data[j][0]===i+1)}))
-export const directory='<div class="quick directory">'+sections.map(s=>'<a href="/'+s.key+'">'+s.title+'</a>').join('')+'</div>'
+ ['financas','Finanças','Simule financiamentos, câmbio e investimentos. Compare prazos e taxas na mesma unidade e confirme os valores nos documentos oficiais.']
+]
+export const sections=categoryOrder.map(id=>{
+ const [key,,desc]=groups[id-1]
+ return {id,key:'categoria-'+key,title:cats[id],desc,icon:categoryIcons[id],ids:order.filter(j=>+data[j][0]===id)}
+})
+export const directory='<div class="quick directory">'+sections.map(s=>'<a href="/'+s.key+'">'+glyph(s.icon)+s.title+'</a>').join('')+'</div>'
 export function categories(page){
  for(const {key,title,desc,ids} of sections){
  const guides=posts.filter(([i])=>ids.includes(i))
- page(key,title,desc,'<div class="postList">'+ids.map(i=>'<a href="/'+slug(i)+'"><strong>'+data[i][2]+'</strong><span>'+data[i][3]+'</span></a>').join('')+'</div>'+(guides.length?'<h2>Guias práticos</h2>'+guides.map(([,k,t])=>'<a class="guideLink" href="/'+k+'">'+t+' →</a>').join(''):'')+'<h2>Explore outras categorias</h2>'+directory)
+ page(key,title,desc,'<div class="postList">'+ids.map(i=>'<a href="/'+slug(i)+'">'+glyph(data[i][1])+'<strong>'+data[i][2]+'</strong><span>'+data[i][3]+'</span></a>').join('')+'</div>'+(guides.length?'<h2>Guias práticos</h2>'+guides.map(([,k,t])=>'<a class="guideLink" href="/'+k+'">'+t+' →</a>').join(''):'')+'<h2>Explore outras categorias</h2>'+directory)
  }
 }
 export function structured(html,url,host){

@@ -35,6 +35,6 @@ try{
   }
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=360),f)
  }
- assert.equal(demos,26)
+ assert.equal(demos,19)
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
