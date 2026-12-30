@@ -23,15 +23,41 @@
  }
  const bar=document.createElement('div')
  bar.className='quick'
- bar.append(button('Compartilhar página',async e=>{
-  const b=e.currentTarget
-  if(navigator.share){
-   try{await navigator.share({url,title:document.title});return}
-   catch(err){if(err.name==='AbortError')return}
-  }
-  try{await navigator.clipboard.writeText(url);b.textContent='Link copiado'}
-  catch{prompt('Copie o link da página',url)}
+ let track=()=>{}
+ const shared=method=>track('event','share',{method,content_type:'pagina',item_id:path})
+ const shareUrl=source=>url+'?utm_source='+source+'&utm_medium=social&utm_campaign=compartilhar'
+ const title=document.title.split(' | ')[0]
+ const copy=button('Copiar link',async()=>{
+  try{
+   await navigator.clipboard.writeText(shareUrl('link'))
+   shared('copiar')
+   copy.textContent='Link copiado'
+   setTimeout(()=>copy.textContent='Copiar link',2500)
+  }catch{prompt('Copie o endereço desta página',shareUrl('link'))}
+ })
+ if(navigator.share)bar.append(button('Compartilhar página',async()=>{
+  try{await navigator.share({url:shareUrl('compartilhar'),title});shared('nativo')}
+  catch(err){if(err.name!=='AbortError')copy.click()}
  }))
+ bar.append(copy)
+ function whatsapp(){
+  const w=document.createElement('a')
+  w.textContent='Enviar pelo WhatsApp'
+  w.href='https://wa.me/?text='+encodeURIComponent(title+' · ResolveJá\n'+shareUrl('whatsapp'))
+  w.target='_blank'
+  w.rel='noopener noreferrer'
+  w.title='Compartilhar somente o link público desta página'
+  w.onclick=()=>track('event','abrir_whatsapp',{pagina:path})
+  return w
+ }
+ const trail=main.querySelector(':scope > .trail')
+ if(trail){
+  const row=document.createElement('div')
+  row.className='share61'
+  trail.before(row)
+  row.append(trail,whatsapp())
+ }else bar.append(whatsapp())
+ main.querySelector('.goTool')?.addEventListener('click',e=>track('event','abrir_ferramenta',{guia:path,ferramenta:e.currentTarget.pathname}))
  main.append(bar)
  const recent=document.querySelector('#recent')
  function get(){
@@ -55,7 +81,6 @@
  render()
  window.addEventListener('pageshow',render)
  window.addEventListener('storage',render)
- let track=()=>{}
  window.addEventListener('resolveja:uso',()=>{
   const title=(document.querySelector('h1#name')||document.querySelector('h1'))?.textContent.trim()||document.title
   try{
@@ -82,7 +107,19 @@
  window.dataLayer=window.dataLayer||[]
  track=function(){window.dataLayer.push(arguments)}
  track('js',new Date())
- track('config',measurementId,{page_location:url,allow_google_signals:false,allow_ad_personalization_signals:false})
+ // Somente códigos de campanha conhecidos. Nunca encaminhar a consulta completa.
+ const tags=new URLSearchParams(location.search)
+ const landing=new URL(url)
+ const permitidos={
+  utm_source:['whatsapp','instagram','facebook','linkedin','link','compartilhar'],
+  utm_medium:['social'],utm_campaign:['compartilhar','resolveja61'],
+  utm_content:['escala','horas','foto','wifi']
+ }
+ for(const [k,opts] of Object.entries(permitidos)){
+  const v=tags.get(k)
+  if(opts.includes(v))landing.searchParams.set(k,v)
+ }
+ track('config',measurementId,{page_location:landing.href,allow_google_signals:false,allow_ad_personalization_signals:false})
  const script=document.createElement('script')
  script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+measurementId
  document.head.append(script)

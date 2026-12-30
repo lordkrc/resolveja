@@ -224,11 +224,35 @@ function openTool(){
  let file=/^[@%]/.test(f)
  return '<label>'+(file?(f[0]=='@'?'Imagem (JPG, PNG ou WebP)':'Arquivo PDF'):f=='*'?'Texto ou lista (um item por linha)':l)+(file?'<input required type=file accept="'+(f[0]=='@'?'image/jpeg,image/png,image/webp':'application/pdf')+'" '+(f.includes('+')?'multiple':'')+'>':f=='*'?'<textarea required></textarea>':f.includes(':')?'<select>'+v.split(',').map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input '+(f.endsWith('?')?'':'required ')+(f.includes('#')?'type=number step=any value="'+v+'"':f.endsWith('!')?'type=date':'')+'>')+'</label>'
  }).join('')+'<button class=action>'+(i>=24?'Calcular':i==20||i==21?'Sortear':i==3||i>=10&&i<=13?'Gerar PDF':fields.startsWith('@')?'Processar imagem':i==4?'Contar':'Gerar resultado')+'</button>'
+ if(i===2){
+  const limit=form.querySelector('input[type=number]')
+  const options=document.createElement('div')
+  options.className='limits61'
+  options.setAttribute('role','group')
+  options.setAttribute('aria-label','Limites de tamanho sugeridos')
+  function update(){
+   for(const btn of options.children)btn.setAttribute('aria-pressed',Number(btn.value)===limit.valueAsNumber)
+   reset()
+  }
+  for(const n of [100,200,500]){
+   const btn=document.createElement('button')
+   btn.type='button'
+   btn.value=n
+   btn.textContent=n+' KB'
+   btn.onclick=()=>{limit.value=n;update()}
+   options.append(btn)
+  }
+  limit.min=1
+  limit.oninput=update
+  form.querySelector('input[type=file]').onchange=reset
+  limit.closest('label').after(options)
+  update()
+ }
  form.onsubmit=async e=>{
  e.preventDefault();reset();out.textContent='Processando…'
- let btn=form.querySelector('button');btn.disabled=true
+ let btn=form.querySelector('.action')||form.querySelector('button');btn.disabled=true
  try{
- let r=generateQR?await generateQR():await run(i,...[...form.elements].filter(x=>x.type!="submit").map(x=>x.files?[...x.files]:x.type=='number'?x.valueAsNumber:x.value))
+ let r=generateQR?await generateQR():await run(i,...[...form.elements].filter(x=>x.type!="submit"&&!x.closest(".limits61")).map(x=>x.files?[...x.files]:x.type=='number'?x.valueAsNumber:x.value))
  if(!btn.isConnected)return
  reset()
  if(r instanceof Blob){

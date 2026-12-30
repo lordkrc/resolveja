@@ -41,6 +41,7 @@ export function setupQR(form,reset){
  $('mark').onchange=()=>{ $('brand').value=''; $('caption').value='' }
  form.oninput=sync
  form.onchange=sync
+ if(new URLSearchParams(location.search).get('utm_content')==='wifi')form.elements.mode.value='wifi'
  sync()
  return async ()=>{
   const current=revision

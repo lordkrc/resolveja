@@ -266,3 +266,12 @@ body>header nav .atalho50[aria-current]{color:var(--p)}
 [data-category="6"]{--tone:#147456}
 .dark #grid article strong[data-category]{color:color-mix(in srgb,var(--tone) 42%,white)}
 #matches .itemIcon{width:18px;height:18px}
+
+.share61{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:22px 0}
+.share61 .trail{margin:0}
+.share61 a:last-child,.limits61 button{font-size:14px;padding:9px 12px;color:var(--p);border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.share61 a:hover,.limits61 button:hover{border-color:var(--p)}
+.limits61{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-8px 0 20px}
+.limits61 button{justify-content:center;padding:10px 2px}
+.limits61 button[aria-pressed=true]{border-color:var(--p);background:var(--hero);font-weight:600}
+@media print{.share61{display:none}}

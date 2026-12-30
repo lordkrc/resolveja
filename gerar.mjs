@@ -1,3 +1,4 @@
+import {social,previews} from './previa61.mjs'
 import {caso,cobertura} from './casos.mjs'
 import {directory,sections,structured} from './categorias.mjs'
 import {publicar} from './publicar-guias.mjs'
@@ -40,12 +41,17 @@ order.forEach(i=>{
  const post=posts.find(row=>row[0]===i)
  const related=({0:[1,38,47],17:[20,23,39],62:[33,59,46],5:[1,23,0],6:[2,7,44],7:[2,6,3],11:[12,10,13],12:[11,10,40],13:[11,12,10],20:[21,17,0],21:[20,24,26],23:[1,0,17],24:[25,26,27],25:[24,26,30],26:[24,25,30],58:[60,61,59],59:[62,46,58],60:[58,61,59],61:[58,60,59],50:[36,34,35],51:[36,50,34],52:[34,53,54],53:[54,27,48],54:[53,27,55],55:[28,24,48],56:[58,22,35],44:[2,6,7],45:[10,40,44],46:[33,34,59],47:[43,38,45],48:[27,24,26],49:[38,1,47],1:[38,5,0],2:[6,7,3],3:[40,10,2],10:[40,3,12],22:[42,33,41],38:[1,43,0],39:[40,10,3],40:[3,12,2],41:[42,24,26],42:[22,33,41],43:[38,39,10],34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[57,29,26],57:[28,29,24],27:[53,54,48],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[62,46,59]})[i]||order.filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
  const pageTitle=({
+  34:'Calcular salário líquido com INSS e IRRF de 2026',
+  35:'Calculadora de férias com adicional de um terço',
+  37:'Calcular 13º salário proporcional e segunda parcela',
+  46:'Calcular horas extras com adicional e divisor da jornada',
+  38:'Gerador de QR Code Pix com valor e Copia e Cola',
   59:'Banco de horas online com saldo e extrato por dia',
   60:'Escala 12x36 com calendário de plantões e folgas',
   61:'Escala 6x1 com calendário mensal de folgas',
   0:'Gerador de link para WhatsApp com mensagem',
   1:'Gerador de QR Code para Wi-Fi, links e texto com logo',
-  2:'Comprimir imagem online e reduzir o tamanho em KB',
+  2:'Comprimir imagem para 100 KB, 200 KB ou 500 KB',
   3:'Converter imagens em PDF e juntar fotos online',
   17:'Organizador de textos e listas, contador de caracteres e palavras',62:'Folha de ponto mensal para preencher e imprimir',
   10:'Juntar PDFs em um único arquivo online',
@@ -54,17 +60,20 @@ order.forEach(i=>{
   14:'Converter texto para letras maiúsculas',
   15:'Converter texto para letras minúsculas',
   24:'Calculadora de porcentagem online',
-  33:'Calculadora de horas trabalhadas com intervalo',
-  58:'Escala 5x2 por equipe com folgas e PDF para mural'
+  33:'Calcular horas trabalhadas com intervalo e virada de dia',
+  58:'Gerador de escala 5x2 por equipe com folgas e PDF'
  })[i]||title+' online grátis'
  const summary=desc+' '+how.split(/(?<=[.!?]) +/)[0]
  const description=({
+  33:'Informe a entrada, a saída e os minutos de pausa. Confira as horas trabalhadas em horas e minutos e em formato decimal, inclusive ao passar da meia-noite.',
+  62:'Preencha a folha de ponto mensal, desconte as pausas e confira o total de horas. Imprima ou salve em PDF pelo navegador, sem cadastro.',
+  35:'Simule o valor bruto das férias para os dias de descanso escolhidos e veja o adicional de um terço separado do salário do período.',
   59:'Calcule créditos e débitos do banco de horas com saldo anterior, pausas e turnos que atravessam a meia-noite. Baixe o extrato em CSV.',
   60:'Informe um plantão conhecido e veja as entradas e saídas da escala 12x36 no mês. Exporte os turnos para a agenda do celular.',
   61:'Use uma folga conhecida para simular o ciclo 6x1 no calendário mensal. Veja quando vai trabalhar e exporte as jornadas para sua agenda.',
   0:'Crie um link de WhatsApp com DDD e mensagem pronta. Copie o endereço para compartilhar nas redes sociais ou enviar a clientes.',
   1:'Gere um QR Code para compartilhar sua rede Wi-Fi, um link ou um texto. Personalize com um logo e baixe a imagem em PNG.',
-  2:'Reduza o tamanho de uma foto no navegador. Informe o limite em KB, baixe a cópia em JPEG e confira a nitidez da imagem.',
+  2:'Escolha um limite de 100, 200 ou 500 KB ou digite outro valor. Comprima a foto no navegador e baixe em JPEG sem enviar o arquivo ao servidor.',
   10:'Reúna vários PDFs em um arquivo. Selecione dois ou mais documentos sem senha e baixe o PDF combinado direto no navegador.',
   58:'Monte a escala 5x2 do mês por equipe. Configure jornadas, folgas e feriados, salve um modelo e baixe o PDF para o mural com ou sem horários.'
  })[i]||(summary.length<=160?summary:desc)
@@ -111,6 +120,7 @@ for(const url of urls){
  if(html.includes('url(font.woff2)')&&!html.includes('as="font"'))html=html.replace('<style>','<link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin><style>')
  html=html.replace(/<meta name="google-adsense-account" content="ca-pub-\d+">\s*/g,'')
  const ads=artigos.has(name)?tag:name==='index.html'?'<meta name="google-adsense-account" content="ca-pub-'+publisher+'">':''
- write(name,structured(html,url,host).replace(/\s*<\/head>/,(ads?ads+'\n':'')+'</head>'))
+ write(name,social(structured(html,url,host),url).replace(/\s*<\/head>/,(ads?ads+'\n':'')+'</head>'))
 }
 write('ads.txt','google.com, pub-'+publisher+', DIRECT, f08c47fec0942fa0\n')
+await previews(urls)
