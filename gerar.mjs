@@ -5,7 +5,7 @@ import {posts} from './tutoriais.mjs'
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs'
 import {data,slug,order} from './catalogo.mjs'
 const read=f=>readFileSync(f,'utf8'),write=(file,value)=>writeFileSync('dist/'+file,value)
-const host='https://resolveja-3ls.pages.dev'
+const host='https://resolveja.krcbuilds.com.br'
 const guides=new Map(read('guias.txt').trim().split(/\r?\n/).map(l=>{let [key,...rest]=l.split('|');return [key,rest]}))
 const names=['','Imagens','PDF','Texto','Utilidades','Calculadoras','Finanças e Trabalho']
 const home=read('dist/index.html').replace('<link rel="stylesheet" href="/recursos.css">','')

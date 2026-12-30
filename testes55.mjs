@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
 const read=name=>readFileSync('dist/'+name,'utf8')
-const base='https://resolveja-3ls.pages.dev/'
+const base='https://resolveja.krcbuilds.com.br/'
 const urls=[...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1])
 const pages=new Set(urls)
 assert.equal(pages.size,urls.length)
