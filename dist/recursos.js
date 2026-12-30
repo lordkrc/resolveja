@@ -91,6 +91,10 @@
   try{localStorage.recentes=JSON.stringify([{title,path},...get().filter(x=>x.path!==path)].slice(0,5))}catch{}
   track('event','uso_ferramenta',{ferramenta:path})
  })
+ window.addEventListener('resolveja:documento',e=>{
+  if(['inicio','pdf','docx','xlsx','impressao','branco'].includes(e.detail))
+   track('event',e.detail==='inicio'?'inicio_documento':'exportar_documento',{ferramenta:path,formato:e.detail})
+ })
  if(!/^G-[A-Z0-9]+$/.test(measurementId))return
  const panel=document.createElement('div')
  panel.id='metrics';panel.className='quick'

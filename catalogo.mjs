@@ -60,7 +60,19 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 3|hourglass|Calculadora de banco de horas|Compare a jornada prevista com as horas trabalhadas e confira o saldo de vários dias.|rh
 3|sun-moon|Calculadora de escala 12x36|Veja seus plantões de 12 horas e os descansos no calendário do mês.|rh
 3|calendar-fold|Calculadora de escala 6x1|Simule seis dias de trabalho e um de folga a partir de uma data conhecida.|rh
-3|clipboard-clock|Folha de ponto|Registre entradas, saídas e pausas. Confira as horas do mês e imprima.|ponto`.split('\n').map(x=>x.split('|'))
+3|clipboard-clock|Folha de ponto|Registre entradas, saídas e pausas. Confira as horas do mês e imprima.|ponto
+7|mail-minus|Carta de pedido de demissão|Escolha se vai cumprir o aviso ou pedir dispensa.|doc
+7|map-pin-house|Declaração de residência|Declare o próprio endereço ou o de outra pessoa.|doc
+7|contact|Declaração de trabalho|Informe atividade, período e horários para a escola ou outra instituição.|doc
+7|wrench|Ordem de serviço|Registre o pedido, os materiais e a entrega do serviço.|doc
+7|notebook-pen|Ata de reunião|Organize participantes, decisões, responsáveis e prazos.|doc
+7|scroll-text|Ofício de solicitação|Formalize um pedido em nome da sua organização.|doc
+7|send|Requerimento simples|Descreva o pedido, a justificativa e os anexos.|doc
+7|key-square|Contrato de aluguel residencial|Prepare uma minuta com imóvel, prazo e condições de locação.|doc
+7|handshake|Contrato de prestação de serviços|Defina entregas, pagamentos e responsabilidades em uma minuta.|doc
+7|shopping-bag|Contrato de compra e venda|Prepare uma minuta para a venda de um bem móvel usado.|doc
+7|stamp|Procuração simples|Delimite os poderes e a validade para uma tarefa específica.|doc
+7|plane|Autorização de viagem para menor|Organize os dados da viagem e confira os requisitos oficiais.|doc`.split('\n').map(x=>x.split('|'))
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),slug=i=>norm(data[i][2]).replaceAll(' ','-')
 export {data, norm, slug}
 
@@ -69,6 +81,7 @@ export const antigos={4:'contador-de-caracteres',14:'maiusculas',15:'minusculas'
 export const ativo=i=>Object.hasOwn(antigos,i)?17:i
 const first=[58,61,60,59,62,35,36,34,37,46,50,51,33,56,52,55,38,39,40,44,45,47,48,49,57,53,54,1,17,41,42,43,24,0,21,3,10,27,20,2,26]
 export const order=[...first,...data.map((_,i)=>i).filter(i=>ativo(i)===i&&!first.includes(i))]
-export const categoryOrder=[3,2,1,6,5,4]
-export const categoryIcons=['','image','file-text','briefcase-business','blocks','calculator','trending-up']
-export const cats=['Todas','Imagens','PDF','Trabalho e RH','Utilidades','Calculadoras','Finanças']
+export const documentos=[43,39,63,64,47,62,65,66,67,68,69,70,71,72,73,74]
+export const categoryOrder=[3,7,2,1,6,5,4]
+export const categoryIcons=['','image','file-text','briefcase-business','blocks','calculator','trending-up','folder-open']
+export const cats=['Todas','Imagens','PDF','Trabalho e RH','Utilidades','Calculadoras','Finanças','Documentos']

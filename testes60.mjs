@@ -8,8 +8,8 @@ import {organizar,jornada} from './ferramentas60.mjs'
 
 const base='http://127.0.0.1:4182'
 const nomes=[...order.map(i=>data[i][1]),'tickets',...categoryIcons.slice(1)]
-assert.equal(new Set(nomes.map(glyph)).size,64)
-assert.deepEqual(sections.flatMap(s=>s.ids).sort(),[...order].sort())
+assert.equal(new Set(nomes.map(glyph)).size,nomes.length)
+assert.deepEqual([...new Set(sections.flatMap(s=>s.ids))].sort(),[...order].sort())
 assert.equal(jornada('21:20','05:30',40),450)
 assert.equal(jornada('10:00','10:00',0),null)
 assert.equal(jornada('10:00','11:00',60),null)
@@ -46,8 +46,8 @@ try{
   assert.equal(await p.locator('#grid strong svg').count(),section.ids.length+Number(section.id===4))
  }
  await p.click('#back');await p.click('#more4')
- assert.equal(await p.locator('#grid article').count(),58)
- assert.equal(await p.locator('#grid strong svg').count(),58)
+ assert.equal(await p.locator('#grid article').count(),order.length+1)
+ assert.equal(await p.locator('#grid strong svg').count(),order.length+1)
  for(const name of Object.values(antigos)){
   await p.fill('#q',name.replaceAll('-',' '))
   assert.ok(await p.locator('#grid a[href="/'+slug(17)+'"]').count(),name)
@@ -91,5 +91,5 @@ try{
  await p.click('#registro60 .bar60 button')
  assert.match(await p.innerText('#registro60 strong'),/7h00/)
  assert.deepEqual(errors,[])
- console.log('OK categorias, 64 ícones, favoritos, 27 rotas antigas, busca, organização de textos e folha de ponto')
+ console.log('OK categorias, ícones exclusivos, favoritos, 27 rotas antigas, busca, organização de textos e folha de ponto')
 }finally{await b.close()}

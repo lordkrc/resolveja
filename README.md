@@ -32,3 +32,11 @@ Para habilitar as métricas opcionais, configure measurementId em dist/recursos.
 
 Versão 3.3
 Use npm ci e npm run build para gerar os módulos. Atualize o nome de cache em dist/sw.js ao mudar os recursos pré-carregados. A instalação depende do suporte do navegador e de HTTPS. Para usar uma ferramenta sem conexão, abra-a online antes. O histórico e as contagens ficam no navegador e podem ser apagados na página inicial.
+
+## Versão 6.2 · Documentos
+
+A categoria Documentos reúne 16 modelos. Os IDs 39, 43, 47 e 62 preservam os caminhos anteriores e aparecem também nas categorias de origem. O catálogo, o editor e os dados de exemplo ficam em catalogo.mjs, documentos.mjs e modelos62.mjs. As rotinas de exportação são carregadas sob demanda. As minutas devem passar por revisão antes do uso. A autorização de viagem é um rascunho para conferência.
+
+Execute npm ci, npm run build e node servidor.mjs. Em outro terminal, execute node testes60.mjs, node testes61.mjs e node testes62.mjs. O teste de exportação grava arquivos fictícios em ../testes62 ou na pasta indicada por TEST_OUTPUT. Para publicação direta, compacte apenas o conteúdo de dist com o index.html na raiz.
+
+Quando as métricas são permitidas, inicio_documento indica o início do preenchimento e exportar_documento identifica o formato ou a abertura de impressão. Não registramos o conteúdo nem o nome do arquivo escolhido. Esses eventos não confirmam o salvamento no dispositivo.

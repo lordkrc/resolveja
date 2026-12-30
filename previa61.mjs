@@ -34,7 +34,7 @@ const previewStyle=`
  .stack div:last-child{background:linear-gradient(135deg,#fff,#eceaff);color:var(--shade);display:grid;place-content:center}
  .stack svg{width:134px;height:134px;stroke-width:1.6}
 `
-const palettes=[['#bcadff','#5a45cd'],['#8fcdff','#1754ad'],['#ffbcca','#a83662'],['#c6b7ff','#563cc2'],['#89ede9','#11637f'],['#ffe3ab','#794b95'],['#9de9c9','#146e68']]
+const palettes=[['#bcadff','#5a45cd'],['#8fcdff','#1754ad'],['#ffbcca','#a83662'],['#c6b7ff','#563cc2'],['#89ede9','#11637f'],['#ffe3ab','#794b95'],['#9de9c9','#146e68'],['#99def4','#156886']]
 export function social(html,url){
  const key=new URL(url).pathname.slice(1)||'index'
  const src=new URL('/previa-'+key+'.jpg',url).href

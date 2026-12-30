@@ -275,3 +275,9 @@ body>header nav .atalho50[aria-current]{color:var(--p)}
 .limits61 button{justify-content:center;padding:10px 2px}
 .limits61 button[aria-pressed=true]{border-color:var(--p);background:var(--hero);font-weight:600}
 @media print{.share61{display:none}}
+
+/* Categorias de ferramentas */
+[data-category="7"]{--tone:#086c8a}
+@media(min-width:1001px){#filters{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-width:1000px){#filters button{flex-direction:column}#filters{grid-template-columns:repeat(12,minmax(0,1fr))}#filters button:nth-child(-n+3){grid-column:span 4}#filters button:nth-child(n+4){grid-column:span 3}}
+@media(max-width:440px){#filters button{font-size:clamp(11px,3.05vw,13px);overflow-wrap:anywhere}#filters{gap:5px}}

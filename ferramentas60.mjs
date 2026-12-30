@@ -70,7 +70,7 @@ export function jornada(entrada,saida,pausa){
  if(!duracao||!Number.isInteger(pausa)||pausa<0||pausa>=duracao)return null
  return duracao-pausa
 }
-export function folha(form,out){
+export function folha(form,out,atualizar=()=>{}){
  const hoje=new Date()
  form.className='editor60'
  form.innerHTML=`
@@ -107,6 +107,7 @@ export function folha(form,out){
  }
  function render(){
   const dias=records.get(f.mes.value)
+  atualizar(dias)
   painel.hidden=!dias?.size
   if(painel.hidden)return
   const [ano,mes]=f.mes.value.split('-')
@@ -156,5 +157,6 @@ export function folha(form,out){
   render()
  }
  imprimir.onclick=()=>window.print()
+ form.addEventListener("reset",()=>{records.clear();queueMicrotask(month)})
  month()
 }

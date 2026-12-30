@@ -6,7 +6,7 @@ import {organizador,folha} from './ferramentas60.mjs'
 import {setupQR} from './qr.mjs'
 const $=x=>document.querySelector(x), out=$('output'),dlg=$('dialog'),form=$('form'),q=$('#q'),grid=$('#grid'),fav=new Set(JSON.parse(localStorage.fav||'[]').map(ativo))
 import {trabalho} from './trabalho.mjs'
-import {data,norm,slug,order,categoryOrder,categoryIcons,cats,antigos,ativo} from './catalogo.mjs'
+import {documentos,data,norm,slug,order,categoryOrder,categoryIcons,cats,antigos,ativo} from './catalogo.mjs'
 const standalone=document.body.dataset.tool
 const draw=()=>createIcons({icons})
 const aliases={59:'credito debito saldo ponto jornada compensacao',60:'12 por 36 12/36 plantao noturno',61:'6 por 1 6/1 folgas',2:'diminuir foto reduzir kb imagem leve comprimir jpg',3:'juntar fotos em pdf jpg para pdf',10:'unir pdf combinar mesclar arquivos',33:'ponto jornada expediente calcular horas',34:'contracheque holerite descontos',58:'escala 5/2 cinco por dois jornada expediente folga plantão serviço',0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',6:'pixels dimensões tamanho',12:'separar dividir pdf',17:'contador de caracteres palavras maiusculas minusculas limpar espacos remover duplicatas ordem alfabetica remover acentos repetidos duplicados ordenar listas',62:'registro de ponto horas folha mensal expediente entrada saida',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
@@ -28,7 +28,7 @@ function render(){
  const query=compact(q.value)
  const picks=preferred()
  const initial=!cat&&!only&&!query&&!expanded
- $('#title').textContent=initial?(picks.some((v,i)=>v!==highlights[i])?'Destaques para você':'Ferramentas em destaque'):only?'Seus favoritos':query?'Resultados da busca':cat?cats[cat]:'Todas as ferramentas'
+ $('#title').textContent=initial?(picks.some((v,i)=>v!==highlights[i])?'Destaques para você':'Ferramentas em destaque'):only?'Seus favoritos':query?'Resultados da busca':cat===7?'Modelos de documentos':cat?cats[cat]:'Todas as ferramentas'
  $('#fav').className=only?'liked':''
  $('#fav').setAttribute('aria-pressed',only)
  $('#personal').hidden=$('#more4').hidden=!initial
@@ -39,10 +39,10 @@ function render(){
  const matches=$('#matches')
  matches.replaceChildren()
  const found=[]
- for(const i of initial?picks:listing){
+ for(const i of initial?picks:cat===7?documentos:listing){
   const [c,,n,d]=info(i)
-  if((cat&&cat!=c)||only&&!fav.has(i))continue
-  const title=compact(n),alias=compact(aliases[i]||'')
+  if((cat&&cat!==7&&cat!=c)||only&&!fav.has(i))continue
+  const title=compact(n),alias=compact((aliases[i]||'')+(documentos.includes(i)?' documentos modelos de '+n+' docx word pdf imprimir '+({43:'recibo simples pagamento aluguel',39:'jovem aprendiz',63:'carta de demissao aviso previo',64:'endereco inquilino terceiros',65:'escola autonomo',70:'locacao',74:'crianca adolescente'}[i]||''):''))
   const content=compact(n+d+cats[c]+alias)
   if(query&&!content.includes(query)&&(!words.length||!words.every(w=>content.includes(w))))continue
   const rank=!query?0:title.startsWith(query)?0:title.includes(query)?1:alias.includes(query)?2:3
@@ -71,9 +71,9 @@ function render(){
  found.forEach(({i})=>{
  const [c,icon,n,d]=info(i)
  const card=document.createElement('article')
- const short=({58:'Escala de serviço 5×2',59:'Banco de horas',60:'Escala de serviço 12×36',61:'Escala de serviço 6×1',35:'Férias',36:'Rescisão CLT',37:'Décimo terceiro',46:'Horas extras',50:'FGTS',51:'Seguro-desemprego',1:'Gerador de QR Code',34:'Salário líquido',39:'Currículo em PDF'})[i]||n
+ const short=({43:'Recibo simples',47:'Orçamento de serviços',58:'Escala de serviço 5×2',59:'Banco de horas',60:'Escala de serviço 12×36',61:'Escala de serviço 6×1',35:'Férias',36:'Rescisão CLT',37:'Décimo terceiro',46:'Horas extras',50:'FGTS',51:'Seguro-desemprego',1:'Gerador de QR Code',34:'Salário líquido',39:'Currículo'})[i]||n
  const desc=({1:'Crie códigos para links e Wi-Fi.',2:'Reduza o tamanho de uma foto.',34:'Confira o valor após descontos.',10:'Una arquivos em um só PDF.',39:'Monte e baixe seu currículo.'})[i]||d
- card.innerHTML='<a href="'+path(i)+'"><strong data-category="'+c+'"><i data-lucide="'+icon+'"></i></strong><h3>'+short+'</h3><p>'+desc+'</p></a><button aria-label="Favoritar '+n+'" aria-pressed="'+fav.has(i)+'" class="'+(fav.has(i)?'liked':'')+'"><i data-lucide="heart"></i></button>'
+ card.innerHTML='<a href="'+path(i)+'"><strong data-category="'+(cat===7?7:c)+'"><i data-lucide="'+icon+'"></i></strong><h3>'+short+'</h3><p>'+desc+'</p></a><button aria-label="Favoritar '+n+'" aria-pressed="'+fav.has(i)+'" class="'+(fav.has(i)?'liked':'')+'"><i data-lucide="heart"></i></button>'
  card.lastChild.onclick=()=>{
   const pos=[...grid.children].indexOf(card)
   fav.has(i)?fav.delete(i):fav.add(i)
@@ -197,7 +197,14 @@ function openTool(){
  let [,,n,d,fields]=data[i]
  $('#name').textContent=n;$('#desc').textContent=d
  if(i===17)return organizador(form,out)
- if(i===62)return folha(form,out)
+ if(documentos.includes(i)){
+  const src='/documentos.mjs'
+  form.textContent='Carregando modelo…'
+  return import(src).then(m=>m.editor(i,form,out,folha)).catch(err=>{
+   console.error(err)
+   form.textContent='Não foi possível abrir o modelo. Verifique a conexão e recarregue a página.'
+  })
+ }
  let generateQR
  if(i>=59&&i<=61){
   form.textContent='Carregando…'

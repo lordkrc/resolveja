@@ -1,0 +1,66 @@
+main.editor62{max-width:1140px}
+.editor62 .columns{grid-template-columns: minmax(0, .95fr) minmax(0,1.05fr);gap:clamp(18px,3vw,36px)}
+.editor62 [hidden],.editor62 .mobile62,#imprimir62{display:none!important}
+.editor62 .panel{padding:clamp(18px,2.5vw,30px)}
+.editor62 .panel h1{font-size:clamp(26px,3vw,34px);margin-top:12px}
+.editor62 .panel label{margin:15px 0}
+.editor62 .panel input,.editor62 .panel select{min-width:0;max-width:100%}
+.editor62 textarea{height:94px;resize:vertical}
+.editor62 .lesson{margin-top:30px;max-width:820px}
+.editor62 .lesson p a{display:inline;color:var(--p);text-decoration:underline}
+.editor62 .lesson h2{margin-top:20px}
+.editor62 .nota62,.aviso62{font-size:14px;padding:10px 14px;background:#fff3d8;color:#734206;border-radius:7px;margin:12px 0;line-height:1.4}
+.barra62,.logo62,.acoes62,.top62{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.barra62,.logo62{display:inline-flex;margin:16px 8px 0 0;vertical-align:top}
+:is(.barra62,.logo62,.acoes62) button{padding:9px 12px;border:1px solid var(--line);border-radius:8px;justify-content:center;font-size:14px;font-weight:550;background:var(--bg);color:var(--ink)}
+.barra62 button:first-child,.logo62 button{color:var(--p)}
+:is(.barra62,.logo62,.acoes62) button:hover{border-color:var(--p)}
+.previa62{position:sticky;top:14px;scroll-margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--sombra)}
+.top62{justify-content:space-between;padding:0 1px 13px}
+.top62 h2{margin:0;font-size:19px}
+.top62 span{background:var(--hero);color:var(--p);padding:3px 9px;font-size:13px;font-weight:600;border-radius:6px}
+.papel62{background:#fff;color:#192944;font:14px/1.52 Arial,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}
+.previa62 .papel62{border:1px solid #d9deeb;min-height:min(44vh,380px);max-height:calc(100dvh - 270px);overflow:auto;padding:clamp(20px,3vw,40px);border-radius:5px}
+.papel62 img{display:block;max-height:58px;max-width:135px;margin:0 0 16px}
+.papel62 h2,.papel62 h3,.papel62 p{font-family:Arial,sans-serif;max-width:100%;color:inherit;text-align:left}
+.papel62 h2{font-size:21px;border-bottom:1px solid #cad3e4;margin:0 0 18px;padding:0 0 12px;line-height:1.2;font-weight:700}
+.papel62 h3{font-size:14px;margin:14px 0 2px;color:#224d75}
+.papel62 p{margin:0 0 12px;font-size:14px}
+.papel62 table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:12px;font-size:12px}
+.papel62 :is(th,td){border:1px solid #d2dbe8;padding:4px;text-align:left;height:25px}
+.papel62 th{background:#214970;color:#fff}
+.papel62 tr:has(:nth-child(5))>:first-child{width:11%}
+.papel62 tr:not(:has(:nth-child(5)))>:first-child{width:36%}
+.assinaturas62{display:flex;gap:18px;padding-top:42px;text-align:center;break-inside:avoid}
+.assinaturas62 span{flex:1;border-top:1px solid #8896a9;padding-top:7px;font-size:13px}
+.acoes62{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.acoes62 button{min-height:44px;padding:6px 4px}
+.acoes62 .principal62{background:var(--brand);color:white}
+.acoes62 button:last-child:nth-child(odd){grid-column:1/-1}
+.msg62:not(:empty){font-size:14px;color:var(--sub);margin-top:10px}
+@media(max-width:850px){
+ .editor62 .columns{display:block}
+ .editor62 .mobile62{display:flex!important}
+ .editor62 form .mobile62{margin-top:15px}
+ .previa62{position:static;margin-top:18px;padding:13px}
+ .previa62 .papel62{max-height:65vh}
+ .editor62 .panel label{margin:13px 0}
+}
+@media(max-width:500px){
+ .previa62 .papel62{padding:16px}
+ .papel62:has(table){padding:12px 8px!important}
+ .papel62 table{font-size:clamp(10px,2.8vw,12px)}
+ .papel62 :is(td,th){padding:3px 1px}
+ .barra62,.logo62{margin:12px 0 0;gap:5px}
+ :is(.barra62,.logo62) button{padding:9px 8px;font-size:13px}
+}
+@media print{
+ @page{size:A4;margin:14mm}
+ body:has(#imprimir62)>:not(#imprimir62){display:none!important}
+ body:has(#imprimir62){background:white!important;color-scheme:light}
+ body:has(#imprimir62)>#imprimir62{display:block!important}
+ #imprimir62 :is(td,th){height:20px;padding:2px 5px}
+ #imprimir62 th{color:black;background:#e6edf5}
+ #imprimir62 tr{break-inside:avoid}
+ #imprimir62 h3{break-after:avoid}
+}

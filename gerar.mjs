@@ -4,10 +4,11 @@ import {directory,sections,structured} from './categorias.mjs'
 import {publicar} from './publicar-guias.mjs'
 import {posts} from './tutoriais.mjs'
 import {readFileSync,writeFileSync,readdirSync,rmSync} from 'node:fs'
-import {data,slug,order,antigos,cats} from './catalogo.mjs'
+import {documentos,data,slug,order,antigos,cats} from './catalogo.mjs'
 const read=f=>readFileSync(f,'utf8'),write=(file,value)=>writeFileSync('dist/'+file,value)
 const host='https://resolveja.krcbuilds.com.br'
 const guides=new Map(read('guias.txt').trim().split(/\r?\n/).map(l=>{let [key,...rest]=l.split('|');return [key,rest]}))
+import {fontes} from './fontes62.mjs'
 import {glyph} from './icones.mjs'
 const redirects={
  ...Object.fromEntries(Object.values(antigos).map(name=>[name,slug(17)+'?modo='+name])),
@@ -24,7 +25,7 @@ const logo=home.match(/<a [^>]*class=logo.*?<\/a>/)[0]
 const link=i=>'<a href="/'+slug(i)+'">'+glyph(data[i][1])+data[i][2]+'</a>'
 const ad='<aside hidden data-ad-slot="apos-guia" aria-label="Publicidade"></aside>'
 const inicio=`<header><nav>${logo}<details><summary><i data-lucide="list-filter"></i><span>Ferramentas</span><i data-lucide="chevron-down"></i></summary><div id="menu"><button id="all">${glyph("layout-grid")}Todas as ferramentas</button>${sections.map(x=>'<a href="/'+x.key+'">'+glyph(x.icon)+x.title+'</a>').join('')}<a href="/tutoriais">${glyph("book-open")}Tutoriais</a></div></details><button id="tourStart" aria-label="Rever tutorial"><i data-lucide="circle-question-mark"></i><span>Tutorial</span></button><button id=fav aria-label="Favoritos"><i data-lucide=heart></i><span>Favoritos</span></button><button id=theme aria-label="Alternar tema"></button></nav></header>
-<main id="inicio"><section><img src=camadas.svg fetchpriority=high alt=""><h1>Ferramentas online <em>grátis</em></h1><p>Organize escalas, calcule salários e edite PDFs sem cadastro.</p><label><i data-lucide=search></i><input type=search placeholder="Buscar ${order.length+1} ferramentas" id=q autocomplete=off aria-label="Buscar ferramentas" aria-controls="matches" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label><div id="matches" hidden></div></section>
+<main id="inicio"><section><img src=camadas.svg fetchpriority=high alt=""><h1>Ferramentas online <em>grátis</em></h1><p>Crie documentos, organize escalas e edite PDFs sem cadastro.</p><label><i data-lucide=search></i><input type=search placeholder="Buscar ${order.length+1} ferramentas" id=q autocomplete=off aria-label="Buscar ferramentas" aria-controls="matches" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label><div id="matches" hidden></div></section>
 <div id="filters" aria-label="Categorias"></div>
 <div class="head4"><h2 id=title tabindex="-1" aria-live="polite">Ferramentas em destaque</h2><button id="back" hidden>Voltar ao início</button></div>
 <div id=grid>${order.map(i=>'<a href="/'+slug(i)+'">'+data[i][2]+'</a>').join('')}</div>
@@ -37,10 +38,11 @@ order.forEach(i=>{
  const key=slug(i),url=host+'/'+key
  const [how,example,question,answer]=guides.get(key)
  if(!answer)throw Error(key)
- const reference=({58:['https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html','CLT · arts. 58, 66 a 73 e 611-A'],52:['https://www.gov.br/pt-br/servicos/simular-aposentadoria','Simulação oficial do INSS'],53:['https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026','Receita Federal · tributação de renda fixa'],54:['https://www.bcb.gov.br/estatisticas/remuneradepositospoupanca','Banco Central · remuneração da poupança']})[i]
+ const reference=fontes[i]||({58:['https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html','CLT · arts. 58, 66 a 73 e 611-A'],52:['https://www.gov.br/pt-br/servicos/simular-aposentadoria','Simulação oficial do INSS'],53:['https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026','Receita Federal · tributação de renda fixa'],54:['https://www.bcb.gov.br/estatisticas/remuneradepositospoupanca','Banco Central · remuneração da poupança']})[i]
  const post=posts.find(row=>row[0]===i)
- const related=({0:[1,38,47],17:[20,23,39],62:[33,59,46],5:[1,23,0],6:[2,7,44],7:[2,6,3],11:[12,10,13],12:[11,10,40],13:[11,12,10],20:[21,17,0],21:[20,24,26],23:[1,0,17],24:[25,26,27],25:[24,26,30],26:[24,25,30],58:[60,61,59],59:[62,46,58],60:[58,61,59],61:[58,60,59],50:[36,34,35],51:[36,50,34],52:[34,53,54],53:[54,27,48],54:[53,27,55],55:[28,24,48],56:[58,22,35],44:[2,6,7],45:[10,40,44],46:[33,34,59],47:[43,38,45],48:[27,24,26],49:[38,1,47],1:[38,5,0],2:[6,7,3],3:[40,10,2],10:[40,3,12],22:[42,33,41],38:[1,43,0],39:[40,10,3],40:[3,12,2],41:[42,24,26],42:[22,33,41],43:[38,39,10],34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[57,29,26],57:[28,29,24],27:[53,54,48],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[62,46,59]})[i]||order.filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
+ const related=({43:[47,66,71],39:[65,63,64],47:[66,43,71],63:[65,39,62],64:[70,69,65],65:[62,39,64],66:[47,43,71],67:[68,69,65],68:[69,67,73],69:[68,64,73],70:[64,43,73],71:[47,66,43],72:[43,47,73],73:[69,68,64],74:[64,69,73]})[i]||({0:[1,38,47],17:[20,23,39],62:[33,59,46],5:[1,23,0],6:[2,7,44],7:[2,6,3],11:[12,10,13],12:[11,10,40],13:[11,12,10],20:[21,17,0],21:[20,24,26],23:[1,0,17],24:[25,26,27],25:[24,26,30],26:[24,25,30],58:[60,61,59],59:[62,46,58],60:[58,61,59],61:[58,60,59],50:[36,34,35],51:[36,50,34],52:[34,53,54],53:[54,27,48],54:[53,27,55],55:[28,24,48],56:[58,22,35],44:[2,6,7],45:[10,40,44],46:[33,34,59],47:[43,38,45],48:[27,24,26],49:[38,1,47],1:[38,5,0],2:[6,7,3],3:[40,10,2],10:[40,3,12],22:[42,33,41],38:[1,43,0],39:[40,10,3],40:[3,12,2],41:[42,24,26],42:[22,33,41],43:[38,39,10],34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[57,29,26],57:[28,29,24],27:[53,54,48],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[62,46,59]})[i]||order.filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
  const pageTitle=({
+  43:'Recibo simples de pagamento em PDF e Word',39:'Currículo simples para preencher em PDF e Word',47:'Orçamento de serviços em PDF e Word',
   34:'Calcular salário líquido com INSS e IRRF de 2026',
   35:'Calculadora de férias com adicional de um terço',
   37:'Calcular 13º salário proporcional e segunda parcela',
@@ -62,7 +64,7 @@ order.forEach(i=>{
   24:'Calculadora de porcentagem online',
   33:'Calcular horas trabalhadas com intervalo e virada de dia',
   58:'Gerador de escala 5x2 por equipe com folgas e PDF'
- })[i]||title+' online grátis'
+ })[i]||(documentos.includes(i)?title+' em PDF e Word':title+' online grátis')
  const summary=desc+' '+how.split(/(?<=[.!?]) +/)[0]
  const description=({
   33:'Informe a entrada, a saída e os minutos de pausa. Confira as horas trabalhadas em horas e minutos e em formato decimal, inclusive ao passar da meia-noite.',
@@ -82,15 +84,15 @@ order.forEach(i=>{
 <title>${pageTitle} | ResolveJá</title><meta name="description" content="${description}">
 <link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:title" content="${pageTitle} | ResolveJá"><meta property="og:description" content="${description}"><meta property="og:image" content="${host}/box.png">
 <link rel="icon" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-${i===58?'<link rel="modulepreload" href="/escala.mjs">':i>=59&&i<=61?'<link rel="modulepreload" href="/jornadas.mjs">':''}${css}<link rel="stylesheet" href="/ferramentas.css"></head>
+${i===58?'<link rel="modulepreload" href="/escala.mjs">':i>=59&&i<=61?'<link rel="modulepreload" href="/jornadas.mjs">':''}${css}<link rel="stylesheet" href="/ferramentas.css">${documentos.includes(i)?'<link rel="stylesheet" href="/documentos.css"><link rel="modulepreload" href="/documentos.mjs">':''}</head>
 <body data-tool="${key}"><header><nav>${logo}<a href="/sorteio">Sorteio</a><button id="theme" aria-label="Alternar tema"></button></nav></header>
 <main><a class="trail" href="/">← Início</a>
-<div class="columns"><div class="panel"><div class="category"><i data-lucide="${icon}"></i><a href="/${sections.find(s=>s.id==cat).key}">${cats[cat]}</a></div>
+<div class="columns"><div class="panel"><div class="category"><i data-lucide="${icon}"></i><a href="/${documentos.includes(i)?"categoria-documentos":sections.find(s=>s.id==cat).key}">${documentos.includes(i)?"Documentos":cats[cat]}</a></div>
 <h1 id="name">${title}</h1><p id="desc">${desc}</p>
 <form></form><noscript>Ative o JavaScript para usar esta ferramenta.</noscript><output aria-live="polite"></output>
 ${[20,21].includes(i)?'<a class="extra" href="/sorteio">Abrir sorteio completo →</a>':''}
 <small><i data-lucide="lock-keyhole"></i>Processamento no seu navegador</small></div>
-<div class="lesson">${i===58?"":caso(i)}${i===58?'<h2>Regras consideradas</h2><p>O simulador admite até 42 horas semanais de dezembro de 2026 a novembro de 2027 e até 40 nos demais meses. São limites do modelo. Dividir 42 horas em cinco jornadas resulta em 8h24 por dia. Confira com o responsável pela jornada se a compensação está prevista para sua equipe. As duas folgas são consecutivas, preferencialmente incluindo o domingo. O descanso entre jornadas deve ser de pelo menos 11 horas.</p><p>Acima de 4 e até 6 horas de trabalho, reserve ao menos 15 minutos. Acima de 6 horas, o modelo exige 1 hora. O intervalo deve ocorrer durante o expediente e fica fora da carga trabalhada.</p><p>A simulação não valida normas coletivas nem abrange trabalho noturno urbano após 22h ou regimes especiais. Confira também as semanas que atravessam dois meses.</p>':''}<details open><summary>Como usar esta ferramenta</summary><p>${how}</p>${reference?'<p><a href="'+reference[0]+'">'+reference[1]+' ↗</a></p>':''}<div class="example"><b>Exemplo</b><p>${example}</p></div>
+<div class="lesson">${i===58||i>=63?"":caso(i)}${i===58?'<h2>Regras consideradas</h2><p>O simulador admite até 42 horas semanais de dezembro de 2026 a novembro de 2027 e até 40 nos demais meses. São limites do modelo. Dividir 42 horas em cinco jornadas resulta em 8h24 por dia. Confira com o responsável pela jornada se a compensação está prevista para sua equipe. As duas folgas são consecutivas, preferencialmente incluindo o domingo. O descanso entre jornadas deve ser de pelo menos 11 horas.</p><p>Acima de 4 e até 6 horas de trabalho, reserve ao menos 15 minutos. Acima de 6 horas, o modelo exige 1 hora. O intervalo deve ocorrer durante o expediente e fica fora da carga trabalhada.</p><p>A simulação não valida normas coletivas nem abrange trabalho noturno urbano após 22h ou regimes especiais. Confira também as semanas que atravessam dois meses.</p>':''}<details open><summary>Como usar esta ferramenta</summary><p>${how}</p>${reference?'<p><a href="'+reference[0]+'">'+reference[1]+' ↗</a></p>':''}<div class="example"><b>Exemplo</b><p>${example}</p></div>
 ${i===34?'<p>Tabelas oficiais de 2026 · <a href="https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal">INSS</a> e <a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026">Receita Federal</a></p>':''}</details><h2>Perguntas frequentes</h2><details><summary>${question}</summary><p>${answer}</p></details>
 ${post?'<details><summary>'+post[10]+'</summary><p>'+post[11]+'</p></details>':''}
 </div></div>
