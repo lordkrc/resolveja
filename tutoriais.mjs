@@ -1,3 +1,4 @@
+import {guias63} from './guias63.mjs'
 import {guias58} from "./guias58.mjs"
 import {novos} from "./artigos35.mjs"
 export const posts=[...guias58,
@@ -23,7 +24,7 @@ export const posts=[...guias58,
 'Comece pela descrição da vaga. Anote três atividades que a empresa espera e separe exemplos verdadeiros de quando você realizou algo parecido.',
 'Facilite o contato','Use seu nome, telefone com DDD ou e-mail e o cargo desejado. Revise o contato caractere por caractere. O recrutador deve conseguir encontrar essa informação logo no início da primeira página.',
 'Mostre o que você fez','Para uma vaga de auxiliar administrativo, uma descrição como “Conferi pedidos e organizei o arquivo mensal de notas fiscais” explica melhor sua participação do que “rotinas de escritório”. Inclua empresa e período. Use números apenas quando puder confirmá-los.',
-'Revise no celular','Gere o PDF, abra o arquivo em Downloads e confira as quebras de página. Retire repetições se uma única linha ficou isolada na última folha. Renomeie o documento com seu nome e a vaga antes de anexar. Para editar depois, guarde uma cópia dos textos em suas notas.',
+'Revise no celular','Gere o PDF, abra o arquivo em Downloads e confira as quebras de página. Retire repetições se uma única linha ficou isolada na última folha. Renomeie o documento com seu nome e a vaga antes de anexar. Para editar depois, baixe também a versão em Word.',
 'Como preencher sem experiência formal?','Deixe o campo de experiência em branco e descreva um projeto de curso, trabalho voluntário ou atividade prática no resumo. Indique sua contribuição e o resultado.',[40,10]],
 [2,'como-reduzir-imagem-100-kb','Como reduzir uma imagem para menos de 100 KB',
 'Um portal pode recusar uma foto que aparece como 100 KB no celular. O tamanho exibido pode estar arredondado e alguns sistemas usam limites diferentes em bytes.',
@@ -62,4 +63,4 @@ export const posts=[...guias58,
 'Descubra o custo efetivo','Divida o total final em reais pela quantidade de moeda estrangeira. Se o desembolso foi R$ 1.060 para US$ 200, o custo por dólar foi R$ 5,30. Compare ofertas para a mesma quantidade e modalidade.',
 'Por que a data pode ser anterior à de hoje?','O Banco Central Europeu divulga taxas de referência em dias úteis. A publicação pode permanecer igual durante fins de semana e feriados. Confira a data mostrada pelo conversor.',[24,28],'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html','Banco Central Europeu · taxas de referência']
 ]
-posts.push(...novos)
+posts.push(...novos,...guias63)

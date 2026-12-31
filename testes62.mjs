@@ -28,7 +28,7 @@ try{
  await p.fill('#q','carta de demissão')
  assert.equal(await p.locator('#grid a').first().getAttribute('href'),'/'+slug(63))
  await p.goto(base+'/categoria-documentos')
- assert.equal(await p.locator('.postList a').count(),16)
+ assert.equal(await p.locator('.postList .doc63 > a:first-child').count(),16)
  async function checkSize(){
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,p.url())
  }

@@ -57,6 +57,31 @@
   trail.before(row)
   row.append(trail,whatsapp())
  }else bar.append(whatsapp())
+ const grupos=document.getElementById('grupos63')
+ if(grupos){
+  grupos.hidden=false
+  const fichas=main.querySelectorAll('.doc63')
+  for(const filtro of grupos.children)filtro.onclick=()=>{
+   for(const b of grupos.children)b.setAttribute('aria-pressed',String(b===filtro))
+   for(const ficha of fichas)ficha.hidden=filtro.value!=='0'&&ficha.dataset.grupo!==filtro.value
+  }
+ }
+ const copiar=main.querySelector('.exemplo63 button')
+ if(copiar){
+  copiar.hidden=false
+  copiar.onclick=async()=>{
+   const alvo=main.querySelector('.exemplo63 p'),status=main.querySelector('.exemplo63 small')
+   try{
+    await navigator.clipboard.writeText(alvo.textContent)
+    status.textContent='Exemplo copiado.'
+   }catch{
+    const range=document.createRange()
+    range.selectNodeContents(alvo)
+    const s=window.getSelection();s.removeAllRanges();s.addRange(range)
+    status.textContent='Use a opção Copiar do navegador.'
+   }
+  }
+ }
  main.querySelector('.goTool')?.addEventListener('click',e=>track('event','abrir_ferramenta',{guia:path,ferramenta:e.currentTarget.pathname}))
  main.append(bar)
  const recent=document.querySelector('#recent')
@@ -116,14 +141,18 @@
  const landing=new URL(url)
  const permitidos={
   utm_source:['whatsapp','instagram','facebook','linkedin','link','compartilhar'],
-  utm_medium:['social'],utm_campaign:['compartilhar','resolveja61'],
-  utm_content:['escala','horas','foto','wifi']
+  utm_medium:['social'],utm_campaign:['compartilhar','resolveja61','resolveja63'],
+  utm_content:['escala','horas','foto','wifi','recibo','curriculo','orcamento','ponto']
  }
  for(const [k,opts] of Object.entries(permitidos)){
   const v=tags.get(k)
   if(opts.includes(v))landing.searchParams.set(k,v)
  }
  track('config',measurementId,{page_location:landing.href,allow_google_signals:false,allow_ad_personalization_signals:false})
+ if(main.querySelector('.guia63'))track('event','abrir_documento',{ferramenta:path})
+ for(const link of main.querySelectorAll('.ler63,.guia63'))link.addEventListener('click',()=>{
+  track('event','abrir_guia_documento',{guia:link.pathname,ferramenta:link.closest('.doc63')?.querySelector('a').pathname||path})
+ })
  const script=document.createElement('script')
  script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+measurementId
  document.head.append(script)

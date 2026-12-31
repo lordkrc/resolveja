@@ -40,3 +40,11 @@ A categoria Documentos reúne 16 modelos. Os IDs 39, 43, 47 e 62 preservam os ca
 Execute npm ci, npm run build e node servidor.mjs. Em outro terminal, execute node testes60.mjs, node testes61.mjs e node testes62.mjs. O teste de exportação grava arquivos fictícios em ../testes62 ou na pasta indicada por TEST_OUTPUT. Para publicação direta, compacte apenas o conteúdo de dist com o index.html na raiz.
 
 Quando as métricas são permitidas, inicio_documento indica o início do preenchimento e exportar_documento identifica o formato ou a abertura de impressão. Não registramos o conteúdo nem o nome do arquivo escolhido. Esses eventos não confirmam o salvamento no dispositivo.
+
+## Versão 6.3 · Guias e divulgação
+
+Os 16 modelos têm guias próprios. Os novos textos e trechos para copiar estão em guias63.mjs. O guia de currículo mantém a URL anterior. Para gerar os materiais de divulgação fora de dist, execute node campanha61.mjs ../divulgacao63 --documentos. Use a campanha resolveja63 e publique as páginas antes de compartilhar os links.
+
+Com consentimento, abrir_guia_documento sinaliza o clique no tutorial, abrir_ferramenta registra o clique no botão principal de um guia e abrir_documento registra a visita ao editor. A identificação usa caminhos públicos. Os eventos inicio_documento e exportar_documento continuam disponíveis. A contagem de exportações é uma indicação de uso e pode incluir várias ações da mesma pessoa.
+
+Depois do build, rode node testes58.mjs e node testes63.mjs com o servidor local na porta 4182, além dos testes da versão anterior. Confira na propriedade do domínio atual o processamento do sitemap. A validação local das páginas não confirma a indexação no Google.

@@ -3,9 +3,12 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {browser,css,brand} from './previa61.mjs'
 import {data,slug} from './catalogo.mjs'
 import {glyph} from './icones.mjs'
-const out=process.argv[2]||'../divulgacao61'
+import {cards63} from './campanha63.mjs'
+import {posts} from './tutoriais.mjs'
+const docs=process.argv.includes('--documentos')
+const out=process.argv[2]&&!process.argv[2].startsWith('--')?process.argv[2]:docs?'../divulgacao63':'../divulgacao61'
 mkdirSync(out,{recursive:true})
-const cards=[
+const cards=docs?cards63:[
  {i:58,key:'escala',tag:'Escala 5×2',head:'Quatro pessoas dão conta da semana?',hook:'Com três vagas por dia, falta uma jornada.',demo:['7 dias × 3 vagas','21 jornadas','4 pessoas × 5 dias','20 jornadas'],action:'Confira a cobertura e monte a escala em PDF.',text:'Se você precisa de 3 pessoas por dia, de segunda a domingo, são 21 jornadas por semana. Quatro pessoas em escala 5×2 cobrem no máximo 20. Antes de fechar as folgas, teste a cobertura da sua equipe no ResolveJá e confira cada turno.'},
  {i:2,key:'foto',tag:'Comprimir imagem',head:'O formulário só aceita até 100 KB?',hook:'Escolha o limite e baixe uma cópia em JPEG.',demo:['Limite do arquivo','100 KB','Outras opções','200 ou 500 KB'],action:'Comprima a foto sem enviá-la ao servidor.',text:'Uma foto pesada travou a inscrição? Escolha o limite em KB, baixe o JPEG e amplie os números pequenos para conferir a leitura. A foto é processada no navegador. Guarde o arquivo original.'},
  {i:33,key:'horas',tag:'Horas trabalhadas',head:'Seu turno terminou no dia seguinte?',hook:'Veja como descontar a pausa da madrugada.',demo:['Das 22h às 6h','8 horas','Com 30 min de pausa','7h30'],action:'Calcule a duração do turno em horas e minutos.',text:'Entrou às 22h e saiu às 6h? Com meia hora de pausa, foram 7h30 de trabalho, ou 7,5 horas decimais. Calcule a duração do seu turno no ResolveJá. O cálculo considera horas de relógio e não inclui adicionais.'},
@@ -44,6 +47,13 @@ Em 7 e 28 dias, abra o GA4 em Relatórios → Aquisição → Aquisição de tr�
 Filtre a campanha da sessão por resolveja61. Compare a origem da sessão e a contagem do evento uso_ferramenta. O mesmo visitante pode usar mais de uma vez. As métricas dependem de consentimento.
 No Search Console, confira as impressões, cliques e CTR de cada página separadamente. Links das redes sociais não contam como cliques da Pesquisa Google.
 `
+if(docs)guide=guide.replace('6.1','6.3').replace('resolveja61','resolveja63').replace('uso_ferramenta','exportar_documento')+`
+Os links desta campanha levam aos tutoriais. O botão Abrir leva ao modelo do mesmo assunto.
+No GA4, compare abrir_ferramenta (clique no guia), abrir_documento (visita ao editor), inicio_documento (primeira edição) e exportar_documento (geração de arquivo ou abertura da impressão).
+Para contar somente arquivos, filtre o parâmetro formato por pdf, docx e xlsx. impressao e branco indicam abertura da janela de impressão. Os eventos não confirmam que a pessoa salvou o arquivo.
+Para ver ferramenta e formato nas explorações, cadastre esses parâmetros como dimensões personalizadas de escopo Evento no GA4, se ainda não existirem.
+Use a mesma janela de datas em cada comparação. Registre os resultados após 7 dias e faça a segunda leitura depois de 28 dias. Não some cliques de pesquisa e eventos do Analytics como visitantes únicos.
+`
 try{
  const p=await b.newPage()
  for(const [idx,c] of cards.entries()){
@@ -58,7 +68,7 @@ try{
   }
   guide+='\n\nDIA '+(idx*2+1)+'   •   '+c.tag+'\n\n'+c.text+'\n\n'
   for(const source of ['whatsapp','instagram','facebook','linkedin']){
-   guide+=source+'\nhttps://resolveja.krcbuilds.com.br/'+slug(c.i)+'?utm_source='+source+'&utm_medium=social&utm_campaign=resolveja61&utm_content='+c.key+'\n\n'
+   guide+=source+'\nhttps://resolveja.krcbuilds.com.br/'+(docs?posts.find(p=>p[0]===c.i)[1]:slug(c.i))+'?utm_source='+source+'&utm_medium=social&utm_campaign='+(docs?'resolveja63':'resolveja61')+'&utm_content='+c.key+'\n\n'
   }
  }
  writeFileSync(out+'/Legendas-e-links.txt',guide)

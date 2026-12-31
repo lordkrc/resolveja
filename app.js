@@ -33,6 +33,8 @@ function render(){
  $('#fav').setAttribute('aria-pressed',only)
  $('#personal').hidden=$('#more4').hidden=!initial
  $('#back').hidden=initial
+ const verGuias=$('#abrir63')
+ if(verGuias)verGuias.hidden=cat!==7
  for(const el of $('#filters').children)el.setAttribute('aria-pressed',+el.value===cat)
  grid.replaceChildren()
  const words=q.value.split(/\s+/).map(compact).filter(w=>w&&!['de','do','da','em','para'].includes(w))

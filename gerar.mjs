@@ -28,6 +28,7 @@ const inicio=`<header><nav>${logo}<details><summary><i data-lucide="list-filter"
 <main id="inicio"><section><img src=camadas.svg fetchpriority=high alt=""><h1>Ferramentas online <em>grátis</em></h1><p>Crie documentos, organize escalas e edite PDFs sem cadastro.</p><label><i data-lucide=search></i><input type=search placeholder="Buscar ${order.length+1} ferramentas" id=q autocomplete=off aria-label="Buscar ferramentas" aria-controls="matches" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label><div id="matches" hidden></div></section>
 <div id="filters" aria-label="Categorias"></div>
 <div class="head4"><h2 id=title tabindex="-1" aria-live="polite">Ferramentas em destaque</h2><button id="back" hidden>Voltar ao início</button></div>
+<a id="abrir63" href="/categoria-documentos" hidden>Filtrar por assunto e ver tutoriais →</a>
 <div id=grid>${order.map(i=>'<a href="/'+slug(i)+'">'+data[i][2]+'</a>').join('')}</div>
 <button id="more4">Ver todas as ferramentas <i data-lucide="arrow-down"></i></button>
 <div id="personal"><div class="quick" id="recent"></div><div class="quick" id="saved"></div></div>${ad}</main>`
@@ -87,7 +88,7 @@ order.forEach(i=>{
 ${i===58?'<link rel="modulepreload" href="/escala.mjs">':i>=59&&i<=61?'<link rel="modulepreload" href="/jornadas.mjs">':''}${css}<link rel="stylesheet" href="/ferramentas.css">${documentos.includes(i)?'<link rel="stylesheet" href="/documentos.css"><link rel="modulepreload" href="/documentos.mjs">':''}</head>
 <body data-tool="${key}"><header><nav>${logo}<a href="/sorteio">Sorteio</a><button id="theme" aria-label="Alternar tema"></button></nav></header>
 <main><a class="trail" href="/">← Início</a>
-<div class="columns"><div class="panel"><div class="category"><i data-lucide="${icon}"></i><a href="/${documentos.includes(i)?"categoria-documentos":sections.find(s=>s.id==cat).key}">${documentos.includes(i)?"Documentos":cats[cat]}</a></div>
+<div class="columns"><div class="panel"><div class="category"><i data-lucide="${icon}"></i><a href="/${documentos.includes(i)?"categoria-documentos":sections.find(s=>s.id==cat).key}">${documentos.includes(i)?"Documentos":cats[cat]}</a>${documentos.includes(i)&&post?'<a class="guia63" href="/'+post[1]+'">Ler tutorial →</a>':''}</div>
 <h1 id="name">${title}</h1><p id="desc">${desc}</p>
 <form></form><noscript>Ative o JavaScript para usar esta ferramenta.</noscript><output aria-live="polite"></output>
 ${[20,21].includes(i)?'<a class="extra" href="/sorteio">Abrir sorteio completo →</a>':''}
@@ -96,7 +97,7 @@ ${[20,21].includes(i)?'<a class="extra" href="/sorteio">Abrir sorteio completo �
 ${i===34?'<p>Tabelas oficiais de 2026 · <a href="https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal">INSS</a> e <a href="https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026">Receita Federal</a></p>':''}</details><h2>Perguntas frequentes</h2><details><summary>${question}</summary><p>${answer}</p></details>
 ${post?'<details><summary>'+post[10]+'</summary><p>'+post[11]+'</p></details>':''}
 </div></div>
-${i===58?caso(i)+cobertura:""}${post?'<div class="quick"><a href="/'+post[1]+'">Guia · '+post[2]+' →</a></div>':''}${ad}<div class="more"><h2>Ferramentas relacionadas</h2><div class="row">${related.map(link).join('')}</div></div></main>
+${i===58?caso(i)+cobertura:""}${post&&!documentos.includes(i)?'<div class="quick"><a href="/'+post[1]+'">Guia · '+post[2]+' →</a></div>':''}${ad}<div class="more"><h2>Ferramentas relacionadas</h2><div class="row">${related.map(link).join('')}</div></div></main>
 ${footer}<script src="/app.js"></script></body></html>`)
 })
 publicar({host,write,css,logo,footer,link})
