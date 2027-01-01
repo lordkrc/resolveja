@@ -41,7 +41,7 @@ order.forEach(i=>{
  if(!answer)throw Error(key)
  const reference=fontes[i]||({58:['https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html','CLT · arts. 58, 66 a 73 e 611-A'],52:['https://www.gov.br/pt-br/servicos/simular-aposentadoria','Simulação oficial do INSS'],53:['https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026','Receita Federal · tributação de renda fixa'],54:['https://www.bcb.gov.br/estatisticas/remuneradepositospoupanca','Banco Central · remuneração da poupança']})[i]
  const post=posts.find(row=>row[0]===i)
- const related=({43:[47,66,71],39:[65,63,64],47:[66,43,71],63:[65,39,62],64:[70,69,65],65:[62,39,64],66:[47,43,71],67:[68,69,65],68:[69,67,73],69:[68,64,73],70:[64,43,73],71:[47,66,43],72:[43,47,73],73:[69,68,64],74:[64,69,73]})[i]||({0:[1,38,47],17:[20,23,39],62:[33,59,46],5:[1,23,0],6:[2,7,44],7:[2,6,3],11:[12,10,13],12:[11,10,40],13:[11,12,10],20:[21,17,0],21:[20,24,26],23:[1,0,17],24:[25,26,27],25:[24,26,30],26:[24,25,30],58:[60,61,59],59:[62,46,58],60:[58,61,59],61:[58,60,59],50:[36,34,35],51:[36,50,34],52:[34,53,54],53:[54,27,48],54:[53,27,55],55:[28,24,48],56:[58,22,35],44:[2,6,7],45:[10,40,44],46:[33,34,59],47:[43,38,45],48:[27,24,26],49:[38,1,47],1:[38,5,0],2:[6,7,3],3:[40,10,2],10:[40,3,12],22:[42,33,41],38:[1,43,0],39:[40,10,3],40:[3,12,2],41:[42,24,26],42:[22,33,41],43:[38,39,10],34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[57,29,26],57:[28,29,24],27:[53,54,48],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[62,46,59]})[i]||order.filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
+ const related=({43:[47,66,71],39:[65,63,64],47:[66,43,71],63:[65,39,62],64:[70,69,65],65:[62,39,64],66:[47,43,71],67:[68,69,65],68:[69,67,73],69:[68,64,73],70:[64,43,73],71:[47,66,43],72:[43,47,73],73:[69,68,64],74:[64,69,73],75:[65,62,69],76:[39,65,63],77:[73,69,64],78:[70,43,64]})[i]||({0:[1,38,47],17:[20,23,39],62:[33,59,46],5:[1,23,0],6:[2,7,44],7:[2,6,3],11:[12,10,13],12:[11,10,40],13:[11,12,10],20:[21,17,0],21:[20,24,26],23:[1,0,17],24:[25,26,27],25:[24,26,30],26:[24,25,30],58:[60,61,59],59:[62,46,58],60:[58,61,59],61:[58,60,59],50:[36,34,35],51:[36,50,34],52:[34,53,54],53:[54,27,48],54:[53,27,55],55:[28,24,48],56:[58,22,35],44:[2,6,7],45:[10,40,44],46:[33,34,59],47:[43,38,45],48:[27,24,26],49:[38,1,47],1:[38,5,0],2:[6,7,3],3:[40,10,2],10:[40,3,12],22:[42,33,41],38:[1,43,0],39:[40,10,3],40:[3,12,2],41:[42,24,26],42:[22,33,41],43:[38,39,10],34:[35,36,37],35:[34,36,37],36:[34,35,37],37:[34,35,36],28:[57,29,26],57:[28,29,24],27:[53,54,48],30:[25,26,24],31:[28,29,24],32:[26,24,29],33:[62,46,59]})[i]||order.filter(j=>j!==i&&data[j][0]===cat).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,3)
  const pageTitle=({
   43:'Recibo simples de pagamento em PDF e Word',39:'Currículo simples para preencher em PDF e Word',47:'Orçamento de serviços em PDF e Word',
   34:'Calcular salário líquido com INSS e IRRF de 2026',
@@ -64,10 +64,18 @@ order.forEach(i=>{
   15:'Converter texto para letras minúsculas',
   24:'Calculadora de porcentagem online',
   33:'Calcular horas trabalhadas com intervalo e virada de dia',
-  58:'Gerador de escala 5x2 por equipe com folgas e PDF'
+  75:'Modelo de declaração de comparecimento em PDF e Word',
+  76:'Carta de recomendação profissional para preencher',
+  77:'Autorização de retirada de encomenda por terceiros',
+  78:'Recibo de aluguel simples para editar e imprimir',
+  58:'Escala de revezamento 5x2 com rodízio de funções e PDF'
  })[i]||(documentos.includes(i)?title+' em PDF e Word':title+' online grátis')
  const summary=desc+' '+how.split(/(?<=[.!?]) +/)[0]
  const description=({
+  75:'Preencha uma declaração de comparecimento com data e horários de entrada e saída. Confira o exemplo e baixe o modelo em PDF ou Word.',
+  76:'Faça uma carta de recomendação profissional com cargo, período e exemplos de resultados. Edite o texto e baixe em Word ou PDF.',
+  77:'Preencha uma autorização para retirada de encomenda por terceiros. Informe o código, a unidade e a validade. Confira os requisitos antes de imprimir.',
+  78:'Crie um recibo de aluguel simples para editar e imprimir. Inclua valor por extenso, endereço e saldo de pagamento parcial. Baixe em PDF ou Word.',
   33:'Informe a entrada, a saída e os minutos de pausa. Confira as horas trabalhadas em horas e minutos e em formato decimal, inclusive ao passar da meia-noite.',
   62:'Preencha a folha de ponto mensal, desconte as pausas e confira o total de horas. Imprima ou salve em PDF pelo navegador, sem cadastro.',
   35:'Simule o valor bruto das férias para os dias de descanso escolhidos e veja o adicional de um terço separado do salário do período.',
@@ -78,7 +86,7 @@ order.forEach(i=>{
   1:'Gere um QR Code para compartilhar sua rede Wi-Fi, um link ou um texto. Personalize com um logo e baixe a imagem em PNG.',
   2:'Escolha um limite de 100, 200 ou 500 KB ou digite outro valor. Comprima a foto no navegador e baixe em JPEG sem enviar o arquivo ao servidor.',
   10:'Reúna vários PDFs em um arquivo. Selecione dois ou mais documentos sem senha e baixe o PDF combinado direto no navegador.',
-  58:'Monte a escala 5x2 do mês por equipe. Configure jornadas, folgas e feriados, salve um modelo e baixe o PDF para o mural com ou sem horários.'
+  58:'Monte uma escala 5x2 por equipe. Alterne funções, configure folgas e feriados e baixe o PDF para o mural com ou sem horários.'
  })[i]||(summary.length<=160?summary:desc)
 
  write(key+'.html',`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

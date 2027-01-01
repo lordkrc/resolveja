@@ -48,3 +48,13 @@ Os 16 modelos têm guias próprios. Os novos textos e trechos para copiar estão
 Com consentimento, abrir_guia_documento sinaliza o clique no tutorial, abrir_ferramenta registra o clique no botão principal de um guia e abrir_documento registra a visita ao editor. A identificação usa caminhos públicos. Os eventos inicio_documento e exportar_documento continuam disponíveis. A contagem de exportações é uma indicação de uso e pode incluir várias ações da mesma pessoa.
 
 Depois do build, rode node testes58.mjs e node testes63.mjs com o servidor local na porta 4182, além dos testes da versão anterior. Confira na propriedade do domínio atual o processamento do sitemap. A validação local das páginas não confirma a indexação no Google.
+
+## Versão 6.4 · Funções, documentos e acesso recente
+
+Em Escala por equipe → Funções, deixe vazio para manter a escala sem rodízio ou cadastre de duas a seis funções e selecione quem participa. O gerador distribui as funções por dia entre os participantes em serviço. O rodízio ignora folgas e ausências. Quando há menos participantes do que funções, o painel informa as lacunas. Revise a disponibilidade e a habilitação das pessoas para cada atividade. A distribuição diária não garante cobertura de todas as horas de cada turno. O botão Próximo mês preserva a sequência de funções da equipe se nomes, setor e lista de funções permanecerem iguais. O modelo salvo guarda as configurações, sem copiar edições manuais ou contagens.
+
+A escala avançada inclui rodízio para todos os escalados, inclusive no preenchimento com códigos. O Excel avançado inclui a aba Funções quando o recurso é usado. Os dois formatos de PDF mostram as funções. Os nomes de teste não são pré-carregados no site.
+
+Os quatro novos modelos têm guias e exemplos. Consulte docs/SEO-v6.4.txt e docs/sugestoes-v6.4.json para as fontes e critérios. Com métricas permitidas, abrir_por_busca e abrir_por_recentes registram o caminho público da ferramenta escolhida. O texto da busca permanece no aparelho.
+
+Para validar, execute npm run build e inicie node servidor.mjs. Em outro terminal, execute os testes 55, 58, 60, 61, 62, 63 e 64 com node testesNN.mjs. Os arquivos de teste ficam fora de dist. Publique apenas o conteúdo de dist na raiz do ZIP.

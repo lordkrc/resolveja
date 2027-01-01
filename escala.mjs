@@ -1,3 +1,4 @@
+import {configurar,distribuir} from './rodizio.mjs'
 import {equipes} from './equipes.mjs'
 import {historico} from './historico.mjs'
 import {importarEquipe,relatorio} from './planilha-escala.mjs'
@@ -64,6 +65,8 @@ export function escala(form,out){
  <p class="nota52" id="codigos52" hidden>Nome | códigos desde o dia 1. D = Dia, N = Noite, F = Folga, H = Feriado, V = Férias, A = Afastamento, I = Indisponível, ? = pendente. Só o nome cria uma linha pendente.</p>
  <label>Colaboradores · um por linha<textarea name="nomes" placeholder="Até 100 pessoas"></textarea></label>
  <p class="nota52">Deixe vazio para o calendário individual. Use nomes distintos. O histórico fica em Minhas escalas.</p>
+ <label>Rodízio de funções (opcional)<textarea name="funcoes" rows="2" maxlength="300" placeholder="Suporte&#10;Rua"></textarea></label>
+ <p class="nota52">Uma função por linha, de 2 a 6. Distribuição diária entre os escalados dos dois turnos. Confira a cobertura de cada horário.</p>
  <details id="imp49"><summary>Importar colaboradores do Excel</summary>
  <label>Primeira coluna da primeira aba · até 100 nomes<input id="excel49" type="file" accept=".xls,.xlsx"></label>
  <p class="nota52" id="msg49" role="status">Um nome por linha, com ou sem cabeçalho Nome. Os nomes serão adicionados à lista.</p></details>
@@ -216,6 +219,7 @@ export function escala(form,out){
    const modelo=montar(v,nomes.length?nomes:['Individual'])
    if(v.manual)modelo.pessoas=lerEscala(linhas,modelo.lista.length)
    preparar(modelo,v,perfis,anterior)
+   configurar(modelo,v.funcoes,anterior)
    const mov=moveis(+v.mes.slice(0,4))
    modelo.lista.forEach((d,i)=>{if(d.feriado&&!d.evento)d.evento=mov[v.mes.slice(5)+'-'+pad(i+1)]||'Feriado local'})
    exibir(modelo,v,nomes)
@@ -366,7 +370,7 @@ function editar(el,model,avancar,gravar){
    if(+escolha.value>=0&&p!==pessoas[+escolha.value])continue
    const label=add(listaDia,'label')
    const left=add(label,'span')
-   add(left,'b',p.nome)
+   add(left,'b',p.nome+(p.funcoes?.[atual]?' · '+p.funcoes[atual]:''))
    const horas=add(left,'small')
    const sel=add(label,'select')
    sel.setAttribute('aria-label',p.nome+' · dia '+(atual+1))
@@ -379,7 +383,17 @@ function editar(el,model,avancar,gravar){
     horas.textContent=(row.includes(4)?'—':total(row,dia))+' na semana · '+(p.dias.includes(4)?'—':total(p.dias,dia))+' no mês'
    }
    atualizar()
-   sel.onchange=()=>{p.dias[atual]=+sel.value;atualizar();verificar();gravar()}
+   sel.onchange=()=>{
+    p.dias[atual]=+sel.value
+    distribuir(model)
+    if(model.funcoes?.length){
+     const scroll=listaDia.scrollTop,idx=[...listaDia.querySelectorAll('select')].indexOf(sel)
+     mostrar()
+     listaDia.scrollTop=scroll
+     listaDia.querySelectorAll('select')[idx]?.focus({preventScroll:true})
+    }else atualizar()
+    verificar();gravar()
+   }
   }
   listaDia.scrollTop=0
   pintar()
@@ -401,6 +415,7 @@ function editar(el,model,avancar,gravar){
  function verificar(){
   const erros=new Set()
   const avisos=[]
+  if(model.semFuncao?.length)avisos.push('Funções sem cobertura · '+model.semFuncao.map(a=>'dia '+a.dia+' ('+a.faltam.join(', ')+')').join(' · '))
   if(model.continuou)avisos.push('Jornadas do mês anterior consideradas na primeira semana.')
   copiar.textContent='Copiar escala'
   const pendentes=pessoas.reduce((n,p)=>n+p.dias.filter(d=>d===4).length,0)

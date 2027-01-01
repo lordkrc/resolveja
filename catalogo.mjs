@@ -56,7 +56,7 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 6|arrow-left-right|Conversor de moedas|Converta real, dólar, euro e outras moedas com cotação datada.|cambio
 3|calendar-heart|Calendário de feriados nacionais|Veja feriados do Brasil e dias da semana.|calendario
 5|gauge|Calculadora de consumo de combustível|Descubra quantos quilômetros seu veículo faz por litro.|Quilometragem inicial#;Quilometragem final#;Litros reabastecidos#;Preço por litro em R$ (0 se desconhecido)#0
-3|calendar-days|Calculadora de escala 5x2|Monte turnos e folgas da equipe e baixe a escala em PDF.|escala
+3|calendar-days|Calculadora de escala 5x2|Monte turnos, folgas e rodízio de funções por equipe. Baixe em PDF.|escala
 3|hourglass|Calculadora de banco de horas|Compare a jornada prevista com as horas trabalhadas e confira o saldo de vários dias.|rh
 3|sun-moon|Calculadora de escala 12x36|Veja seus plantões de 12 horas e os descansos no calendário do mês.|rh
 3|calendar-fold|Calculadora de escala 6x1|Simule seis dias de trabalho e um de folga a partir de uma data conhecida.|rh
@@ -72,7 +72,11 @@ const data=`4|message-circle-more|Link para WhatsApp|Crie um link direto para co
 7|handshake|Contrato de prestação de serviços|Defina entregas, pagamentos e responsabilidades em uma minuta.|doc
 7|shopping-bag|Contrato de compra e venda|Prepare uma minuta para a venda de um bem móvel usado.|doc
 7|stamp|Procuração simples|Delimite os poderes e a validade para uma tarefa específica.|doc
-7|plane|Autorização de viagem para menor|Organize os dados da viagem e confira os requisitos oficiais.|doc`.split('\n').map(x=>x.split('|'))
+7|plane|Autorização de viagem para menor|Organize os dados da viagem e confira os requisitos oficiais.|doc
+7|calendar-check|Declaração de comparecimento|Registre data, horário de chegada e saída e o responsável pela confirmação.|doc
+7|mail-check|Carta de recomendação profissional|Destaque a experiência, uma entrega e as competências da pessoa indicada.|doc
+7|package-check|Autorização para retirada de encomenda|Identifique quem pode retirar o pacote, o código do pedido e a validade.|doc
+7|house-plus|Recibo de aluguel|Registre o imóvel, o mês de referência e o valor recebido por extenso.|doc`.split('\n').map(x=>x.split('|'))
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),slug=i=>norm(data[i][2]).replaceAll(' ','-')
 export {data, norm, slug}
 
@@ -81,7 +85,7 @@ export const antigos={4:'contador-de-caracteres',14:'maiusculas',15:'minusculas'
 export const ativo=i=>Object.hasOwn(antigos,i)?17:i
 const first=[58,61,60,59,62,35,36,34,37,46,50,51,33,56,52,55,38,39,40,44,45,47,48,49,57,53,54,1,17,41,42,43,24,0,21,3,10,27,20,2,26]
 export const order=[...first,...data.map((_,i)=>i).filter(i=>ativo(i)===i&&!first.includes(i))]
-export const documentos=[43,39,63,64,47,62,65,66,67,68,69,70,71,72,73,74]
+export const documentos=[43,39,63,64,47,62,65,66,67,68,69,70,71,72,73,74,75,76,77,78]
 export const categoryOrder=[3,7,2,1,6,5,4]
 export const categoryIcons=['','image','file-text','briefcase-business','blocks','calculator','trending-up','folder-open']
 export const cats=['Todas','Imagens','PDF','Trabalho e RH','Utilidades','Calculadoras','Finanças','Documentos']

@@ -1,3 +1,4 @@
+import {lerFuncoes,configurar,distribuir} from './rodizio.mjs'
 import {nacionais} from './feriados.mjs'
 import {preparar} from './planejador.mjs'
 export function equipes(columns,montar,limit){
@@ -90,6 +91,13 @@ export function equipes(columns,montar,limit){
 #rjeq #askModel,#rjeq #modelInfo{overflow-wrap:anywhere}
 #rjeq #modelPanel .fields{margin:8px 0}
 #rjeq .rule{height:auto}
+#rjeq .position{display:block;font-weight:700;color:var(--p);overflow-wrap:anywhere;line-height:1.2}
+#rjeq .roleList{display:flex;gap:8px;flex-wrap:wrap;max-height:165px;overflow:auto;padding:6px 0}
+#rjeq .roleList label{display:flex;align-items:center;gap:6px;padding:7px;background:var(--soft);border-radius:8px;overflow-wrap:anywhere}
+#rjeq .roleList input{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--p);flex:none}
+#rjeq .roleGaps{color:var(--warn);margin-top:8px;overflow-wrap:anywhere}
+#rjeq .roleGaps div{max-height:135px;overflow:auto}
+@container (max-width:480px){#rjeq #tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#rjeq #tabs button{padding:8px 2px}}
 </style>
 
 <div style="padding:18px 3%">
@@ -98,7 +106,7 @@ export function equipes(columns,montar,limit){
 <details id="modelPanel"><summary>Meus modelos · salvar e importar</summary>
 <div class="fields"><label>Nome do modelo<input id="modelName" maxlength="64" placeholder="Ex. Equipe de atendimento"></label>
 <label id="libraryLabel">Modelos salvos<select id="library"></select></label></div>
-<small>Use outro nome para criar uma cópia. O modelo guarda equipes, pessoas, jornadas e regras. Alterações no calendário e feriados locais valem só para o mês em tela.</small>
+<small>Use outro nome para criar uma cópia. O modelo guarda equipes, pessoas, jornadas, regras e funções. Use Próximo mês para continuar o rodízio. Alterações no calendário e feriados locais valem só para o mês em tela.</small>
 <div class="row" style="margin-top:10px;justify-content:flex-start;gap:7px">
 <button class="primary" id="saveModel">Salvar como modelo</button>
 <button class="purple" id="useModel">Usar modelo</button>
@@ -111,7 +119,7 @@ export function equipes(columns,montar,limit){
 </div>
 <div class="layout">
 <aside class="box"><div class="row"><h2>Equipes</h2><span id="count" class="pill good"></span></div><div id="groups"></div><button id="addTeam">＋ Adicionar equipe</button></aside>
-<section class="box"><div id="tabs"><button>Equipe</button><button>Jornada</button><button>Folgas e feriados</button></div>
+<section class="box"><div id="tabs"><button>Equipe</button><button>Jornada</button><button>Folgas e feriados</button><button>Funções</button></div>
 <div id="editor"></div>
 <div id="message" role="alert"></div>
 </section></div>
@@ -122,8 +130,9 @@ export function equipes(columns,montar,limit){
 </div>`
  const q=s=>root.querySelector(s)
 const tabs=[...q('#tabs').children]
-const fresh=()=>({name:'',people:'',hours:42,start:'',pause:60,min:1,rules:['','',''],holiday:''})
+const fresh=()=>({name:'',people:'',hours:42,start:'',pause:60,min:1,rules:['','',''],holiday:'',roles:'',excluded:[]})
 const teams=[fresh()]
+let anteriores=[]
 let active=0,tab=0,all=false,models=[]
 const period=q('#period'),week=q('#week'),local=q('#localDays'),now=new Date()
 period.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')
@@ -163,7 +172,18 @@ function editor(){
   const hint=t.pair?'Sábado e domingo são reservados para descanso, mesmo quando coincidem com um feriado.':'O feriado tem prioridade sobre a regra do dia da semana.'
   html+='<div class="hint">'+hint+'</div>'
  }
+ if(tab===3){
+  html='<div class="row"><h2>Rodízio de funções</h2><span class="pill good">Opcional</span></div>'+
+   '<label style="margin-top:12px">Funções · uma por linha<textarea data-key="roles" maxlength="300" rows="3" placeholder="Suporte&#10;Rua">'+esc(t.roles)+'</textarea></label>'+
+   '<div class="hint">Informe de 2 a 6 funções ou deixe vazio para desativar. Quem trabalha sozinho alterna. Quando há mais pessoas, a escala distribui as funções e evita repetições sempre que possível. Turnos e folgas não mudam.</div>'+
+   '<strong>Participantes</strong><div class="roleList">'+names(t).map((nome,i)=>'<label><input type="checkbox" data-person="'+i+'" '+(t.excluded.includes(nome)?'':'checked')+'>'+esc(nome)+'</label>').join('')+'</div>'+
+   (names(t).length?'<small>Desmarque quem não participa. Essa pessoa mantém o horário, sem função atribuída.</small>':'<small>Adicione os nomes na aba Equipe.</small>')
+ }
  q('#editor').innerHTML=html
+ q('#editor').querySelectorAll('[data-person]').forEach(box=>box.onchange=()=>{
+  t.excluded=[...q('#editor').querySelectorAll('[data-person]:not(:checked)')].map(b=>names(t)[+b.dataset.person])
+  all=false;preview()
+ })
  if(!tab&&teams.length>1){
  const remove=document.createElement('button')
  remove.textContent='Remover equipe'
@@ -175,6 +195,7 @@ function editor(){
   if(k==='pair'){t.pair=el.value===''?undefined:el.value==='both';t.rules[0]=t.rules[1]=t.pair?'off':'';if(t.pair)t.holiday='extra';editor()}
   else if(/^\d$/.test(k)){t.rules[+k]=el.value;if(k==='2'){t.holiday=t.pair?'extra':'';editor()}}
   else t[k]=el.type==='number'?Number(el.value):el.value
+  if(k==='people')t.excluded=t.excluded.filter(n=>names(t).includes(n))
   all=false;groups();preview()
  })
 }
@@ -186,6 +207,9 @@ function problem(t){
  if(ns.length>100||new Set(ns).size!==ns.length)return [0,'Use até 100 nomes distintos por equipe.']
  if(!/^\d{2}:\d{2}$/.test(t.start)||!Number.isInteger(t.hours)||t.hours<1||t.hours>42||!Number.isInteger(t.pause)||t.pause<0||t.pause>120||!Number.isInteger(t.min)||t.min<1||t.min>100||end(t)>=1440)return [1,'Confira a jornada, o intervalo e o mínimo da equipe.']
  if(t.hours>limit(period.value))return [1,'Para este mês, ajuste a jornada para até '+limit(period.value)+' horas.']
+ try{
+  if(lerFuncoes(t.roles).length&&!ns.some(n=>!t.excluded.includes(n)))return [3,'Selecione pelo menos um participante.']
+ }catch(e){return [3,e.message]}
  if(t.rules.includes('')||t.rules[2]==='off'&&!t.holiday)return [2,'Selecione todas as regras de folga e feriados.']
  if(t.rules.every(v=>v==='off')&&t.holiday==='incl')return [2,'Há três dias fechados. Escolha folga adicional ou abra um dia para plantão.']
 }
@@ -196,6 +220,7 @@ function build(t){
  const m=montar(v,names(t))
  preparar(m,v,new Map(),null)
  m.turnos.length=1
+ configurar(m,t.roles,anteriores.find(a=>a.setor===m.setor),t.excluded)
  return m
 }
 function sheet(m,mi){
@@ -210,17 +235,22 @@ function sheet(m,mi){
    if(!d.aberto)return cell(d.feriado?dual('Folga<br>feriado','H'):dual('Folga','F'),'rest')
    const on=p.dias[k]===0
    if(on)mins+=m.dia
-   const label=esc(p.nome)+' · dia '+(k+1)+(on?' · Marcar folga':' · Marcar trabalho')
-   return cell('<button data-shift="'+mi+'-'+m.pessoas.indexOf(p)+'-'+k+'" aria-label="'+label+'">'+(on?dual(fmt(tr.ini)+'<br>'+fmt(tr.fim),'T'):dual('Folga','F'))+'</button>',on?'editable':'editable rest')
+   const role=p.funcoes?.[k]
+   const roleTag=role?'<span class="position">'+dual(esc(role),String(m.funcoes.indexOf(role)+1))+'</span>':''
+   const label=esc(p.nome)+' · dia '+(k+1)+(role?' · '+esc(role):'')+(on?' · Marcar folga':' · Marcar trabalho')
+   return cell('<button data-shift="'+mi+'-'+m.pessoas.indexOf(p)+'-'+k+'" aria-label="'+label+'">'+(on?roleTag+dual(fmt(tr.ini)+'<br>'+fmt(tr.fim),role?'':'T'):dual('Folga','F'))+'</button>',on?'editable':'editable rest')
   })+cell(fmt(mins),'tot')
  }
  grid+=cell('Em serviço','nm tot')+cols(d=>cell(d.aberto?d.cover:'–',d.gap?'missing':'tot'))+cell('','tot')
+ const legenda=m.funcoes.length?'<small>Funções · '+m.funcoes.map((f,i)=>(i+1)+' = '+esc(f)).join(' · ')+'</small>':''
+ const avisos=m.semFuncao?.length?'<details class="roleGaps"><summary>Funções sem cobertura em '+m.semFuncao.length+(m.semFuncao.length===1?' dia':' dias')+' do mês</summary><div>'+m.semFuncao.map(a=>'<p>Dia '+pad(a.dia)+' · '+esc(a.faltam.join(', '))+'</p>').join('')+'</div></details>':''
  const gaps=m.lista.flatMap((d,i)=>d.gap?[i+1]:[])
- return '<section class="week box"><div class="row"><h2>'+esc(m.setor)+'</h2><span class="pill '+(m.alertas?'flag':'good')+'">'+m.pessoas.length+' pessoas</span></div><small>'+esc(tr.label)+' · Mínimo de '+m.min[0]+'</small><div class="sheet">'+grid+'</div><small><span class="compact">T = Trabalho · F = Folga · H = Feriado livre · </span>* Feriado</small>'+(gaps.length?'<div class="hint flag">Cobertura insuficiente nos dias '+gaps.join(', ')+'. Revise antes de publicar.</div>':'')+summary(m)+'</section>'
+ return '<section class="week box"><div class="row"><h2>'+esc(m.setor)+'</h2><span class="pill '+(m.alertas?'flag':'good')+'">'+m.pessoas.length+' pessoas</span></div><small>'+esc(tr.label)+' · Mínimo de '+m.min[0]+'</small>'+legenda+'<div class="sheet">'+grid+'</div><small><span class="compact">T = Trabalho · F = Folga · H = Feriado livre · </span>* Feriado</small>'+(gaps.length?'<div class="hint flag">Cobertura insuficiente nos dias '+gaps.join(', ')+'. Revise antes de publicar.</div>':'')+avisos+summary(m)+'</section>'
 }
 function review(){
  const roster=new Map()
  for(const m of models){
+  distribuir(m)
   m.issues=new Set()
   m.lista.forEach((d,i)=>{
    d.cover=m.pessoas.filter(p=>p.dias[i]===0).length
@@ -251,12 +281,13 @@ function review(){
    if(run===6)s.m.issues.add(s.name+' · seis dias seguidos até o dia '+(s.k+1))
   })
  }
- for(const m of models)m.alertas=m.issues.size>0||m.lista.some(d=>d.gap)
+ for(const m of models)m.alertas=!!m.semFuncao?.length||m.issues.size>0||m.lista.some(d=>d.gap)
 }
 function summary(m){
- return '<details class="monthly"><summary>Horas por colaborador no mês</summary>'+m.pessoas.map(p=>{
+ return '<details class="monthly"><summary>Horas por colaborador no mês'+(m.funcoes.length?' e totais por função':'')+'</summary>'+m.pessoas.map(p=>{
   const count=p.dias.filter(v=>v===0).length,n=count*m.dia
-  return '<div class="row"><span>'+esc(p.nome)+'</span><strong>'+count+' dias · '+Math.floor(n/60)+'h'+pad(n%60)+'</strong></div>'
+  const stats=p.funcoes?'<small>'+m.funcoes.map(f=>esc(f)+' · '+p.funcoes.filter(x=>x===f).length).join(' / ')+'</small>':''
+  return '<div class="row"><span>'+esc(p.nome)+stats+'</span><strong>'+count+' dias · '+Math.floor(n/60)+'h'+pad(n%60)+'</strong></div>'
  }).join('')+'</details>'+[...m.issues].map(msg=>'<div class="hint flag">'+esc(msg)+'</div>').join('')
 }
 function show(){
@@ -337,7 +368,7 @@ function regenerate(every){
 }
 q('#one').onclick=()=>regenerate(false)
 q('#all').onclick=()=>regenerate(true)
-period.onchange=()=>{month();all=false;render();info()}; local.oninput=()=>preview()
+period.onchange=()=>{anteriores=[];month();all=false;render();info()}; local.oninput=()=>preview()
 const key='resolveja.5x2.equipes.v2',oldKey='resolveja.5x2.equipes.v1'
 const picker=q('#library'),title=q('#modelName')
 let library=[],temporary=false
@@ -352,6 +383,11 @@ function clean(item){
    end(t)>1320||Number(t.start.slice(0,2))<5||typeof t.pair!=='boolean'||!Array.isArray(t.rules)||t.rules.length!==3||
    !t.rules.every(x=>['rod','off','work'].includes(x))||t.pair&&t.rules.slice(0,2).some(x=>x!=='off')||
    !['extra','incl',''].includes(t.holiday)||t.rules[2]==='off'&&(!t.holiday||t.rules.every(x=>x==='off')&&t.holiday==='incl'))throw Error()
+  t.roles??=''
+  t.excluded??=[]
+  const ns=names(t)
+  if(!Array.isArray(t.excluded)||t.excluded.length>ns.length||t.excluded.some(x=>!ns.includes(x))||
+   (lerFuncoes(t.roles).length&&ns.every(n=>t.excluded.includes(n))))throw Error()
   seen.add(t.name.trim().toLowerCase())
   return Object.fromEntries(Object.keys({...fresh(),pair:false}).map(k=>[k,structuredClone(t[k])]))
  })
@@ -408,6 +444,7 @@ q('#saveModel').onclick=()=>{
 q('#useModel').onclick=()=>{
  const item=library[picker.selectedIndex]
  confirmChange('Substituir as equipes e gerar o mês com “'+item.name+'”?',()=>{
+  anteriores=[]
   teams.splice(0,teams.length,...structuredClone(item.teams))
   active=0;tab=0;all=false;render();generate(true);info('Modelo aplicado')
  })
@@ -441,6 +478,7 @@ q('#nextMonth').onclick=()=>{
  const [y,m]=period.value.split('-').map(Number)
  const every=all
  confirmChange('Copiar configurações para o próximo mês? Os plantões serão recalculados. Baixe o PDF atual antes de continuar.',()=>{
+  anteriores=models
   period.value=new Date(Date.UTC(y,m,1)).toISOString().slice(0,7)
   month();render();generate(every);info('Confira os feriados locais do novo mês.')
  })

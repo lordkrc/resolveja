@@ -43,7 +43,7 @@ try{
  await p.click('#filters button[value="7"]')
  await p.click('#abrir63')
  await p.waitForSelector('.docs63')
- for(const [value,n] of [16,4,5,2,3,2].entries()){
+ for(const [value,n] of [20,6,5,3,3,3].entries()){
   await p.click('#grupos63 button[value="'+value+'"]')
   assert.equal(await p.locator('.doc63:visible').count(),n)
  }
@@ -65,7 +65,7 @@ try{
  await p.evaluate(()=>{localStorage.choice='sim';localStorage.theme='dark'})
  await p.goto(base+'/tutoriais')
  await p.selectOption('#guideSearch select',{label:'Documentos'})
- assert.equal(await p.locator('.postList a:visible').count(),16)
+ assert.equal(await p.locator('.postList a:visible').count(),documentos.length)
  await p.fill('#guideSearch input','demissao')
  assert.equal(await p.locator('.postList a:visible').count(),1)
  await p.locator('.postList a:visible').click()

@@ -23,12 +23,12 @@ try{
  })
  await p.goto(base)
  await p.click('#filters button[value="7"]')
- assert.equal(await p.locator('#grid article').count(),16)
+ assert.equal(await p.locator('#grid article').count(),documentos.length)
  assert.equal(await p.locator('#grid a').first().getAttribute('href'),'/'+slug(43))
  await p.fill('#q','carta de demissão')
  assert.equal(await p.locator('#grid a').first().getAttribute('href'),'/'+slug(63))
  await p.goto(base+'/categoria-documentos')
- assert.equal(await p.locator('.postList .doc63 > a:first-child').count(),16)
+ assert.equal(await p.locator('.postList .doc63 > a:first-child').count(),documentos.length)
  async function checkSize(){
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,p.url())
  }

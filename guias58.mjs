@@ -17,7 +17,7 @@ export const guias58=[
 'Teste a cobertura antes de distribuir folgas',
 'Imagine um setor que precisa de três pessoas em cada um dos sete dias. São 21 postos diários na semana. Quatro pessoas com cinco jornadas cada cobrem no máximo 20. Mesmo antes de considerar férias ou feriados, falta um posto. Aumentar a equipe para cinco permite testar uma distribuição, mas ainda é preciso conferir cada dia.',
 'Revise uma semana de cada vez',
-'Em Folgas e feriados, escolha descanso seguido no sábado e domingo ou configure o rodízio. Inclua as datas locais. Gere todas as equipes para verificar horários sobrepostos de nomes iguais. Toque em um dia aberto para ajustar a escala e confira a linha Em serviço. Baixe o PDF do mural antes de mudar as configurações.',
+'Para montar uma escala de revezamento 5x2, abra Funções e digite uma atividade por linha. Com Suporte e Rua, duas pessoas em serviço assumem tarefas diferentes. Quem trabalha sozinho alterna em relação à própria jornada anterior. Revise eventuais funções sem cobertura. Em Folgas e feriados, escolha descanso seguido no sábado e domingo ou configure o rodízio. Inclua as datas locais. Gere todas as equipes para verificar horários sobrepostos de nomes iguais. Toque em um dia aberto para ajustar a escala e confira a linha Em serviço. Baixe o PDF do mural antes de mudar as configurações.',
 'O que o modelo guarda para o mês seguinte?',
 'O modelo preserva as equipes, os nomes, as jornadas e as regras. Ao avançar o mês, confira os feriados locais e a última semana do mês anterior. Guarde o PDF das edições manuais e proteja os arquivos que contêm nomes.',[59,60,56]],
 [60,'como-funciona-escala-12x36','Como funciona a escala 12×36 na virada do mês',

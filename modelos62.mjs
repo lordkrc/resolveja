@@ -38,6 +38,26 @@ export function extenso(centavos){
  return s||'zero reais'
 }
 export const modelos={
+ 75:{
+  titulo:'Declaração de comparecimento',
+  campos:[['instituicao','Instituição','Centro de Formação Exemplo'],pessoa,['evento','Atividade','entrevista de seleção'],['data','Data do comparecimento','2027-03-01','date'],['chegada','Chegada','09:15','time'],['partida','Saída no mesmo dia','10:30','time'],cidade,['assinante','Responsável e cargo','Alex Exemplo, coordenador'],contato],
+  corpo:v=>['Declaramos que '+v.nome+' compareceu à instituição '+v.instituicao+' em '+v.data+', das '+v.chegada+' às '+v.partida+', para a seguinte atividade.',bloco('Atividade',v.evento),bloco('Local',v.cidade),bloco('Contato para conferência',v.contato),sinal(v.assinante)]
+ },
+ 76:{
+  titulo:'Carta de recomendação profissional',
+  campos:[['nome','Pessoa recomendada','Marina Exemplo'],['funcao','Função exercida','assistente de operações'],['empresa','Empresa ou projeto','Oficina Exemplo'],...periodo,['vinculo','Como acompanharam o trabalho?','Supervisionei as entregas semanais da equipe.','area'],descricao('Exemplo de contribuição e resultado','Marina organizou as ordens por prioridade e reduziu o tempo de triagem da equipe.'),['perfil','Competências e indicação','Recomendo Marina para atividades de planejamento pela atenção aos prazos e comunicação clara.','area'],['assinante','Nome e função de quem recomenda','Alex Exemplo, gerente'],contato,...local],
+  corpo:v=>[dia(v),'A quem possa interessar,','Recomendo '+v.nome+', que atuou na função de '+v.funcao+' em '+v.empresa+', de '+v.inicio+' a '+v.fim+'.',v.vinculo,v.descricao,v.perfil,'Contato para referências · '+v.contato,sinal(v.assinante)]
+ },
+ 77:{
+  titulo:'Autorização para retirada de encomenda',
+  campos:[['destinatario','Destinatário e identificação','Alex Exemplo, documento fictício A'],['portador','Pessoa autorizada e identificação','Marina Exemplo, documento fictício B'],['pedido','Código do pedido ou de rastreio','EXEMPLO-001'],['unidade','Ponto de retirada e endereço','Loja Exemplo, Rua das Flores, 123'],['fim','Válida até','2027-03-10','date'],...local],
+  corpo:v=>['Eu, '+v.destinatario+', autorizo '+v.portador+' a retirar exclusivamente a encomenda identificada a seguir.',bloco('Pedido ou rastreio',v.pedido),bloco('Local autorizado',v.unidade),'Autorização válida para uma única retirada até '+v.fim+', sem transferência a terceiros.',dia(v),sinal('Destinatário')]
+ },
+ 78:{
+  titulo:'Recibo de aluguel',
+  campos:[['recebe','Quem recebeu','Marina Exemplo'],['paga','Quem pagou','Alex Exemplo'],['imovel','Endereço do imóvel','Rua das Flores, 123, apto. 4, Curitiba, PR'],['competencia','Mês e ano de referência','Fevereiro de 2027'],['valor','Valor recebido em R$','1150,00','moeda'],['tipo','Pagamento','Integral',['Integral','Parcial']],['saldo','Saldo em aberto em R$','250,00','saldo',v=>v.tipo==='Parcial'],['detalhe','Composição do valor?','Aluguel de R$ 1.000,00 e condomínio de R$ 150,00.','area'],['meio','Forma de pagamento','Pix'],cidade,['data','Data do pagamento','2027-03-05','date']],
+  corpo:v=>['Recebi de '+v.paga+' a quantia de '+v.valor+(v.centavos?' ('+extenso(v.centavos)+')':'')+' por '+v.meio+'.',bloco('Imóvel',v.imovel),bloco('Referência',v.competencia),bloco('Composição',v.detalhe),v.tipo==='Parcial'?'Pagamento parcial. Saldo em aberto para o período indicado · '+v.saldo+'.':'Pagamento integral do valor referente ao período indicado.',dia(v),sinal(v.recebe)]
+ },
  43:{
   titulo:'Recibo de pagamento',
   campos:[['tipo','Tipo de recibo','Pagamento',['Pagamento','Prestação de serviço','Aluguel']],['recebe','Quem recebeu','Oficina Exemplo'],['paga','Quem pagou','Marina Exemplo'],valor,descricao('Referente a','Reparo de uma bicicleta, conforme ordem 014.'),cidade,['data','Data do pagamento','2027-03-10','date']],

@@ -69,6 +69,7 @@ export function relatorio(el,m,tipos,total){
    }
    aba('Escala',[['Colaborador',...m.lista.map((d,i)=>String(i+1).padStart(2,'0')+'/'+m.arquivo.split('-').reverse().join('/')+(d.feriado?' *':''))],
     ...m.pessoas.map(p=>[p.nome,...p.dias.map(t=>tipos[t])])])
+   if(m.funcoes?.length)aba('Funções',[['Colaborador',...m.lista.map((d,i)=>'Dia '+(i+1))],...m.pessoas.map(p=>[p.nome,...p.dias.map((t,i)=>p.funcoes?.[i]||tipos[t])])])
    aba('Resumo',[cab,...linhas()])
    aba('Turnos',[[m.setor,m.mes],...m.turnos.map(t=>[t.label]),['* Feriado'],...m.lista.flatMap((d,i)=>d.feriado?[[i+1,d.evento]]:[])])
    wb.Sheets.Turnos['!cols']=[{wch:90},{wch:35}]

@@ -8,7 +8,7 @@ const groups=[
  ['utilidades','Utilidades','Organize textos e listas ou crie códigos, links e documentos para o dia a dia. Use dados de teste para conferir o resultado antes de compartilhar.'],
  ['calculadoras','Calculadoras','Compare preços, planeje viagens e confira contas. Verifique as unidades dos campos, principalmente ao misturar horas, dias e meses.'],
  ['financas','Finanças','Simule financiamentos, câmbio e investimentos. Compare prazos e taxas na mesma unidade e confirme os valores nos documentos oficiais.'],
- ['documentos','Documentos','Escolha um dos 16 modelos. Preencha no navegador, confira a prévia e baixe em PDF ou Word. Também é possível imprimir em branco.']
+ ['documentos','Documentos','Escolha um dos '+documentos.length+' modelos. Preencha no navegador, confira a prévia e baixe em PDF ou Word. Também é possível imprimir em branco.']
 ]
 export const sections=categoryOrder.map(id=>{
  const [key,,desc]=groups[id-1]
@@ -16,8 +16,8 @@ export const sections=categoryOrder.map(id=>{
 })
 export const directory='<div class="quick directory">'+sections.map(s=>'<a href="/'+s.key+'">'+glyph(s.icon)+s.title+'</a>').join('')+'</div>'
 const grupos=[
- ['Trabalho',[39,63,62,65]],['Serviços e vendas',[43,47,66,71,72]],
- ['Moradia',[64,70]],['Pedidos e reuniões',[67,68,69]],['Representação e viagem',[73,74]]
+ ['Trabalho',[39,63,62,65,75,76]],['Serviços e vendas',[43,47,66,71,72]],
+ ['Moradia',[64,70,78]],['Pedidos e reuniões',[67,68,69]],['Representação e viagem',[73,74,77]]
 ]
 function catalogoDocs(ids){
  const filtro='<div id="grupos63" role="group" aria-label="Filtrar modelos por assunto" hidden>'+['Todos',...grupos.map(g=>g[0])].map((s,n)=>'<button type="button" value="'+n+'" aria-pressed="'+(n===0)+'">'+s+'</button>').join('')+'</div>'

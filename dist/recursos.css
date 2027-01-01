@@ -316,3 +316,21 @@ body>header nav .atalho50[aria-current]{color:var(--p)}
  .reading .exemplo63{padding:16px}
  .panel .guia63{font-size:13px}
 }
+
+/* Acesso direto às últimas ferramentas, sem dados dos formulários. */
+#personal{margin:0}
+#personal #recent:not(:empty){display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;margin:18px 0 10px}
+#personal #recent strong{font-size:17px;letter-spacing:-.3px}
+#personal #recent button{background:none;color:var(--p);font-size:14px;border:0;padding:6px 0}
+#recent button:hover{text-decoration:underline}
+.recentLinks{display:flex;gap:8px;grid-column:1/-1;overflow-x:auto;min-width:0;padding:3px 1px 6px;scroll-snap-type:x proximity;scrollbar-width:thin}
+#recent .recentLinks a{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;min-height:40px;border-radius:10px;font-size:14px;font-weight:500;padding:8px 12px;background:var(--card,var(--bg))}
+#recent .recentLinks a:first-child{background:var(--soft);color:var(--p)}
+#recent .recentLinks a:focus-visible{outline:2px solid var(--p);outline-offset:-2px}
+#recent .recentLinks svg{width:17px;height:17px;color:var(--p);flex:none}
+#shortcuts #saved strong{display:none}
+@media(max-width:480px){
+ #personal #recent strong{font-size:15px}
+ #personal #recent button{font-size:13px}
+ #recent .recentLinks a{max-width:74vw;line-height:1.25}
+}

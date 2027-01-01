@@ -1,0 +1,63 @@
+RESOLVEJÁ   /   SEO   /   VERSÃO 6.4
+Oportunidades de busca no Brasil
+
+Critério de escolha
+O Google Autocomplete em português do Brasil sugeriu os termos abaixo. A prioridade editorial considera a tarefa e a utilidade do recurso disponível. As sugestões variam com o tempo e não medem volume, posição orgânica ou cliques no ResolveJá. Não havia exportação do Search Console para medir o tráfego do domínio.
+
+A versão 6.4 acrescenta quatro editores e quatro guias. Os endereços abaixo passam a funcionar com a publicação do pacote. O sitemap inclui 131 URLs únicas.
+
+1. RECIBO DE ALUGUEL
+recibo de aluguel simples • recibo de aluguel simples para editar • recibo de aluguel simples pdf • recibo de aluguel simples para imprimir
+Separar o recibo genérico do aluguel. O modelo registra imóvel, competência e pagamento parcial. Conferir se a página específica passa a receber as buscas com a palavra aluguel.
+https://resolveja.krcbuilds.com.br/recibo-de-aluguel
+https://resolveja.krcbuilds.com.br/como-preencher-recibo-de-aluguel
+
+2. REVEZAMENTO DE FUNÇÕES
+escala de revezamento 5x2 • escala de revezamento de folgas semanais
+Concentrar as variações de 5x2 na página existente. O guia explica a diferença entre revezar tarefas e redistribuir folgas.
+https://resolveja.krcbuilds.com.br/calculadora-de-escala-5x2
+https://resolveja.krcbuilds.com.br/como-montar-escala-5x2
+
+3. RECOMENDAÇÃO PROFISSIONAL
+modelo de carta de recomendação profissional • modelo de carta de recomendação word • modelo de carta de recomendação profissional word
+Atender quem precisa de um modelo editável. O exemplo traz uma entrega observável e o editor permite exportar em Word.
+https://resolveja.krcbuilds.com.br/carta-de-recomendacao-profissional
+https://resolveja.krcbuilds.com.br/como-escrever-carta-de-recomendacao-profissional
+
+4. RETIRADA DE ENCOMENDA
+autorização de retirada de encomenda por terceiros • autorização de retirada de encomenda correios
+Destacar retirada por terceiros e validade. O modelo é genérico. Evitar prometer que o documento é oficial ou será aceito pelos Correios.
+https://resolveja.krcbuilds.com.br/autorizacao-para-retirada-de-encomenda
+https://resolveja.krcbuilds.com.br/como-autorizar-retirada-de-encomenda
+
+5. COMPARECIMENTO
+modelo de declaração de comparecimento • modelo de declaração de comparecimento ao trabalho
+Priorizar a declaração de presença com horário para entregar ao trabalho. Excluir promessas de abono de faltas ou emissão de atestado médico.
+https://resolveja.krcbuilds.com.br/declaracao-de-comparecimento
+https://resolveja.krcbuilds.com.br/como-fazer-declaracao-de-comparecimento
+
+COMO AVALIAR APÓS A PUBLICAÇÃO
+1. Abra a propriedade resolveja.krcbuilds.com.br no Search Console. Confira a leitura de https://resolveja.krcbuilds.com.br/sitemap.xml e a indexação das novas URLs.
+2. Em Desempenho, filtre cada endereço por Página e confira Consultas. Exporte cliques, impressões, CTR e posição para o Brasil. Separe celular e computador.
+3. Compare dois períodos de 28 dias com dados disponíveis. Revise primeiro as consultas relevantes com muitas impressões e poucos cliques em relação às demais na mesma faixa de posição. Para páginas novas, aguarde uma base comparável.
+4. No GA4, acompanhe abrir_por_busca e abrir_por_recentes pelo parâmetro ferramenta. Para relatórios por ferramenta, crie uma dimensão personalizada de evento com esse parâmetro se ainda não existir. Esses eventos contam cliques internos com consentimento. O site não envia a frase digitada.
+5. Compare inicio_documento e exportar_documento por modelo. Uma exportação é uma ação no editor e não confirma que o arquivo foi salvo.
+
+FONTES REPRODUZÍVEIS
+Foram consultados oito inícios de busca no serviço de sugestões. As respostas atuais podem variar.
+modelo de declaração de comparecimento
+https://suggestqueries.google.com/complete/search?client=firefox&hl=pt-BR&gl=br&q=modelo%20de%20declara%C3%A7%C3%A3o%20de%20comparecimento
+carta de recomendação
+https://suggestqueries.google.com/complete/search?client=firefox&hl=pt-BR&gl=br&q=carta%20de%20recomenda%C3%A7%C3%A3o
+autorização de retirada
+https://suggestqueries.google.com/complete/search?client=firefox&hl=pt-BR&gl=br&q=autoriza%C3%A7%C3%A3o%20de%20retirada
+recibo de aluguel
+https://suggestqueries.google.com/complete/search?client=firefox&hl=pt-BR&gl=br&q=recibo%20de%20aluguel
+escala 5x2
+https://suggestqueries.google.com/complete/search?client=firefox&hl=pt-BR&gl=br&q=escala%205x2
+escala de revezamento
+https://suggestqueries.google.com/complete/search?client=firefox&hl=pt-BR&gl=br&q=escala%20de%20revezamento
+modelo de escala de trabalho
+https://suggestqueries.google.com/complete/search?client=firefox&hl=pt-BR&gl=br&q=modelo%20de%20escala%20de%20trabalho
+modelo de carta de recomendação
+https://suggestqueries.google.com/complete/search?client=firefox&hl=pt-BR&gl=br&q=modelo%20de%20carta%20de%20recomenda%C3%A7%C3%A3o

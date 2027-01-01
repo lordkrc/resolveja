@@ -15,11 +15,11 @@ function campo([key,label,ex,tipo]){
  const wrap=el('label',op?label.slice(0,-1)+' (opcional)':label)
  const control=el(Array.isArray(tipo)?'select':tipo==='area'?'textarea':'input')
  if(Array.isArray(tipo))for(const t of tipo)control.add(new Option(t,t))
- else if(tipo==='date')control.type='date'
+ else if(tipo==='date'||tipo==='time')control.type=tipo
  else{
   control.placeholder=ex
   control.maxLength=tipo==='area'?2500:180
-  if(tipo==='moeda')control.inputMode='decimal'
+  if(tipo==='moeda'||tipo==='saldo')control.inputMode='decimal'
  }
  control.name=key;control.required=!op;wrap.append(control)
  return wrap
@@ -107,7 +107,7 @@ export function editor(id,form,out,folha){
  preview.id='previa';preview.append(top,paper,actions,status)
  cols.after(lesson);cols.append(preview)
  let logo='',imgRev=0,ocupado=false,registros,started=false
- const warning=id===74?'Rascunho para conferência. Consulte o formulário oficial e as exigências de viagem antes do embarque.':id>=70?'Minuta para revisão. Confira as condições e formalidades com um profissional antes de assinar.':''
+ const warning=id===75?'A instituição deve conferir e assinar. Esta declaração não substitui atestado médico nem garante abono de faltas.':id===77?'Consulte o ponto de retirada antes de usar. Ele pode exigir formulário próprio, documentos e cópias.':id===74?'Rascunho para conferência. Consulte o formulário oficial e as exigências de viagem antes do embarque.':id>=70&&id<=73?'Minuta para revisão. Confira as condições e formalidades com um profissional antes de assinar.':''
  const toolbar=el('div',undefined,'barra62')
  form.before(toolbar)
  if(warning)toolbar.before(el('p',warning,'nota62'))
@@ -157,13 +157,15 @@ export function editor(id,form,out,folha){
    const value=branco&&!Array.isArray(type)?'':input.value.trim()
    v[k]=value||(label.endsWith('?')&&!branco?'':branco&&type==='area'?'______________________________\n______________________________':'____________')
    if(type==='date'&&value)v[k]=value.split('-').reverse().join('/')
-   if(type==='moeda'&&!branco){
-    v.centavos=moeda(value)
-    if(v.centavos>0)v[k]=reais(v.centavos/100)
+   if((type==='moeda'||type==='saldo')&&!branco){
+    const cents=moeda(value)
+    if(type==='moeda')v.centavos=cents
+    if(cents>0)v[k]=reais(cents/100)
     else{input.setCustomValidity('Informe um valor positivo, por exemplo 150,00.');v[k]='____________'}
    }
   }
   if(!branco){
+   if(id===75&&select('chegada').value&&select('partida').value&&select('partida').value<=select('chegada').value)select('partida').setCustomValidity('A saída precisa ser posterior à chegada no mesmo dia.')
    const fim=select('fim')||select('saida')
    const ini=select('inicio')||select('data')
    if(fim&&ini&&fim.type==='date'&&fim.value&&ini.value>fim.value)fim.setCustomValidity('A data final deve ser igual ou posterior à inicial.')

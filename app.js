@@ -9,7 +9,7 @@ import {trabalho} from './trabalho.mjs'
 import {documentos,data,norm,slug,order,categoryOrder,categoryIcons,cats,antigos,ativo} from './catalogo.mjs'
 const standalone=document.body.dataset.tool
 const draw=()=>createIcons({icons})
-const aliases={59:'credito debito saldo ponto jornada compensacao',60:'12 por 36 12/36 plantao noturno',61:'6 por 1 6/1 folgas',2:'diminuir foto reduzir kb imagem leve comprimir jpg',3:'juntar fotos em pdf jpg para pdf',10:'unir pdf combinar mesclar arquivos',33:'ponto jornada expediente calcular horas',34:'contracheque holerite descontos',58:'escala 5/2 cinco por dois jornada expediente folga plantão serviço',0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',6:'pixels dimensões tamanho',12:'separar dividir pdf',17:'contador de caracteres palavras maiusculas minusculas limpar espacos remover duplicatas ordem alfabetica remover acentos repetidos duplicados ordenar listas',62:'registro de ponto horas folha mensal expediente entrada saida',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
+const aliases={75:'presenca comprovante horario',76:'referencia profissional trabalho simples',77:'autorizacao de retirada por terceiros correios pacote pedido',78:'simples editar imprimir mensal locacao pagamento',59:'credito debito saldo ponto jornada compensacao',60:'12 por 36 12/36 plantao noturno',61:'6 por 1 6/1 folgas',2:'diminuir foto reduzir kb imagem leve comprimir jpg',3:'juntar fotos em pdf jpg para pdf',10:'unir pdf combinar mesclar arquivos',33:'ponto jornada expediente calcular horas',34:'contracheque holerite descontos',58:'rodizio funcoes revezamento escala de trabalho modelo escala 5/2 cinco por dois jornada expediente folga plantão serviço',0:'zap whats whatsapp conversa',1:'wifi wi-fi senha rede qrcode',6:'pixels dimensões tamanho',12:'separar dividir pdf',17:'contador de caracteres palavras maiusculas minusculas limpar espacos remover duplicatas ordem alfabetica remover acentos repetidos duplicados ordenar listas',62:'registro de ponto horas folha mensal expediente entrada saida',20:'sorteio nomes',21:'sorteio numeros',57:'km/l gasolina etanol diesel autonomia abastecimento',27:'rendimento aportes',37:'13º 13 salario natalina',36:'demissao acerto',38:'pix copia cola',39:'cv emprego',40:'pdf imagem jpg',44:'tirar fundo transparente',45:'assinar pdf',48:'prestacao parcelas',55:'dolar euro cambio'}
 const compact=s=>norm(s).replaceAll('×','x').replace(/[^a-z0-9%]/g,'')
 let cat=0,only=false
 const highlights=[58,1,2,34,10,'sorteio']
@@ -105,22 +105,33 @@ if(grid){
  }catch{}
 
  const recent=$('#recent')
- new MutationObserver(()=>{
-  for(const a of recent.querySelectorAll('a:not(:has(svg))')){
-   const i=listing.find(id=>path(id)===a.pathname)
-   if(i!==undefined)a.insertAdjacentHTML('afterbegin',glyph(info(i)[1]))
-  }
- }).observe(recent,{childList:true})
  const menu=$('nav details')
  const personal=$('#personal')
  $('#filters').after(personal)
+ const saved=$('#saved')
+ // Registrar apenas o destino público do clique. O termo pesquisado fica no aparelho.
+ $('#inicio').addEventListener('click',e=>{
+  const a=e.target.closest('#recent a,#grid a,#matches a')
+  if(!a)return
+  const origem=a.closest('#recent')?'recentes':q.value.trim()?'busca':''
+  if(origem&&listing.some(i=>path(i)===a.pathname))
+   window.dispatchEvent(new CustomEvent('resolveja:atalho',{detail:{origem,ferramenta:a.pathname}}))
+ })
  const shortcuts=document.createElement('details')
  shortcuts.id='shortcuts'
- shortcuts.innerHTML='<summary>Meu acesso rápido</summary>'
- personal.before(shortcuts)
- shortcuts.append(personal)
- const sync=()=>{shortcuts.hidden=personal.hidden||!personal.querySelector('a')}
- new MutationObserver(sync).observe(personal,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
+ shortcuts.innerHTML='<summary>Seus favoritos</summary>'
+ personal.append(shortcuts)
+ shortcuts.append(saved)
+ const sync=()=>{
+  shortcuts.hidden=!saved.querySelector('a')
+  for(const a of recent.querySelectorAll('a:not(:has(svg))')){
+   const i=listing.find(id=>path(id)===a.pathname)
+   if(i===undefined){a.remove();continue}
+   a.insertAdjacentHTML('afterbegin',glyph(info(i)[1]))
+  }
+  if(!recent.querySelector('a')&&recent.children.length)recent.replaceChildren()
+ }
+ new MutationObserver(sync).observe(personal,{childList:true,subtree:true})
  sync()
  window.addEventListener('storage',e=>{
   if(e.key==='fav'||!e.key){

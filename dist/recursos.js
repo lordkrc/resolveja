@@ -96,12 +96,17 @@
   if(!list.length)return
   const label=document.createElement('strong')
   label.textContent='Usadas recentemente'
+  const links=document.createElement('div')
+  links.className='recentLinks'
+  links.setAttribute('aria-label','Últimas ferramentas usadas')
+  links.setAttribute('role','navigation')
   recent.append(label)
   for(const item of list){
    const a=document.createElement('a')
-   a.href=item.path;a.textContent=item.title;recent.append(a)
+   a.href=item.path;a.textContent=item.title;links.append(a)
   }
-  recent.append(button('Limpar histórico',()=>{localStorage.removeItem('recentes');localStorage.removeItem('frequencia');render();window.dispatchEvent(new Event('resolveja:limpar'))}))
+  recent.append(button('Limpar histórico',()=>{localStorage.removeItem('recentes');localStorage.removeItem('frequencia');render();document.getElementById('q')?.focus();window.dispatchEvent(new Event('resolveja:limpar'))}))
+  recent.append(links)
  }
  render()
  window.addEventListener('pageshow',render)
@@ -149,6 +154,11 @@
   if(opts.includes(v))landing.searchParams.set(k,v)
  }
  track('config',measurementId,{page_location:landing.href,allow_google_signals:false,allow_ad_personalization_signals:false})
+ if(path==='/')window.addEventListener('resolveja:atalho',({detail})=>{
+  const {origem,ferramenta}=detail
+  if(['busca','recentes'].includes(origem)&&/^\/[a-z0-9-]+$/.test(ferramenta))
+   track('event','abrir_por_'+origem,{ferramenta})
+ })
  if(main.querySelector('.guia63'))track('event','abrir_documento',{ferramenta:path})
  for(const link of main.querySelectorAll('.ler63,.guia63'))link.addEventListener('click',()=>{
   track('event','abrir_guia_documento',{guia:link.pathname,ferramenta:link.closest('.doc63')?.querySelector('a').pathname||path})

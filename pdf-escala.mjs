@@ -96,7 +96,11 @@ export async function pdfEscala(model,total,tipos,ds,{a3=false,mono=false,semana
     dias.forEach((t,j)=>{
      if(trabalha(t)){
       const letra='AB'[t]
-      if(horarios){
+      const role=p.funcoes?.[w.ids[j]]
+      if(role){
+       centro((misto?letra+' · ':'')+role,j+1,mid+(horarios?-1:4),a3?13:11,bold,roxo)
+       if(horarios)centro(hora(turnos[t].ini)+' – '+hora(turnos[t].fim),j+1,mid+10,a3?10:9,normal,sub)
+      }else if(horarios){
        const intervalo=hora(turnos[t].ini)+' – '+hora(turnos[t].fim)
        centro((misto?letra+'  ':'')+intervalo,j+1,mid+3.5,a3?12:10.5,normal,sub)
       }else centro(letra,j+1,mid+4,a3?14:12,bold,t?roxo:azul)
@@ -116,7 +120,7 @@ export async function pdfEscala(model,total,tipos,ds,{a3=false,mono=false,semana
    rect(x,y+27,largura,.55,linha)
    texto(feriados.length?'* '+feriados.join('   /   '):'Sem feriado nesta semana do mês',x,y+44,largura,10,bold,roxo)
    texto((horarios?'Entrada – saída.':'A e B indicam os turnos.')+'   O traço indica outro mês.   Horas sem intervalo, apenas nos dias deste mês.',x,y+60,largura,10,normal,sub)
-   texto((model.alertas?'Revisar escala   ·   ':'')+'Gerada em '+stamp,x,H-17,largura-120,9,bold,sub)
+   texto((model.alertas||model.semFuncao?.length?'Revisar escala   ·   ':'')+'Gerada em '+stamp,x,H-17,largura-120,9,bold,sub)
    texto('Página '+pdf.getPageCount()+' de '+blocos.length*semanasPDF.length,R-110,H-17,110,9,bold,sub,1)
   }
  }
